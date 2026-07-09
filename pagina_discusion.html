@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>FP2026 — Discusión por subsegmento</title>
+<style>
+:root {
+  --verde: #2D6A4F; --azul: #1B4965;
+  --crema: #FAF6F1; --gris-fondo: #F4F1EC; --gris-suave: #ECE7DF;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  margin: 0; background: var(--gris-fondo); color: #222; line-height: 1.55;
+}
+header {
+  background: linear-gradient(135deg, #4A148C 0%, var(--azul) 100%);
+  color: white; padding: 32px 32px 28px 32px;
+}
+header h1 { margin: 0 0 6px 0; font-weight: 600; font-size: 24px; }
+header p  { margin: 0; opacity: 0.92; font-size: 14px; max-width: 800px; }
+
+.tabs-bar {
+  background: white; border-bottom: 1px solid #e0d8cc;
+  padding: 0 32px; display: flex; gap: 4px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.tab {
+  padding: 14px 20px; font-size: 14px; font-weight: 600;
+  color: #888; text-decoration: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px; transition: color .15s, border-color .15s;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.tab:hover { color: #444; }
+.tab.active { color: #4A148C; border-bottom-color: #4A148C; }
+
+main { max-width: 1400px; margin: 0 auto; padding: 24px 28px; }
+
+/* Nav de saltos por celda */
+.toc {
+  background: white; border-radius: 14px; padding: 18px 22px;
+  margin-bottom: 22px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.toc h2 { margin: 0 0 10px 0; font-size: 14px; font-weight: 600; }
+.toc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+@media (max-width: 900px) { .toc-grid { grid-template-columns: repeat(2, 1fr); } }
+.toc-link {
+  background: var(--crema); padding: 8px 12px; border-radius: 8px;
+  text-decoration: none; color: #444; font-size: 12px;
+  display: flex; justify-content: space-between; align-items: center;
+  border-left: 3px solid #ddd;
+}
+.toc-link:hover { background: #f1ebe1; }
+.toc-link b { color: #1a1a1a; font-size: 13px; }
+
+/* Secciones de celda */
+.celda-section {
+  background: white; border-radius: 14px;
+  padding: 22px 26px; margin-bottom: 18px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.celda-header {
+  border-left: 5px solid; padding-left: 14px; margin-bottom: 16px;
+}
+.celda-header h2 { margin: 0 0 2px 0; font-size: 20px; font-weight: 700; }
+.celda-header .n-info { margin: 0; font-size: 13px; color: #666; }
+
+.so-what {
+  background: linear-gradient(135deg, #FFF8E7 0%, #FAEFD4 100%);
+  border-left: 5px solid;
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin-bottom: 18px;
+}
+.sw-eyebrow {
+  font-size: 11px; color: #8B6914; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 14px;
+}
+.sw-narrativa {
+  font-size: 14px; line-height: 1.7; color: #1a1a1a;
+  margin-bottom: 16px;
+}
+.sw-narrativa b { color: #0d3b1f; }
+.sw-narrativa i { color: #555; font-style: italic; }
+
+.sw-interpretacion {
+  background: linear-gradient(135deg, #F3EFFA 0%, #E6DEF5 100%);
+  border-left: 4px solid #6A1B9A;
+  border-radius: 10px;
+  padding: 14px 18px;
+  margin-top: 14px;
+  margin-bottom: 12px;
+}
+.int-eyebrow {
+  font-size: 11px; font-weight: 700; color: #4A148C;
+  text-transform: uppercase; letter-spacing: 0.7px;
+  margin-bottom: 8px;
+}
+.int-text {
+  font-size: 13.5px; line-height: 1.65; color: #1a1a1a;
+  margin-bottom: 12px;
+}
+.int-text i { color: #555; font-style: italic; }
+.int-method {
+  background: rgba(255,255,255,0.6);
+  border-radius: 8px;
+  padding: 10px 14px;
+  border: 1px solid rgba(106,27,154,0.15);
+}
+.int-method-label {
+  font-size: 11px; font-weight: 700; color: #4A148C;
+  text-transform: uppercase; letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+.int-method-list {
+  margin: 0; padding-left: 18px;
+}
+.int-method-list li {
+  font-size: 12.5px; color: #444; margin-bottom: 4px;
+  line-height: 1.55;
+}
+.sw-validar-block {
+  background: rgba(192,57,43,0.06);
+  border-left: 3px solid rgba(192,57,43,0.5);
+  padding: 10px 14px;
+  border-radius: 6px;
+}
+.sw-validar-label {
+  font-size: 11px; font-weight: 700; color: #8B0000;
+  text-transform: uppercase; letter-spacing: 0.6px;
+  margin-bottom: 6px;
+}
+.validar-list { margin: 0; padding-left: 18px; }
+.validar-list li { margin-bottom: 3px; font-size: 12.5px; color: #555; }
+
+.celda-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 18px;
+}
+@media (max-width: 900px) { .celda-grid { grid-template-columns: 1fr; } }
+.block.block-full { grid-column: 1 / -1; }
+.block h3 { margin: 0 0 10px 0; font-size: 13px; color: #555; font-weight: 600; }
+
+.ranks-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.rank-chip {
+  background: var(--crema); padding: 8px 12px; border-radius: 8px;
+  border-left: 4px solid;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 13px; flex-wrap: wrap; gap: 6px;
+}
+.rank-dim { font-weight: 600; color: #1a1a1a; }
+.rank-score { font-weight: 700; color: var(--azul); }
+.rank-detail { font-size: 11px; color: #888; }
+
+.top-msg-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.6px; margin: 12px 0 8px 0; }
+.item-card {
+  background: var(--crema); border-left: 4px solid;
+  border-radius: 8px; padding: 10px 14px; margin-bottom: 8px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.item-rank {
+  font-size: 18px; font-weight: 800; color: #aaa;
+  flex-shrink: 0; line-height: 1;
+}
+.item-body { flex: 1; }
+.item-texto { font-size: 13px; color: #1a1a1a; font-style: italic; line-height: 1.4; }
+.item-meta { font-size: 11px; color: #666; margin-top: 4px; }
+
+.brand-list { display: flex; flex-direction: column; gap: 10px; }
+.brand-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.brand-cat { font-size: 11px; color: #888; min-width: 150px; text-transform: uppercase; letter-spacing: 0.4px; }
+.brand-chip {
+  background: var(--azul); color: white; padding: 4px 10px;
+  border-radius: 12px; font-size: 11px; font-weight: 600;
+}
+
+.findings-list { padding-left: 20px; margin: 0; }
+.findings-list li { margin-bottom: 8px; font-size: 13px; color: #333; }
+.muted { color: #999; font-size: 12px; font-style: italic; margin: 0; }
+
+.oportunidades-placeholder { padding-left: 20px; color: #666; font-size: 13px; }
+.oportunidades-placeholder li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Discusión por subsegmento — oportunidades Intercorp</h1>
+  <p>Para cada uno de los 8 subsegmentos: resumen base, marcas candidatas, hallazgos al cruzar con covariables, y espacio para listar oportunidades concretas.</p>
+</header>
+
+<nav class="tabs-bar">
+  <a href="pagina_testeo.html" class="tab">🎯 Vista base</a>
+  <a href="pagina_testeo_covariables.html" class="tab">🔬 Con covariables</a>
+  <a href="pagina_discusion.html" class="tab active">💡 Discusión</a>
+  <a href="pagina_racionamiento.html" class="tab">🧠 Racionamiento</a>
+</nav>
+
+<main>
+
+  <div class="toc">
+    <h2>Ir a un subsegmento</h2>
+    <div class="toc-grid">
+      <a href="#celda-Arequipa_A" class="toc-link" style="border-left-color: #2A9D8F"><b>Arequipa · Jóvenes independientes</b><span style="color: #2A9D8F; font-weight: 600">Educación</span></a>
+      <a href="#celda-Arequipa_B" class="toc-link" style="border-left-color: #E76F51"><b>Arequipa · Nido vacío</b><span style="color: #E76F51; font-weight: 600">Salud</span></a>
+      <a href="#celda-Lima_A" class="toc-link" style="border-left-color: #2A9D8F"><b>Lima · Jóvenes independientes</b><span style="color: #2A9D8F; font-weight: 600">Educación</span></a>
+      <a href="#celda-Lima_B" class="toc-link" style="border-left-color: #E76F51"><b>Lima · Nido vacío</b><span style="color: #E76F51; font-weight: 600">Salud</span></a>
+      <a href="#celda-Trujillo_A" class="toc-link" style="border-left-color: #2A9D8F"><b>Trujillo · Jóvenes independientes</b><span style="color: #2A9D8F; font-weight: 600">Educación</span></a>
+      <a href="#celda-Trujillo_B" class="toc-link" style="border-left-color: #E76F51"><b>Trujillo · Nido vacío</b><span style="color: #E76F51; font-weight: 600">Salud</span></a>
+      <a href="#celda-Total_A" class="toc-link" style="border-left-color: #2A9D8F"><b>Total · Jóvenes independientes</b><span style="color: #2A9D8F; font-weight: 600">Educación</span></a>
+      <a href="#celda-Total_B" class="toc-link" style="border-left-color: #E76F51"><b>Total · Nido vacío</b><span style="color: #E76F51; font-weight: 600">Salud</span></a>
+
+    </div>
+  </div>
+
+
+<section class="celda-section" id="celda-Arequipa_A">
+  <div class="celda-header" style="border-left-color: #2A9D8F;">
+    <div>
+      <h2>Arequipa · Jóvenes independientes</h2>
+      <p class="n-info">n = 248 · top oportunidad: <b style="color: #2A9D8F;">Educación</b></p>
+    </div>
+  </div>
+  
+  <div class="so-what" style="border-left-color: #2A9D8F;">
+    <div class="sw-eyebrow">🎯 La historia de este segmento</div>
+    <div class="sw-narrativa">Los jóvenes independientes arequipeños priorizan la dimensión <b>Educación</b>, con el opp score más alto de la celda (8.07) y mayor que las otras 7 celdas del estudio: +44% sobre Arequipa NV y +130% sobre Trujillo NV. La diferencia con Salud (#2, opp 7.05) es estadísticamente clara, pero del puesto 3 al 6 las posiciones no se distinguen entre sí por el IC95. A nivel de mensajes específicos, el ítem que más eligen no es educativo sino económico: <i>«Tener un ahorro de emergencia que me permita cubrir un imprevisto sin endeudarme»</i> (7.9%), seguido por <i>«Poder seguir aprendiendo y capacitándome para mejorar en mi trabajo o negocio»</i> (7.7%); los IC se solapan, son un empate. El patrón cambia en el subgrupo <b>con deuda</b> (n=59): la prioridad pasa a Salud (score 8.46), mientras que <b>sin deuda</b> (n=189) la prioridad por Educación se intensifica un 12%. Las divisiones por género o por edad dentro de los 18-35 no muestran cambios relevantes en el ranking.</div>
+    
+    <div class="sw-interpretacion">
+      <div class="int-eyebrow">🧠 Lectura interpretativa</div>
+      <div class="int-text">Este segmento muestra una postura proactiva ante la incertidumbre. Los 3 ítems top comparten verbos de anticipación: ahorrar <i>antes</i> del imprevisto, capacitarse para <i>no quedarse atrás</i>, cuidar la salud <i>antes que aparezca el problema</i>. Educación lidera como aspiración de avance; cuando aparece la deuda, esa aspiración se desplaza a Salud — el riesgo más inmediato.</div>
+      <div class="int-method">
+        <div class="int-method-label">📍 Cómo inferimos esto (patrones de la data que la sostienen)</div>
+        <ul class="int-method-list"><li>Patrón textual: los 3 top ítems (de 3 dimensiones distintas) comparten verbos de anticipación.</li><li>Movimiento condicional: con deuda el top pasa a Salud; sin deuda Educación se intensifica +12%.</li><li>Concentración: las 3 dimensiones que más pesan (Educación, Salud, Economía) acaparan ~58% de la importancia total.</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="celda-grid">
+    <div class="block">
+      <h3>📊 Top 3 oportunidades</h3>
+      <div class="ranks-row"><div class='rank-chip' style='border-left-color:#2A9D8F'><span class='rank-dim'>Educación</span><span class='rank-score'>score 8.1</span><span class='rank-detail'>imp 25 · cob 67</span></div><div class='rank-chip' style='border-left-color:#E76F51'><span class='rank-dim'>Salud</span><span class='rank-score'>score 7.0</span><span class='rank-detail'>imp 19 · cob 63</span></div><div class='rank-chip' style='border-left-color:#8D6E63'><span class='rank-dim'>Vivienda</span><span class='rank-score'>score 5.6</span><span class='rank-detail'>imp 14 · cob 61</span></div></div>
+      <div class='top-msg-label'>Top 3 mensajes más importantes (entre los 24)</div><div class='item-card' style='border-left-color: #E9C46A'><div class='item-rank'>#1</div><div class='item-body'><div class='item-texto'>«Tener un ahorro de emergencia que me permita cubrir un imprevisto sin endeudarme»</div><div class='item-meta'><span style='color:#E9C46A; font-weight:600'>Economía</span> · share 7.9%</div></div></div><div class='item-card' style='border-left-color: #2A9D8F'><div class='item-rank'>#2</div><div class='item-body'><div class='item-texto'>«Poder seguir aprendiendo y capacitándome para mejorar en mi trabajo o negocio»</div><div class='item-meta'><span style='color:#2A9D8F; font-weight:600'>Educación</span> · share 7.7%</div></div></div><div class='item-card' style='border-left-color: #E76F51'><div class='item-rank'>#3</div><div class='item-body'><div class='item-texto'>«Poder cuidar mi salud antes de que aparezca un problema, no solo cuando ya es tarde»</div><div class='item-meta'><span style='color:#E76F51; font-weight:600'>Salud</span> · share 6.8%</div></div></div>
+    </div>
+
+    <div class="block">
+      <h3>🏢 Marcas Intercorp candidatas para "Educación"</h3>
+      <div class="brand-list"><div class='brand-row'><span class='brand-cat'>Pregrado universitario</span><span class='brand-chip'>UTP</span><span class='brand-chip'>UPC</span><span class='brand-chip'>UPN</span><span class='brand-chip'>Universidad Tecnológica</span></div><div class='brand-row'><span class='brand-cat'>Carreras cortas / tech</span><span class='brand-chip'>Cibertec</span><span class='brand-chip'>Idat</span></div><div class='brand-row'><span class='brand-cat'>Negocios / emprendimiento</span><span class='brand-chip'>Zegel Ipae</span></div><div class='brand-row'><span class='brand-cat'>Colegios / escolar</span><span class='brand-chip'>Innova Schools</span><span class='brand-chip'>Colegios Peruano Británicos</span></div><div class='brand-row'><span class='brand-cat'>Financiamiento</span><span class='brand-chip'>Interbank (crédito educativo)</span></div></div>
+    </div>
+
+    <div class="block block-full">
+      <h3>🔬 Hallazgos al cruzar con covariables</h3>
+      <ul class='findings-list'><li><b>Deuda = Con deuda</b> (n=59): el top cambia de <b style='color:#2A9D8F'>Educación</b> a <b style='color:#E76F51'>Salud</b> (score 8.5)</li></ul>
+    </div>
+
+    <div class="block block-full">
+      <h3>💡 Oportunidades sugeridas (borrador para discutir)</h3>
+      <p class="muted">Acá vamos a iterar contigo en la conversación. Por ahora dejamos el placeholder.</p>
+      <ul class="oportunidades-placeholder">
+        <li><i>Acción de marca dominante:</i> qué marca lidera y con qué mensaje.</li>
+        <li><i>Producto cross-vertical:</i> qué combinación de 2 marcas Intercorp tiene sentido.</li>
+        <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<section class="celda-section" id="celda-Arequipa_B">
+  <div class="celda-header" style="border-left-color: #E76F51;">
+    <div>
+      <h2>Arequipa · Nido vacío</h2>
+      <p class="n-info">n = 217 · top oportunidad: <b style="color: #E76F51;">Salud</b></p>
+    </div>
+  </div>
+  
+  <div class="so-what" style="border-left-color: #E76F51;">
+    <div class="sw-eyebrow">🎯 La historia de este segmento</div>
+    <div class="sw-narrativa">Las personas en nido vacío arequipeñas priorizan claramente la dimensión <b>Salud</b>, que tiene el opp score más alto de las 8 celdas del estudio (8.59) y está separada del resto por un gap +8.6 con IC95 distinguibles. Después de Salud, las dimensiones Entorno social, Educación, Tiempo libre y Economía quedan empatadas estadísticamente: tres gaps consecutivos solapan IC. Vivienda queda al fondo con opp claramente menor (2.17). A nivel de ítem, dos enunciados concentran el 20.8% del share: <i>«Tener un ahorro de emergencia»</i> (10.7%) y <i>«Poder cuidar mi salud antes de que aparezca un problema»</i> (10.1%). La importancia de Salud se intensifica en mayores de <b>56 años</b> (n=63, +19%) y en quienes tienen <b>deuda</b> (n=63, +12%); el resto de cortes (género, ahorro, 46-55) mueven menos del 10%. Educación es la dimensión más idiosincrática del estudio entre celdas (CV=0.31), y en esta celda combina importancia media (13.2) con la cobertura percibida más baja (57.7) — eso la lleva al #3 en opp aunque no aparezca entre los ítems top-5.</div>
+    
+    <div class="sw-interpretacion">
+      <div class="int-eyebrow">🧠 Lectura interpretativa</div>
+      <div class="int-text">El perfil se ordena alrededor del cuidado de la salud, pero con una capa financiera que lo acompaña: el ítem #1 absoluto no es de Salud sino de Economía (ahorro de emergencia). Cuando aparecen vulnerabilidades — edad avanzada o deuda — la prioridad por Salud se intensifica, sugiriendo que la atención al cuerpo se vuelve más urgente cuando el margen de error es chico.</div>
+      <div class="int-method">
+        <div class="int-method-label">📍 Cómo inferimos esto (patrones de la data que la sostienen)</div>
+        <ul class="int-method-list"><li>Knockout: gap +8.6 entre Salud y el #2, con IC95 distinguibles (caso poco común en el estudio).</li><li>Co-presencia ítem-nivel: top 2 globales son ahorro de emergencia + salud preventiva (20.8% del share entre los dos).</li><li>Refuerzo en vulnerabilidad: 56+ años y Con deuda son los únicos cortes que mueven Salud RELEVANTE.</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="celda-grid">
+    <div class="block">
+      <h3>📊 Top 3 oportunidades</h3>
+      <div class="ranks-row"><div class='rank-chip' style='border-left-color:#E76F51'><span class='rank-dim'>Salud</span><span class='rank-score'>score 8.6</span><span class='rank-detail'>imp 27 · cob 68</span></div><div class='rank-chip' style='border-left-color:#264653'><span class='rank-dim'>Entorno social</span><span class='rank-score'>score 6.1</span><span class='rank-detail'>imp 18 · cob 67</span></div><div class='rank-chip' style='border-left-color:#2A9D8F'><span class='rank-dim'>Educación</span><span class='rank-score'>score 5.6</span><span class='rank-detail'>imp 13 · cob 58</span></div></div>
+      <div class='top-msg-label'>Top 3 mensajes más importantes (entre los 24)</div><div class='item-card' style='border-left-color: #E9C46A'><div class='item-rank'>#1</div><div class='item-body'><div class='item-texto'>«Tener un ahorro de emergencia que me permita cubrir un imprevisto sin endeudarme»</div><div class='item-meta'><span style='color:#E9C46A; font-weight:600'>Economía</span> · share 10.7%</div></div></div><div class='item-card' style='border-left-color: #E76F51'><div class='item-rank'>#2</div><div class='item-body'><div class='item-texto'>«Poder cuidar mi salud antes de que aparezca un problema, no solo cuando ya es tarde»</div><div class='item-meta'><span style='color:#E76F51; font-weight:600'>Salud</span> · share 10.1%</div></div></div><div class='item-card' style='border-left-color: #E76F51'><div class='item-rank'>#3</div><div class='item-body'><div class='item-texto'>«Poder pagar una emergencia médica sin que arruine el presupuesto del mes»</div><div class='item-meta'><span style='color:#E76F51; font-weight:600'>Salud</span> · share 6.6%</div></div></div>
+    </div>
+
+    <div class="block">
+      <h3>🏢 Marcas Intercorp candidatas para "Salud"</h3>
+      <div class="brand-list"><div class='brand-row'><span class='brand-cat'>Cadena farmacéutica</span><span class='brand-chip'>Inkafarma</span><span class='brand-chip'>MiFarma</span></div><div class='brand-row'><span class='brand-cat'>Clínicas / dental / oftalmo</span><span class='brand-chip'>Aviva</span></div><div class='brand-row'><span class='brand-cat'>Wellness retail</span><span class='brand-chip'>Plaza Vea (línea wellness)</span></div><div class='brand-row'><span class='brand-cat'>Seguros de salud</span><span class='brand-chip'>Interseguro EPS</span></div></div>
+    </div>
+
+    <div class="block block-full">
+      <h3>🔬 Hallazgos al cruzar con covariables</h3>
+      <ul class='findings-list'><li><b>Edad = 56 años +</b> (n=63): <b style='color:#E76F51'>Salud</b> mueve <span style='color:#2A9D8F; font-weight:600'>↑ 19%</span> el score (8.6 → 10.2)</li></ul>
+    </div>
+
+    <div class="block block-full">
+      <h3>💡 Oportunidades sugeridas (borrador para discutir)</h3>
+      <p class="muted">Acá vamos a iterar contigo en la conversación. Por ahora dejamos el placeholder.</p>
+      <ul class="oportunidades-placeholder">
+        <li><i>Acción de marca dominante:</i> qué marca lidera y con qué mensaje.</li>
+        <li><i>Producto cross-vertical:</i> qué combinación de 2 marcas Intercorp tiene sentido.</li>
+        <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<section class="celda-section" id="celda-Lima_A">
+  <div class="celda-header" style="border-left-color: #2A9D8F;">
+    <div>
+      <h2>Lima · Jóvenes independientes</h2>
+      <p class="n-info">n = 268 · top oportunidad: <b style="color: #2A9D8F;">Educación</b></p>
+    </div>
+  </div>
+  
+  <div class="so-what" style="border-left-color: #2A9D8F;">
+    <div class="sw-eyebrow">🎯 La historia de este segmento</div>
+    <div class="sw-narrativa">Los jóvenes independientes limeños priorizan <b>Educación</b> en el opp score (7.49), seguidos por Salud (6.77). La diferencia entre las dos primeras posiciones (gap +3.0) tiene IC95 que se solapan, por lo que el liderazgo de Educación no es tan rotundo como en Arequipa. El corte estadísticamente nítido aparece recién entre Economía y Entorno social (puestos 4 y 5). A nivel ítem, el top es un <b>empate triple</b> a ~6.6-6.8% entre tres dimensiones distintas: <i>«Tener un ahorro de emergencia»</i> (Economía, 6.8%), <i>«Poder cuidar mi salud antes de que aparezca un problema»</i> (Salud, 6.8%) y <i>«Poder seguir aprendiendo y capacitándome»</i> (Educación, 6.6%) — los IC95 de los tres se superponen. El único cruce que invierte el top de dimensión es <b>Con deuda</b> (n=71): Salud desplaza a Educación al primer lugar (score 6.48). Género, edad 18-35 y ahorro no mueven el top. La dimensión Educación es la más idiosincrática del estudio (CV=0.31) y en Lima JI casi toca su techo.</div>
+    
+    <div class="sw-interpretacion">
+      <div class="int-eyebrow">🧠 Lectura interpretativa</div>
+      <div class="int-text">Tres prioridades compiten cabeza a cabeza a nivel ítem (ahorro, salud preventiva, capacitación laboral). El segmento mira hacia el futuro como los otros JI, pero con un perfil más fragmentado: ninguna prioridad domina con claridad. El liderazgo de Educación a nivel agregado convive con un frente prioritario triple a nivel de mensajes concretos.</div>
+      <div class="int-method">
+        <div class="int-method-label">📍 Cómo inferimos esto (patrones de la data que la sostienen)</div>
+        <ul class="int-method-list"><li>Empate ítem-nivel: top 3 ítems con shares ~6.6-6.8% e IC95 solapados entre sí.</li><li>Gap dim-nivel chico: Educación-Salud +3.0 con IC también solapados.</li><li>Inversión por deuda igual que en otros JI: el liderazgo se desplaza a Salud cuando aparece la deuda (n=71).</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="celda-grid">
+    <div class="block">
+      <h3>📊 Top 3 oportunidades</h3>
+      <div class="ranks-row"><div class='rank-chip' style='border-left-color:#2A9D8F'><span class='rank-dim'>Educación</span><span class='rank-score'>score 7.5</span><span class='rank-detail'>imp 22 · cob 66</span></div><div class='rank-chip' style='border-left-color:#E76F51'><span class='rank-dim'>Salud</span><span class='rank-score'>score 6.8</span><span class='rank-detail'>imp 19 · cob 64</span></div><div class='rank-chip' style='border-left-color:#8D6E63'><span class='rank-dim'>Vivienda</span><span class='rank-score'>score 5.4</span><span class='rank-detail'>imp 17 · cob 68</span></div></div>
+      <div class='top-msg-label'>Top 3 mensajes más importantes (entre los 24)</div><div class='item-card' style='border-left-color: #E9C46A'><div class='item-rank'>#1</div><div class='item-body'><div class='item-texto'>«Tener un ahorro de emergencia que me permita cubrir un imprevisto sin endeudarme»</div><div class='item-meta'><span style='color:#E9C46A; font-weight:600'>Economía</span> · share 6.8%</div></div></div><div class='item-card' style='border-left-color: #E76F51'><div class='item-rank'>#2</div><div class='item-body'><div class='item-texto'>«Poder cuidar mi salud antes de que aparezca un problema, no solo cuando ya es tarde»</div><div class='item-meta'><span style='color:#E76F51; font-weight:600'>Salud</span> · share 6.8%</div></div></div><div class='item-card' style='border-left-color: #2A9D8F'><div class='item-rank'>#3</div><div class='item-body'><div class='item-texto'>«Poder seguir aprendiendo y capacitándome para mejorar en mi trabajo o negocio»</div><div class='item-meta'><span style='color:#2A9D8F; font-weight:600'>Educación</span> · share 6.6%</div></div></div>
+    </div>
+
+    <div class="block">
+      <h3>🏢 Marcas Intercorp candidatas para "Educación"</h3>
+      <div class="brand-list"><div class='brand-row'><span class='brand-cat'>Pregrado universitario</span><span class='brand-chip'>UTP</span><span class='brand-chip'>UPC</span><span class='brand-chip'>UPN</span><span class='brand-chip'>Universidad Tecnológica</span></div><div class='brand-row'><span class='brand-cat'>Carreras cortas / tech</span><span class='brand-chip'>Cibertec</span><span class='brand-chip'>Idat</span></div><div class='brand-row'><span class='brand-cat'>Negocios / emprendimiento</span><span class='brand-chip'>Zegel Ipae</span></div><div class='brand-row'><span class='brand-cat'>Colegios / escolar</span><span class='brand-chip'>Innova Schools</span><span class='brand-chip'>Colegios Peruano Británicos</span></div><div class='brand-row'><span class='brand-cat'>Financiamiento</span><span class='brand-chip'>Interbank (crédito educativo)</span></div></div>
+    </div>
+
+    <div class="block block-full">
+      <h3>🔬 Hallazgos al cruzar con covariables</h3>
+      <ul class='findings-list'><li><b>Deuda = Con deuda</b> (n=71): el top cambia de <b style='color:#2A9D8F'>Educación</b> a <b style='color:#E76F51'>Salud</b> (score 6.5)</li></ul>
+    </div>
+
+    <div class="block block-full">
+      <h3>💡 Oportunidades sugeridas (borrador para discutir)</h3>
+      <p class="muted">Acá vamos a iterar contigo en la conversación. Por ahora dejamos el placeholder.</p>
+      <ul class="oportunidades-placeholder">
+        <li><i>Acción de marca dominante:</i> qué marca lidera y con qué mensaje.</li>
+        <li><i>Producto cross-vertical:</i> qué combinación de 2 marcas Intercorp tiene sentido.</li>
+        <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<section class="celda-section" id="celda-Lima_B">
+  <div class="celda-header" style="border-left-color: #E76F51;">
+    <div>
+      <h2>Lima · Nido vacío</h2>
+      <p class="n-info">n = 263 · top oportunidad: <b style="color: #E76F51;">Salud</b></p>
+    </div>
+  </div>
+  
+  <div class="so-what" style="border-left-color: #E76F51;">
+    <div class="sw-eyebrow">🎯 La historia de este segmento</div>
+    <div class="sw-narrativa">Las personas en nido vacío limeñas priorizan <b>Salud</b> en el opp score (6.75), seguido por Educación (5.91), Entorno social (5.16), Economía (5.00), Tiempo libre (4.52) y Vivienda (3.07). El liderazgo de Salud responde a su importancia alta (22.3) combinada con cobertura intermedia (69.7). La segunda posición de Educación responde más a su <b>cobertura baja</b> (60.7) que a su importancia (15.1, indistinguible de Tiempo libre y Entorno social por IC). A nivel ítem, el #1 global es de Economía: <i>«Tener un ahorro de emergencia»</i> (10.0%), seguido por dos ítems de Salud (<i>«cuidar mi salud antes de que aparezca un problema»</i> 7.8%, <i>«pagar una emergencia médica»</i> 5.6%) y uno de Vivienda. El único cruce con magnitud relevante es <b>Edad 56+</b> (n=75): Salud sube 14% sobre el baseline; el resto de cortes (género, deuda, ahorro, edades menores) mueven 7% o menos. Comparado con otras celdas, esta Salud (6.75) queda 21% por debajo de Arequipa NV (8.59) y 6% por debajo de Nido vacío total (7.15).</div>
+    
+    <div class="sw-interpretacion">
+      <div class="int-eyebrow">🧠 Lectura interpretativa</div>
+      <div class="int-text">Salud es prioridad principal pero con cobertura percibida alta — el foco no es awareness sino el <i>costo</i> del cuidado. Los ítems top de Salud son de subtipo financiero-asistencial (emergencia médica, acceso a especialistas). El segmento parece preocupado por cómo cubrir financieramente los problemas que ya sabe que pueden venir, más que por descubrirlos.</div>
+      <div class="int-method">
+        <div class="int-method-label">📍 Cómo inferimos esto (patrones de la data que la sostienen)</div>
+        <ul class="int-method-list"><li>Top dim Salud, pero el #1 ítem absoluto es de Economía (ahorro de emergencia, 10.0%).</li><li>Los ítems #2 y #3 de Salud son del subtipo costo (emergencia médica, acceso a especialistas).</li><li>Cobertura alta (69.7) + opp menor que otras NV = espacio chico para mensajes nuevos, foco en oferta concreta.</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="celda-grid">
+    <div class="block">
+      <h3>📊 Top 3 oportunidades</h3>
+      <div class="ranks-row"><div class='rank-chip' style='border-left-color:#E76F51'><span class='rank-dim'>Salud</span><span class='rank-score'>score 6.7</span><span class='rank-detail'>imp 22 · cob 70</span></div><div class='rank-chip' style='border-left-color:#2A9D8F'><span class='rank-dim'>Educación</span><span class='rank-score'>score 5.9</span><span class='rank-detail'>imp 15 · cob 61</span></div><div class='rank-chip' style='border-left-color:#264653'><span class='rank-dim'>Entorno social</span><span class='rank-score'>score 5.2</span><span class='rank-detail'>imp 16 · cob 67</span></div></div>
+      <div class='top-msg-label'>Top 3 mensajes más importantes (entre los 24)</div><div class='item-card' style='border-left-color: #E9C46A'><div class='item-rank'>#1</div><div class='item-body'><div class='item-texto'>«Tener un ahorro de emergencia que me permita cubrir un imprevisto sin endeudarme»</div><div class='item-meta'><span style='color:#E9C46A; font-weight:600'>Economía</span> · share 10.0%</div></div></div><div class='item-card' style='border-left-color: #E76F51'><div class='item-rank'>#2</div><div class='item-body'><div class='item-texto'>«Poder cuidar mi salud antes de que aparezca un problema, no solo cuando ya es tarde»</div><div class='item-meta'><span style='color:#E76F51; font-weight:600'>Salud</span> · share 7.8%</div></div></div><div class='item-card' style='border-left-color: #E76F51'><div class='item-rank'>#3</div><div class='item-body'><div class='item-texto'>«Poder pagar una emergencia médica sin que arruine el presupuesto del mes»</div><div class='item-meta'><span style='color:#E76F51; font-weight:600'>Salud</span> · share 5.6%</div></div></div>
+    </div>
+
+    <div class="block">
+      <h3>🏢 Marcas Intercorp candidatas para "Salud"</h3>
+      <div class="brand-list"><div class='brand-row'><span class='brand-cat'>Cadena farmacéutica</span><span class='brand-chip'>Inkafarma</span><span class='brand-chip'>MiFarma</span></div><div class='brand-row'><span class='brand-cat'>Clínicas / dental / oftalmo</span><span class='brand-chip'>Aviva</span></div><div class='brand-row'><span class='brand-cat'>Wellness retail</span><span class='brand-chip'>Plaza Vea (línea wellness)</span></div><div class='brand-row'><span class='brand-cat'>Seguros de salud</span><span class='brand-chip'>Interseguro EPS</span></div></div>
+    </div>
+
+    <div class="block block-full">
+      <h3>🔬 Hallazgos al cruzar con covariables</h3>
+      <p class='muted'>No se detectaron cambios significativos al filtrar por covariables.</p>
+    </div>
+
+    <div class="block block-full">
+      <h3>💡 Oportunidades sugeridas (borrador para discutir)</h3>
+      <p class="muted">Acá vamos a iterar contigo en la conversación. Por ahora dejamos el placeholder.</p>
+      <ul class="oportunidades-placeholder">
+        <li><i>Acción de marca dominante:</i> qué marca lidera y con qué mensaje.</li>
+        <li><i>Producto cross-vertical:</i> qué combinación de 2 marcas Intercorp tiene sentido.</li>
+        <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<section class="celda-section" id="celda-Trujillo_A">
+  <div class="celda-header" style="border-left-color: #2A9D8F;">
+    <div>
+      <h2>Trujillo · Jóvenes independientes</h2>
+      <p class="n-info">n = 327 · top oportunidad: <b style="color: #2A9D8F;">Educación</b></p>
+    </div>
+  </div>
+  
+  <div class="so-what" style="border-left-color: #2A9D8F;">
+    <div class="sw-eyebrow">🎯 La historia de este segmento</div>
+    <div class="sw-narrativa">Los jóvenes independientes trujillanos priorizan <b>Educación</b> en el opp score (6.85), seguidos por Entorno social (5.31), Salud (5.11), Economía (4.95), Tiempo libre (4.84) y Vivienda (3.89). La cobertura percibida se mueve en una banda estrecha (67.4-73.2), por lo que el ranking lo gobierna casi exclusivamente la importancia. A nivel ítem, el #1 global no es de Educación sino de Economía: <i>«Tener un ahorro de emergencia»</i> (8.9%), seguido por tres ítems de Educación entre el #2 y el #4 (6.5%, 5.2%, 5.1%). Los IC95 de importancia se solapan en 4 de los 5 escalones consecutivos: solo Tiempo libre vs Vivienda es claramente distinguible. Educación se sostiene como top en todos los subgrupos con n suficiente, pero su opp sube <b>+15% en 18-25</b> (n=158) y cae <b>-18% en Con deuda</b> (n=73); los tramos 36+ y Sin ahorro quedan sin muestra. Comparado con otras celdas, el opp de Educación en Trujillo JI queda 15% bajo Arequipa JI y 9% bajo Lima JI, pero 96% sobre Trujillo NV.</div>
+    
+    <div class="sw-interpretacion">
+      <div class="int-eyebrow">🧠 Lectura interpretativa</div>
+      <div class="int-text">Educación lidera pero la dimensión #2 no es Salud sino Entorno social — la única JI donde aparece este patrón. Eso sugiere que el segmento vincula su desarrollo personal con el entorno comunitario más que con el cuidado individual. La caída fuerte de Educación cuando aparece la deuda (-18%) parece más una renuncia que una redirección hacia Salud.</div>
+      <div class="int-method">
+        <div class="int-method-label">📍 Cómo inferimos esto (patrones de la data que la sostienen)</div>
+        <ul class="int-method-list"><li>Diferencia estructural vs otras JI: el #2 es Entorno social (no Salud, como en Arequipa/Lima).</li><li>Volatilidad por edad: Educación sube +15% en 18-25 vs el promedio de la celda.</li><li>Caída sin sustituto: en Con deuda, Educación cae -18% pero Salud no sube como en otras JI.</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="celda-grid">
+    <div class="block">
+      <h3>📊 Top 3 oportunidades</h3>
+      <div class="ranks-row"><div class='rank-chip' style='border-left-color:#2A9D8F'><span class='rank-dim'>Educación</span><span class='rank-score'>score 6.8</span><span class='rank-detail'>imp 21 · cob 68</span></div><div class='rank-chip' style='border-left-color:#264653'><span class='rank-dim'>Entorno social</span><span class='rank-score'>score 5.3</span><span class='rank-detail'>imp 16 · cob 67</span></div><div class='rank-chip' style='border-left-color:#E76F51'><span class='rank-dim'>Salud</span><span class='rank-score'>score 5.1</span><span class='rank-detail'>imp 17 · cob 69</span></div></div>
+      <div class='top-msg-label'>Top 3 mensajes más importantes (entre los 24)</div><div class='item-card' style='border-left-color: #E9C46A'><div class='item-rank'>#1</div><div class='item-body'><div class='item-texto'>«Tener un ahorro de emergencia que me permita cubrir un imprevisto sin endeudarme»</div><div class='item-meta'><span style='color:#E9C46A; font-weight:600'>Economía</span> · share 8.9%</div></div></div><div class='item-card' style='border-left-color: #2A9D8F'><div class='item-rank'>#2</div><div class='item-body'><div class='item-texto'>«Poder seguir aprendiendo y capacitándome para mejorar en mi trabajo o negocio»</div><div class='item-meta'><span style='color:#2A9D8F; font-weight:600'>Educación</span> · share 6.5%</div></div></div><div class='item-card' style='border-left-color: #2A9D8F'><div class='item-rank'>#3</div><div class='item-body'><div class='item-texto'>«Poder aprender a mi propio ritmo, sin tener que dejar todo lo demás para poder estudiar»</div><div class='item-meta'><span style='color:#2A9D8F; font-weight:600'>Educación</span> · share 5.2%</div></div></div>
+    </div>
+
+    <div class="block">
+      <h3>🏢 Marcas Intercorp candidatas para "Educación"</h3>
+      <div class="brand-list"><div class='brand-row'><span class='brand-cat'>Pregrado universitario</span><span class='brand-chip'>UTP</span><span class='brand-chip'>UPC</span><span class='brand-chip'>UPN</span><span class='brand-chip'>Universidad Tecnológica</span></div><div class='brand-row'><span class='brand-cat'>Carreras cortas / tech</span><span class='brand-chip'>Cibertec</span><span class='brand-chip'>Idat</span></div><div class='brand-row'><span class='brand-cat'>Negocios / emprendimiento</span><span class='brand-chip'>Zegel Ipae</span></div><div class='brand-row'><span class='brand-cat'>Colegios / escolar</span><span class='brand-chip'>Innova Schools</span><span class='brand-chip'>Colegios Peruano Británicos</span></div><div class='brand-row'><span class='brand-cat'>Financiamiento</span><span class='brand-chip'>Interbank (crédito educativo)</span></div></div>
+    </div>
+
+    <div class="block block-full">
+      <h3>🔬 Hallazgos al cruzar con covariables</h3>
+      <ul class='findings-list'><li><b>Deuda = Con deuda</b> (n=73): <b style='color:#2A9D8F'>Educación</b> mueve <span style='color:#E76F51; font-weight:600'>↓ 18%</span> el score (6.8 → 5.6)</li></ul>
+    </div>
+
+    <div class="block block-full">
+      <h3>💡 Oportunidades sugeridas (borrador para discutir)</h3>
+      <p class="muted">Acá vamos a iterar contigo en la conversación. Por ahora dejamos el placeholder.</p>
+      <ul class="oportunidades-placeholder">
+        <li><i>Acción de marca dominante:</i> qué marca lidera y con qué mensaje.</li>
+        <li><i>Producto cross-vertical:</i> qué combinación de 2 marcas Intercorp tiene sentido.</li>
+        <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<section class="celda-section" id="celda-Trujillo_B">
+  <div class="celda-header" style="border-left-color: #E76F51;">
+    <div>
+      <h2>Trujillo · Nido vacío</h2>
+      <p class="n-info">n = 197 · top oportunidad: <b style="color: #E76F51;">Salud</b></p>
+    </div>
+  </div>
+  
+  <div class="so-what" style="border-left-color: #E76F51;">
+    <div class="sw-eyebrow">🎯 La historia de este segmento</div>
+    <div class="sw-narrativa">Las personas en nido vacío trujillanas priorizan <b>Salud</b> en el opp score (6.14), pero el segundo y tercer puesto están <b>empatados al centésimo</b> (Entorno social 4.87, Economía 4.86). Tiempo libre y Educación también prácticamente empatan (3.51 vs 3.50). El liderazgo de Salud responde a importancia alta (25.3); su cobertura aquí es la más alta de Trujillo (75.8). A nivel ítem, el #1 global es <i>«Tener un ahorro de emergencia»</i> (13.7%, el mayor share absoluto del estudio para ese ítem), seguido por <i>«Poder cuidar mi salud antes de que aparezca un problema»</i> (10.4%). El top de dimensión Salud se sostiene en mujeres (n=103, +20%), 36-45 años (n=53, +28%) y 56+ (n=61, +13%), pero <b>se invierte en hombres</b> (n=94, top pasa a Economía con score 5.24) y en <b>46-55 años</b> (n=83, top pasa a Entorno social con score 4.90). Los cortes por ahorro y deuda mantienen Salud con cambios menores (±5-9%).</div>
+    
+    <div class="sw-interpretacion">
+      <div class="int-eyebrow">🧠 Lectura interpretativa</div>
+      <div class="int-text">Salud lidera pero con menor magnitud y mayor heterogeneidad interna que los otros NV. La inversión por género (hombres → Economía, mujeres → Salud) y por edad (46-55 → Entorno social) muestra que el nido vacío trujillano no es un bloque homogéneo. El ítem ahorro de emergencia tiene el share más alto del estudio para ese ítem.</div>
+      <div class="int-method">
+        <div class="int-method-label">📍 Cómo inferimos esto (patrones de la data que la sostienen)</div>
+        <ul class="int-method-list"><li>Empate al centésimo en #2-#3 (Entorno social 4.87, Economía 4.86).</li><li>Múltiples inversiones por covariables: género y edad cambian el top dimensional.</li><li>Concentración extrema en ahorro de emergencia: 13.7% (el mayor share del estudio para ese ítem).</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="celda-grid">
+    <div class="block">
+      <h3>📊 Top 3 oportunidades</h3>
+      <div class="ranks-row"><div class='rank-chip' style='border-left-color:#E76F51'><span class='rank-dim'>Salud</span><span class='rank-score'>score 6.1</span><span class='rank-detail'>imp 25 · cob 76</span></div><div class='rank-chip' style='border-left-color:#264653'><span class='rank-dim'>Entorno social</span><span class='rank-score'>score 4.9</span><span class='rank-detail'>imp 18 · cob 73</span></div><div class='rank-chip' style='border-left-color:#E9C46A'><span class='rank-dim'>Economía</span><span class='rank-score'>score 4.9</span><span class='rank-detail'>imp 23 · cob 79</span></div></div>
+      <div class='top-msg-label'>Top 3 mensajes más importantes (entre los 24)</div><div class='item-card' style='border-left-color: #E9C46A'><div class='item-rank'>#1</div><div class='item-body'><div class='item-texto'>«Tener un ahorro de emergencia que me permita cubrir un imprevisto sin endeudarme»</div><div class='item-meta'><span style='color:#E9C46A; font-weight:600'>Economía</span> · share 13.7%</div></div></div><div class='item-card' style='border-left-color: #E76F51'><div class='item-rank'>#2</div><div class='item-body'><div class='item-texto'>«Poder cuidar mi salud antes de que aparezca un problema, no solo cuando ya es tarde»</div><div class='item-meta'><span style='color:#E76F51; font-weight:600'>Salud</span> · share 10.4%</div></div></div><div class='item-card' style='border-left-color: #264653'><div class='item-rank'>#3</div><div class='item-body'><div class='item-texto'>«Poder ayudar a mi familia cuando me necesita, sin comprometer mi propia estabilidad»</div><div class='item-meta'><span style='color:#264653; font-weight:600'>Entorno social</span> · share 6.5%</div></div></div>
+    </div>
+
+    <div class="block">
+      <h3>🏢 Marcas Intercorp candidatas para "Salud"</h3>
+      <div class="brand-list"><div class='brand-row'><span class='brand-cat'>Cadena farmacéutica</span><span class='brand-chip'>Inkafarma</span><span class='brand-chip'>MiFarma</span></div><div class='brand-row'><span class='brand-cat'>Clínicas / dental / oftalmo</span><span class='brand-chip'>Aviva</span></div><div class='brand-row'><span class='brand-cat'>Wellness retail</span><span class='brand-chip'>Plaza Vea (línea wellness)</span></div><div class='brand-row'><span class='brand-cat'>Seguros de salud</span><span class='brand-chip'>Interseguro EPS</span></div></div>
+    </div>
+
+    <div class="block block-full">
+      <h3>🔬 Hallazgos al cruzar con covariables</h3>
+      <ul class='findings-list'><li><b>Género = Masculino</b> (n=94): el top cambia de <b style='color:#E76F51'>Salud</b> a <b style='color:#E9C46A'>Economía</b> (score 5.2)</li><li><b>Edad = 46–55 años</b> (n=83): el top cambia de <b style='color:#E76F51'>Salud</b> a <b style='color:#264653'>Entorno social</b> (score 4.9)</li><li><b>Género = Femenino</b> (n=103): <b style='color:#E76F51'>Salud</b> mueve <span style='color:#2A9D8F; font-weight:600'>↑ 20%</span> el score (6.1 → 7.3)</li><li><b>Edad = 36–45 años</b> (n=53): <b style='color:#E76F51'>Salud</b> mueve <span style='color:#2A9D8F; font-weight:600'>↑ 28%</span> el score (6.1 → 7.9)</li></ul>
+    </div>
+
+    <div class="block block-full">
+      <h3>💡 Oportunidades sugeridas (borrador para discutir)</h3>
+      <p class="muted">Acá vamos a iterar contigo en la conversación. Por ahora dejamos el placeholder.</p>
+      <ul class="oportunidades-placeholder">
+        <li><i>Acción de marca dominante:</i> qué marca lidera y con qué mensaje.</li>
+        <li><i>Producto cross-vertical:</i> qué combinación de 2 marcas Intercorp tiene sentido.</li>
+        <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<section class="celda-section" id="celda-Total_A">
+  <div class="celda-header" style="border-left-color: #2A9D8F;">
+    <div>
+      <h2>Total · Jóvenes independientes</h2>
+      <p class="n-info">n = 843 · top oportunidad: <b style="color: #2A9D8F;">Educación</b></p>
+    </div>
+  </div>
+  
+  <div class="so-what" style="border-left-color: #2A9D8F;">
+    <div class="sw-eyebrow">🎯 La historia de este segmento</div>
+    <div class="sw-narrativa">El agregado de jóvenes independientes (n=843) prioriza <b>Educación</b> en el opp score (7.45), seguido por Salud (6.18) y Economía (5.14). El gap Educación → Salud es +4.6 con IC distinguibles, pero las posiciones del 3 al 6 quedan empatadas estadísticamente. La cobertura percibida es alta y pareja entre las 6 dimensiones (64-70%). A nivel ítem, el top global es de Economía: <i>«Tener un ahorro de emergencia»</i> (7.9%), no de Educación. El <b>LR test rechaza homogeneidad</b> entre las 6 celdas ciudad×segmento (p<0.001), por lo que el agregado oculta variación importante (Educación va de 11.0 en Trujillo NV a 24.7 en Arequipa JI). En covariables, el top dimensión sigue siendo Educación en género y edad con cambios menores, pero hay dos inversiones: en <b>No ahorra</b> (n=77) y en <b>Con deuda</b> (n=203), el top pasa de Educación a Salud (scores 8.30 y 6.37). Educación es la dimensión más idiosincrática del estudio (CV=0.31), mientras Economía, Entorno social y Tiempo libre son universales (CV ≤ 0.15).</div>
+    
+    <div class="sw-interpretacion">
+      <div class="int-eyebrow">🧠 Lectura interpretativa</div>
+      <div class="int-text">El agregado nacional de jóvenes muestra Educación como prioridad pero la lectura agregada es engañosa: las 3 ciudades son significativamente distintas y el liderazgo se invierte en sub-poblaciones con estrés financiero. La narrativa agregada solo es honesta a partir del #2 hacia abajo, donde el ruido muestral confunde el orden.</div>
+      <div class="int-method">
+        <div class="int-method-label">📍 Cómo inferimos esto (patrones de la data que la sostienen)</div>
+        <ul class="int-method-list"><li>LR test rechaza homogeneidad entre las 3 ciudades JI (p<0.001).</li><li>Rango entre celdas: Educación va de 11.0 (Trujillo NV) a 24.7 (Arequipa JI).</li><li>2 inversiones por covariable a nivel agregado: No ahorra y Con deuda cambian el top a Salud.</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="celda-grid">
+    <div class="block">
+      <h3>📊 Top 3 oportunidades</h3>
+      <div class="ranks-row"><div class='rank-chip' style='border-left-color:#2A9D8F'><span class='rank-dim'>Educación</span><span class='rank-score'>score 7.4</span><span class='rank-detail'>imp 23 · cob 67</span></div><div class='rank-chip' style='border-left-color:#E76F51'><span class='rank-dim'>Salud</span><span class='rank-score'>score 6.2</span><span class='rank-detail'>imp 18 · cob 66</span></div><div class='rank-chip' style='border-left-color:#E9C46A'><span class='rank-dim'>Economía</span><span class='rank-score'>score 5.1</span><span class='rank-detail'>imp 17 · cob 69</span></div></div>
+      <div class='top-msg-label'>Top 3 mensajes más importantes (entre los 24)</div><div class='item-card' style='border-left-color: #E9C46A'><div class='item-rank'>#1</div><div class='item-body'><div class='item-texto'>«Tener un ahorro de emergencia que me permita cubrir un imprevisto sin endeudarme»</div><div class='item-meta'><span style='color:#E9C46A; font-weight:600'>Economía</span> · share 7.9%</div></div></div><div class='item-card' style='border-left-color: #2A9D8F'><div class='item-rank'>#2</div><div class='item-body'><div class='item-texto'>«Poder seguir aprendiendo y capacitándome para mejorar en mi trabajo o negocio»</div><div class='item-meta'><span style='color:#2A9D8F; font-weight:600'>Educación</span> · share 6.9%</div></div></div><div class='item-card' style='border-left-color: #E76F51'><div class='item-rank'>#3</div><div class='item-body'><div class='item-texto'>«Poder cuidar mi salud antes de que aparezca un problema, no solo cuando ya es tarde»</div><div class='item-meta'><span style='color:#E76F51; font-weight:600'>Salud</span> · share 5.9%</div></div></div>
+    </div>
+
+    <div class="block">
+      <h3>🏢 Marcas Intercorp candidatas para "Educación"</h3>
+      <div class="brand-list"><div class='brand-row'><span class='brand-cat'>Pregrado universitario</span><span class='brand-chip'>UTP</span><span class='brand-chip'>UPC</span><span class='brand-chip'>UPN</span><span class='brand-chip'>Universidad Tecnológica</span></div><div class='brand-row'><span class='brand-cat'>Carreras cortas / tech</span><span class='brand-chip'>Cibertec</span><span class='brand-chip'>Idat</span></div><div class='brand-row'><span class='brand-cat'>Negocios / emprendimiento</span><span class='brand-chip'>Zegel Ipae</span></div><div class='brand-row'><span class='brand-cat'>Colegios / escolar</span><span class='brand-chip'>Innova Schools</span><span class='brand-chip'>Colegios Peruano Británicos</span></div><div class='brand-row'><span class='brand-cat'>Financiamiento</span><span class='brand-chip'>Interbank (crédito educativo)</span></div></div>
+    </div>
+
+    <div class="block block-full">
+      <h3>🔬 Hallazgos al cruzar con covariables</h3>
+      <ul class='findings-list'><li><b>Deuda = Con deuda</b> (n=203): el top cambia de <b style='color:#2A9D8F'>Educación</b> a <b style='color:#E76F51'>Salud</b> (score 6.4)</li><li><b>Ahorro = No ahorra</b> (n=77): el top cambia de <b style='color:#2A9D8F'>Educación</b> a <b style='color:#E76F51'>Salud</b> (score 8.3)</li></ul>
+    </div>
+
+    <div class="block block-full">
+      <h3>💡 Oportunidades sugeridas (borrador para discutir)</h3>
+      <p class="muted">Acá vamos a iterar contigo en la conversación. Por ahora dejamos el placeholder.</p>
+      <ul class="oportunidades-placeholder">
+        <li><i>Acción de marca dominante:</i> qué marca lidera y con qué mensaje.</li>
+        <li><i>Producto cross-vertical:</i> qué combinación de 2 marcas Intercorp tiene sentido.</li>
+        <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+<section class="celda-section" id="celda-Total_B">
+  <div class="celda-header" style="border-left-color: #E76F51;">
+    <div>
+      <h2>Total · Nido vacío</h2>
+      <p class="n-info">n = 677 · top oportunidad: <b style="color: #E76F51;">Salud</b></p>
+    </div>
+  </div>
+  
+  <div class="so-what" style="border-left-color: #E76F51;">
+    <div class="sw-eyebrow">🎯 La historia de este segmento</div>
+    <div class="sw-narrativa">El agregado de nido vacío (n=677) prioriza <b>Salud</b> en el opp score (7.15), combinando la mayor importancia (24.6) con cobertura intermedia (71.0). Le siguen Entorno social (5.37) y Educación (5.10); Economía aparece #4 en opp pese a ser #2 en importancia (19.8) porque tiene la cobertura más alta del top (74.7). Vivienda cierra el ranking (2.50) por baja importancia y alta cobertura. Los IC95 distinguen 4 niveles, con solapamiento solo entre Tiempo libre y Educación. A nivel ítem, el #1 global es de Economía (<i>«Tener un ahorro de emergencia»</i>, 11.2%), seguido por tres ítems de Salud entre el #2 y el #4. El <b>LR test rechaza homogeneidad</b> entre las 6 celdas ciudad×segmento (p<0.001): Trujillo muestra Salud notablemente más baja (Seg.A -40%, Seg.B -17% vs Total NV) y Arequipa NV la más alta (+17%). En covariables, Salud se mantiene #1 en todos los cortes, con dos movimientos relevantes: <b>56+ años</b> (n=199, +14%) y <b>No ahorra</b> (n=98, +31%, el movimiento más grande del estudio).</div>
+    
+    <div class="sw-interpretacion">
+      <div class="int-eyebrow">🧠 Lectura interpretativa</div>
+      <div class="int-text">El agregado nacional de nido vacío muestra Salud como prioridad sólida, pero esconde una asimetría regional importante. La lógica financiero-precautoria (ahorro de emergencia) sigue siendo transversal: el ítem #1 absoluto no pertenece a la dim que lidera el ranking dimensional. El nido vacío es más coherente que los jóvenes en el agregado, pero igual con spread regional.</div>
+      <div class="int-method">
+        <div class="int-method-label">📍 Cómo inferimos esto (patrones de la data que la sostienen)</div>
+        <ul class="int-method-list"><li>4 niveles claramente distinguibles por IC95 (lectura agregada más limpia que en JI).</li><li>Spread regional importante: Arequipa NV +17% y Trujillo NV -17% vs el promedio nacional.</li><li>Co-presencia: el top 5 de ítems mezcla salud preventiva (3 ítems) con ahorro de emergencia (#1).</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="celda-grid">
+    <div class="block">
+      <h3>📊 Top 3 oportunidades</h3>
+      <div class="ranks-row"><div class='rank-chip' style='border-left-color:#E76F51'><span class='rank-dim'>Salud</span><span class='rank-score'>score 7.2</span><span class='rank-detail'>imp 25 · cob 71</span></div><div class='rank-chip' style='border-left-color:#264653'><span class='rank-dim'>Entorno social</span><span class='rank-score'>score 5.4</span><span class='rank-detail'>imp 17 · cob 69</span></div><div class='rank-chip' style='border-left-color:#2A9D8F'><span class='rank-dim'>Educación</span><span class='rank-score'>score 5.1</span><span class='rank-detail'>imp 13 · cob 62</span></div></div>
+      <div class='top-msg-label'>Top 3 mensajes más importantes (entre los 24)</div><div class='item-card' style='border-left-color: #E9C46A'><div class='item-rank'>#1</div><div class='item-body'><div class='item-texto'>«Tener un ahorro de emergencia que me permita cubrir un imprevisto sin endeudarme»</div><div class='item-meta'><span style='color:#E9C46A; font-weight:600'>Economía</span> · share 11.2%</div></div></div><div class='item-card' style='border-left-color: #E76F51'><div class='item-rank'>#2</div><div class='item-body'><div class='item-texto'>«Poder cuidar mi salud antes de que aparezca un problema, no solo cuando ya es tarde»</div><div class='item-meta'><span style='color:#E76F51; font-weight:600'>Salud</span> · share 9.2%</div></div></div><div class='item-card' style='border-left-color: #E76F51'><div class='item-rank'>#3</div><div class='item-body'><div class='item-texto'>«Poder pagar una emergencia médica sin que arruine el presupuesto del mes»</div><div class='item-meta'><span style='color:#E76F51; font-weight:600'>Salud</span> · share 6.1%</div></div></div>
+    </div>
+
+    <div class="block">
+      <h3>🏢 Marcas Intercorp candidatas para "Salud"</h3>
+      <div class="brand-list"><div class='brand-row'><span class='brand-cat'>Cadena farmacéutica</span><span class='brand-chip'>Inkafarma</span><span class='brand-chip'>MiFarma</span></div><div class='brand-row'><span class='brand-cat'>Clínicas / dental / oftalmo</span><span class='brand-chip'>Aviva</span></div><div class='brand-row'><span class='brand-cat'>Wellness retail</span><span class='brand-chip'>Plaza Vea (línea wellness)</span></div><div class='brand-row'><span class='brand-cat'>Seguros de salud</span><span class='brand-chip'>Interseguro EPS</span></div></div>
+    </div>
+
+    <div class="block block-full">
+      <h3>🔬 Hallazgos al cruzar con covariables</h3>
+      <ul class='findings-list'><li><b>Ahorro = No ahorra</b> (n=98): <b style='color:#E76F51'>Salud</b> mueve <span style='color:#2A9D8F; font-weight:600'>↑ 31%</span> el score (7.2 → 9.4)</li></ul>
+    </div>
+
+    <div class="block block-full">
+      <h3>💡 Oportunidades sugeridas (borrador para discutir)</h3>
+      <p class="muted">Acá vamos a iterar contigo en la conversación. Por ahora dejamos el placeholder.</p>
+      <ul class="oportunidades-placeholder">
+        <li><i>Acción de marca dominante:</i> qué marca lidera y con qué mensaje.</li>
+        <li><i>Producto cross-vertical:</i> qué combinación de 2 marcas Intercorp tiene sentido.</li>
+        <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+
+</main>
+
+</body>
+</html>

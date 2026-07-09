@@ -1,0 +1,3234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>FP2026 — Prioridades por segmento</title>
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+<style>
+  :root {
+    --verde: #2D6A4F;
+    --verde-claro: #74C69D;
+    --azul: #1B4965;
+    --crema: #FAF6F1;
+    --rojo:  #C0392B;
+    --naranja: #E67E22;
+    --gris-fondo: #F4F1EC;
+    --gris-suave: #ECE7DF;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+    margin: 0; background: var(--gris-fondo); color: #222; line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, var(--verde) 0%, var(--azul) 100%);
+    color: white; padding: 32px 32px 28px 32px;
+  }
+  header h1 { margin: 0 0 6px 0; font-weight: 600; font-size: 26px; }
+  header p  { margin: 0; opacity: 0.92; font-size: 14px; max-width: 800px; }
+
+  main { max-width: 1400px; margin: 0 auto; padding: 28px; }
+
+  .section-title {
+    font-size: 18px; font-weight: 600; margin: 28px 0 4px 0; color: #1a1a1a;
+  }
+  .section-sub {
+    font-size: 13px; color: #777; margin: 0 0 16px 0;
+  }
+
+  /* ── Cards principales por celda ───────────────────────── */
+  .cells-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  @media (max-width: 720px) { .cells-grid { grid-template-columns: 1fr; } }
+
+  .cell-card {
+    background: white;
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    display: flex; flex-direction: column;
+    cursor: pointer;
+    transition: box-shadow .15s, transform .15s;
+  }
+  .cell-card:hover { box-shadow: 0 4px 18px rgba(0,0,0,0.12); transform: translateY(-2px); }
+  .cell-footer {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed #ddd;
+    font-size: 11px; color: #888; text-align: center;
+  }
+  .cell-card .cell-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 2px solid var(--gris-suave); padding-bottom: 8px; margin-bottom: 12px;
+  }
+  .cell-card .ciudad {
+    font-size: 16px; font-weight: 700; color: #1a1a1a;
+  }
+  .cell-card .seg {
+    font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.6px;
+    font-weight: 600;
+  }
+  .cell-card .n-muestra { font-size: 11px; color: #aaa; }
+
+  .top-msg {
+    background: #FAF6F1;
+    border-left: 3px solid;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 12.5px;
+    border-radius: 4px;
+  }
+  .top-msg .lead { font-weight: 700; }
+  .top-msg .reason { color: #555; margin-top: 2px; font-size: 11.5px; }
+
+  .chart-mini { height: 220px; }
+
+  /* ── Narrativa cross-celda ─────────────────────────────── */
+  .narrative-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+  @media (max-width: 1100px) { .narrative-grid { grid-template-columns: 1fr; } }
+
+  .narrative-card {
+    background: white;
+    border-radius: 14px;
+    padding: 18px 22px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    border-top: 4px solid;
+  }
+  .narrative-card h3 {
+    margin: 0 0 4px 0; font-size: 15px; font-weight: 600;
+  }
+  .narrative-card p { margin: 0; font-size: 13px; color: #555; }
+  .narrative-card .takeaway {
+    font-weight: 700; color: #1a1a1a; margin-bottom: 6px;
+    display: block;
+  }
+
+  /* ── Heatmap comparativo ────────────────────────────────── */
+  .comparative-card {
+    background: white; border-radius: 14px; padding: 22px 24px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+
+  /* ── Disclaimer + footer técnico ────────────────────────── */
+  .disclaimer {
+    background: #FFF8E1; border-left: 3px solid #F4A261;
+    padding: 12px 16px; border-radius: 6px;
+    font-size: 12.5px; color: #5a4a1c; margin: 20px 0;
+  }
+  details.tech {
+    background: white; border-radius: 12px; padding: 14px 18px;
+    margin-top: 20px; box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+  }
+  details.tech summary {
+    cursor: pointer; font-weight: 600; font-size: 13px; color: #555;
+    user-select: none;
+  }
+  details.tech summary:hover { color: #000; }
+  details.tech[open] summary { margin-bottom: 12px; }
+  .tech-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;
+  }
+  .tech-stat { background: var(--crema); padding: 10px; border-radius: 8px; text-align: center; }
+  .tech-stat .v { font-size: 18px; font-weight: 600; color: var(--verde); }
+  .tech-stat .l { font-size: 10px; color: #888; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  details table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
+  details th, details td { padding: 6px 8px; text-align: left; border-bottom: 1px solid #eee; }
+  details th { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+  details td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .tag.universal { background: #C8E6C9; color: #1B5E20; }
+  .tag.mixto { background: #FFE0B2; color: #E65100; }
+  .tag.idiosincratico { background: #FFCDD2; color: #B71C1C; }
+
+  /* ── Modal drill-down ───────────────────────────────────── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(20,30,40,0.55);
+    display: none; align-items: center; justify-content: center;
+    z-index: 1000; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-content {
+    background: white; border-radius: 14px; padding: 26px 28px;
+    max-width: 780px; width: 100%;
+    max-height: 88vh; overflow: auto;
+    position: relative;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px;
+    background: #eee; border: none; cursor: pointer;
+    width: 32px; height: 32px; border-radius: 50%;
+    font-size: 16px; color: #555;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .15s;
+  }
+  .modal-close:hover { background: #ddd; }
+  .modal-eyebrow { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+  .modal-title { font-size: 22px; font-weight: 700; margin: 0 0 12px 0; }
+  .modal-lead { font-size: 13px; color: #555; margin-bottom: 14px; padding: 10px 14px; background: var(--crema); border-radius: 6px; }
+  .modal-lead .lead-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+  .modal-lead .lead-text { font-size: 14px; font-weight: 600; margin-top: 2px; color: #1a1a1a; }
+  .click-hint {
+    font-size: 11px; color: #999; margin-top: 6px; font-style: italic;
+  }
+
+  /* ── Tarjeta explicativa del score ──────────────────────── */
+  .score-info-card {
+    background: linear-gradient(135deg, #F0F7FA 0%, #E3EFF4 100%);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    border: 1px solid #CEDFE7;
+    box-shadow: 0 2px 8px rgba(27,73,101,0.04);
+  }
+  .score-info-header {
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 16px;
+    font-size: 11px; font-weight: 700; color: #1B3A52;
+    text-transform: uppercase; letter-spacing: 0.7px;
+  }
+  .score-info-header .ico {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #1B4965; color: white;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+  }
+  .formula-row {
+    display: flex; align-items: flex-start; justify-content: center;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .formula-piece {
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 110px;
+  }
+  .formula-box {
+    padding: 10px 16px; border-radius: 10px;
+    font-weight: 700; font-size: 14px;
+    background: white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+    white-space: nowrap;
+  }
+  .formula-box.result    { background: #1B4965; color: white; }
+  .formula-box.imp       { background: #FFFFFF; color: #E76F51; border: 2px solid #F2C0B0; }
+  .formula-box.uncov     { background: #FFFFFF; color: #2A9D8F; border: 2px solid #B8E0D8; }
+  .formula-label {
+    margin-top: 6px;
+    font-size: 11px; color: #5a6b76; font-style: italic; text-align: center;
+    max-width: 160px; line-height: 1.4;
+  }
+  .formula-op {
+    font-size: 22px; color: #6e7e8a; font-weight: 300;
+    line-height: 38px; padding: 0 2px;
+  }
+  .score-info-notes {
+    padding-top: 14px;
+    border-top: 1px solid rgba(27,73,101,0.10);
+    font-size: 13px; color: #2c3e50;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .score-info-notes b { color: #1B4965; }
+  @media (max-width: 640px) {
+    .formula-row { gap: 6px; }
+    .formula-piece { min-width: 0; }
+    .formula-op { line-height: 32px; font-size: 18px; }
+  }
+
+  /* ── Tab navigation ───────────────────────────────────────── */
+  .tabs-bar {
+    background: white;
+    border-bottom: 1px solid #e0d8cc;
+    padding: 0 32px;
+    display: flex; gap: 4px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .tab {
+    padding: 14px 20px;
+    font-size: 14px; font-weight: 600;
+    color: #888; text-decoration: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    transition: color .15s, border-color .15s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .tab:hover { color: #444; }
+  .tab.active {
+    color: var(--verde);
+    border-bottom-color: var(--verde);
+  }
+  .ingredients-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 640px) { .ingredients-row { grid-template-columns: 1fr; } }
+  .ingredient-card {
+    background: white;
+    border-radius: 10px;
+    padding: 12px 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .ingredient-title {
+    font-size: 13px; font-weight: 700; margin-bottom: 4px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .ingredient-detail {
+    font-size: 12.5px; color: #444; line-height: 1.55;
+  }
+  .formula-divider {
+    text-align: center; font-size: 12px; font-style: italic;
+    color: #5a6b76; margin-bottom: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Prioridades por segmento — FP2026</h1>
+  <p>Para cada segmento (3 ciudades × 2 perfiles), identificamos cuál es el <b>tema con mayor oportunidad de comunicación</b>: importante para la gente pero menos cubierto. Pensado para conversación con empresas.</p>
+</header>
+
+<nav class="tabs-bar">
+  <a href="pagina_testeo.html" class="tab active">🎯 Vista base</a>
+  <a href="pagina_testeo_covariables.html" class="tab">🔬 Con covariables</a>
+  <a href="pagina_discusion.html" class="tab">💡 Discusión</a>
+  <a href="pagina_racionamiento.html" class="tab">🧠 Racionamiento</a>
+</nav>
+
+<main>
+
+  <!-- ───────── VISTA #1: 6 celdas a la vez ───────── -->
+  <h2 class="section-title">El tema con más oportunidad en cada segmento</h2>
+  <p class="section-sub">Ordenado de mayor a menor. La barra más larga es <b>la mejor oportunidad de comunicación</b> para esa audiencia. <span class="click-hint">💡 Click en cualquier barra → ves los 4 mensajes específicos de esa dimensión para ese segmento.</span></p>
+  <div class="score-info-card">
+    <div class="score-info-header">
+      <span class="ico">i</span>
+      Cómo se calcula el Score de oportunidad
+    </div>
+
+    <div class="ingredients-row">
+      <div class="ingredient-card">
+        <div class="ingredient-title" style="color:#E76F51;">Importancia</div>
+        <div class="ingredient-detail">
+          <b>Share of preference</b> — <b>% estimado del "voto de preferencia"</b> que captura esa dimensión (suma de sus 4 ítems sobre los 24 motivadores totales). Las 6 dimensiones suman 100% porque las 24 también. Sale del MNL aplicado al MaxDiff.
+        </div>
+      </div>
+      <div class="ingredient-card">
+        <div class="ingredient-title" style="color:#2A9D8F;">Cobertura</div>
+        <div class="ingredient-detail">
+          Qué tan <b>satisfecha/atendida</b> siente la gente esa dimensión en su vida. Escala Likert 1–5 normalizada a 0–100%. Sale de la pregunta P27 (autorreporte).
+        </div>
+      </div>
+    </div>
+
+    <div class="formula-divider">Las combinamos así:</div>
+
+    <div class="formula-row">
+      <div class="formula-piece">
+        <div class="formula-box result">Score</div>
+        <div class="formula-label">qué tan grande es la oportunidad</div>
+      </div>
+      <span class="formula-op">=</span>
+      <div class="formula-piece">
+        <div class="formula-box imp">Importancia</div>
+        <div class="formula-label">cuánto le importa</div>
+      </div>
+      <span class="formula-op">×</span>
+      <div class="formula-piece">
+        <div class="formula-box uncov">1 − Cobertura/100</div>
+        <div class="formula-label">qué tan poco<br>cubierto está</div>
+      </div>
+    </div>
+    <div class="score-info-notes">
+      <span>📈 <b>Más alto = mejor oportunidad</b> de comunicación (importante + poco cubierto).</span>
+      <span>🔢 Lo que importa es el <b>ranking</b> entre dimensiones, no el valor absoluto.</span>
+    </div>
+  </div>
+  <div class="cells-grid" id="cells-grid"></div>
+
+  <div class="disclaimer">
+    <b>Cómo leer:</b> el ranking compara dimensiones <i>dentro</i> de cada segmento. La escala de los 6 paneles es la misma para que puedas comparar entre segmentos. Sumamos importancia (lo que la gente prioriza) y descontamos la cobertura percibida (lo que ya siente cubierto).
+  </div>
+
+  <!-- ───────── VISTA #2: Mapa de dos ejes (needs assessment) ───────── -->
+  <h2 class="section-title">Mapa de oportunidad — en dos ejes</h2>
+  <p class="section-sub">Cada dimensión se posiciona según qué tan importante es (eje vertical) y qué tan cubierta se siente (eje horizontal). Los puntos <b>arriba-izquierda</b> son la mayor oportunidad. Las líneas punteadas marcan el promedio del segmento. <span class="click-hint">💡 Click en cualquier burbuja → ves los 4 mensajes específicos.</span></p>
+  <div class="cells-grid" id="scatter-grid"></div>
+
+  <div class="disclaimer">
+    <b>Cómo leer:</b> los 6 paneles usan exactamente los mismos rangos de ejes — un punto en la misma posición en dos paneles representa lo mismo. Lo que cambia es cómo se distribuyen las dimensiones dentro de cada segmento.
+  </div>
+
+  <!-- ───────── VISTA #3: Drill explícito (dropdowns) ───────── -->
+  <h2 class="section-title">¿Qué mensaje específico activa cada dimensión?</h2>
+  <p class="section-sub">Cada dimensión tiene 4 motivadores concretos (frases). Acá podés ver cuál pesa más en una combinación de segmento × dimensión. <b>También se abre haciendo click en cualquier barra o burbuja de arriba.</b></p>
+  <div class="comparative-card">
+    <div style="display: flex; gap: 20px; align-items: center; margin-bottom: 14px; flex-wrap: wrap;">
+      <label style="font-size: 13px; color: #555;">
+        <b>Dimensión:</b>
+        <select id="drill-dim" style="margin-left: 6px; padding: 6px 10px; border-radius: 6px; border: 1px solid #ddd; font-size: 13px;"></select>
+      </label>
+      <label style="font-size: 13px; color: #555;">
+        <b>Segmento:</b>
+        <select id="drill-celda" style="margin-left: 6px; padding: 6px 10px; border-radius: 6px; border: 1px solid #ddd; font-size: 13px;"></select>
+      </label>
+      <span class="click-hint" style="margin-left: auto;">Barras de error = IC 95% bootstrap.</span>
+    </div>
+    <div id="drill-items" style="height: 340px;"></div>
+  </div>
+
+
+  <!-- ───────── VISTA #3: Heatmap comparativo ───────── -->
+  <h2 class="section-title">Vista comparativa completa</h2>
+  <p class="section-sub">Tabla de calor con todas las dimensiones × segmentos. Útil cuando una empresa juega en un tema específico y quiere ver dónde es más atractivo.</p>
+  <div class="comparative-card">
+    <div style="display: flex; gap: 14px; align-items: center; margin-bottom: 12px; flex-wrap: wrap;">
+      <label style="font-size: 13px; color: #555;">
+        <b>Métrica:</b>
+        <select id="heatmap-metric" style="margin-left: 6px; padding: 6px 10px; border-radius: 6px; border: 1px solid #ddd; font-size: 13px;">
+          <option value="opportunity_score" selected>Score de oportunidad</option>
+          <option value="importancia_dim">Importancia (% share of preference)</option>
+          <option value="cobertura_dim">Cobertura percibida (P27)</option>
+        </select>
+      </label>
+      <span class="click-hint" id="heatmap-note"></span>
+    </div>
+    <div id="heatmap" style="height: 360px;"></div>
+  </div>
+
+  <!-- ───────── DETALLE TÉCNICO (colapsable) ───────── -->
+  <details class="tech">
+    <summary>🔧 Detalle metodológico (uso interno)</summary>
+
+    <p style="font-size: 12px; color: #666; margin: 0 0 12px 0;">
+      Importancia = MNL condicional sobre best+worst → share-of-preference (exp(u)/Σexp(u)·100). Las 24 utilidades de cada celda suman 100; cada dimensión es la suma de sus 4 ítems (avg = 16.7). <b>Comparable absolutamente entre celdas.</b>
+      Cobertura = P27 Likert 1–5 → 0–100. Score de oportunidad = <b>importancia × (1 − cobertura/100)</b> (variante multiplicativa común en aplicaciones MaxDiff; el Ulwick clásico es aditivo y asume escalas simétricas 1–10, no aplica acá por la diferencia de escalas importancia/cobertura).
+      IC 95% por bootstrap por respondente (100 reps).
+    </p>
+
+    <h4 style="margin: 12px 0 6px 0; font-size: 12px;">Test de homogeneidad pooled vs 6 celdas separadas</h4>
+    <div class="tech-grid" id="lr-test"></div>
+
+    <h4 style="margin: 12px 0 6px 0; font-size: 12px;">Universal vs idiosincrático (CV entre celdas)</h4>
+    <table id="universal-table">
+      <thead><tr>
+        <th>Dimensión</th>
+        <th class="num">Promedio</th>
+        <th class="num">Rango</th>
+        <th class="num">CV</th>
+        <th>Tipo</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <p style="font-size: 11px; color: #999; margin-top: 8px;">
+      CV &lt; 0.15 = universal · 0.15–0.30 = mixto · ≥ 0.30 = idiosincrático.
+    </p>
+
+    <h4 style="margin: 20px 0 6px 0; font-size: 12px;">Referencias metodológicas</h4>
+    <ul style="font-size: 11px; color: #666; line-height: 1.7; padding-left: 18px; margin: 0;">
+      <li><b>Share-of-preference (MaxDiff):</b>
+        <a href="https://sawtoothsoftware.com/help/maxdiff-analyzer/manual/market-simulation-methods.html" target="_blank">Sawtooth Software — MaxDiff Market Simulation</a> ·
+        <a href="https://www.qualtrics.com/support/conjoint-project/getting-started-conjoints/getting-started-maxdiff/maxdiff-analysis-white-paper/" target="_blank">Qualtrics MaxDiff Technical Overview</a>
+      </li>
+      <li><b>Opportunity Score original (Ulwick, aditivo):</b>
+        <a href="https://www.marketingjournal.org/the-path-to-growth-the-opportunity-algorithm-anthony-ulwick/" target="_blank">Anthony Ulwick — "The Path to Growth: The Opportunity Algorithm"</a> ·
+        <a href="https://en.wikipedia.org/wiki/Outcome-Driven_Innovation" target="_blank">Outcome-Driven Innovation (Wikipedia)</a> ·
+        <a href="https://roadmap.one/blog/posts/blog8-8-opportunity-scoring/" target="_blank">RoadmapOne — Opportunity Scoring (Ulwick)</a>
+      </li>
+      <li><b>Variante multiplicativa (la que usamos):</b>
+        <a href="https://medium.com/uxr-microsoft/what-is-the-opportunity-score-and-how-to-obtain-it-bb81fcbf79b7" target="_blank">JP Carrascal (UXR Microsoft) — Opportunity Score</a>
+      </li>
+      <li><b>MNL condicional para MaxDiff:</b>
+        ver Louviere, Flynn & Marley (2015), <i>Best-Worst Scaling: Theory, Methods and Applications</i>, Cambridge UP.
+      </li>
+    </ul>
+
+  </details>
+
+  <!-- ───────── Modal drill ───────── -->
+  <div class="modal-overlay" id="modal" onclick="if(event.target.id==='modal') closeModal()">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+/* --- DATA --- */
+const INVENTARIO = {
+  "Total": {
+    "label": "Total",
+    "n": 1520,
+    "importancia_dim": {
+      "Salud": 20.819054659108623,
+      "Educación": 18.07712820163129,
+      "Economía": 18.15312987516377,
+      "Vivienda": 12.842687365813603,
+      "Entorno social": 15.857718997210355,
+      "Tiempo libre": 14.250280901072353
+    },
+    "cobertura_dim": {
+      "Economía": 71.79276315789474,
+      "Salud": 68.02631578947368,
+      "Educación": 64.7203947368421,
+      "Vivienda": 70.88815789473685,
+      "Entorno social": 66.77631578947368,
+      "Tiempo libre": 66.00328947368422
+    },
+    "gap": {
+      "Salud": -47.20726113036506,
+      "Educación": -46.643266535210806,
+      "Economía": -53.63963328273097,
+      "Vivienda": -58.045470528923246,
+      "Entorno social": -50.91859679226333,
+      "Tiempo libre": -51.75300857261187
+    },
+    "opportunity_score": {
+      "Salud": 6.6566187923202556,
+      "Educación": 6.377539472450515,
+      "Economía": 5.120496338142413,
+      "Vivienda": 3.7387428680082357,
+      "Entorno social": 5.268518482625809,
+      "Tiempo libre": 4.8446267471244315
+    },
+    "importancia_dim_ci": {
+      "Salud": {
+        "mean": 20.869256612836,
+        "lo": 20.08334526527596,
+        "hi": 21.58810923274507,
+        "n_reps": 100
+      },
+      "Educación": {
+        "mean": 18.01583123653427,
+        "lo": 17.30518734408834,
+        "hi": 18.733846011693103,
+        "n_reps": 100
+      },
+      "Economía": {
+        "mean": 18.177142921658355,
+        "lo": 17.511577161433376,
+        "hi": 18.867501627888085,
+        "n_reps": 100
+      },
+      "Vivienda": {
+        "mean": 12.832752816717154,
+        "lo": 12.271195641677558,
+        "hi": 13.35449497522931,
+        "n_reps": 100
+      },
+      "Entorno social": {
+        "mean": 15.863438671519347,
+        "lo": 15.411015541862962,
+        "hi": 16.486722041094918,
+        "n_reps": 100
+      },
+      "Tiempo libre": {
+        "mean": 14.24157774073487,
+        "lo": 13.635820220283264,
+        "hi": 14.788397917916894,
+        "n_reps": 100
+      }
+    },
+    "importancia_item": {
+      "E1": 9.243214703173,
+      "E2": 3.6848598611554193,
+      "E3": 2.219588422282134,
+      "E4": 3.0054668885532174,
+      "S1": 5.0642045881877085,
+      "S2": 4.314745095602536,
+      "S3": 7.234543198435792,
+      "S7": 4.205561776882586,
+      "Ed1": 5.555512506040187,
+      "Ed2": 4.589395684932047,
+      "Ed3": 3.814756798011302,
+      "Ed4": 4.117463212647754,
+      "V1": 5.177815810187034,
+      "V2": 3.6665431486394624,
+      "V3": 1.6188750533146656,
+      "V4": 2.379453353672441,
+      "F1": 4.27879869528776,
+      "F2": 4.7676329005231635,
+      "F5": 3.4531089964785573,
+      "F6": 3.358178404920876,
+      "T1": 4.2024410816381055,
+      "T2": 4.373854132831666,
+      "T3": 2.544568085856407,
+      "T4": 3.129417600746175
+    },
+    "importancia_item_ci": {
+      "E1": {
+        "mean": 9.272648533858817,
+        "lo": 8.474137065363362,
+        "hi": 9.918641988269954,
+        "n_reps": 100
+      },
+      "E2": {
+        "mean": 3.675812165234069,
+        "lo": 3.4277616814657574,
+        "hi": 3.9664183034222553,
+        "n_reps": 100
+      },
+      "E3": {
+        "mean": 2.2284934459521764,
+        "lo": 2.046043256616665,
+        "hi": 2.427098815967207,
+        "n_reps": 100
+      },
+      "E4": {
+        "mean": 3.0001887766132933,
+        "lo": 2.7932965793969378,
+        "hi": 3.2352969326063836,
+        "n_reps": 100
+      },
+      "S1": {
+        "mean": 5.053588359717034,
+        "lo": 4.732430884320135,
+        "hi": 5.378545139590554,
+        "n_reps": 100
+      },
+      "S2": {
+        "mean": 4.338076093563909,
+        "lo": 4.031916272564858,
+        "hi": 4.638176927223282,
+        "n_reps": 100
+      },
+      "S3": {
+        "mean": 7.250601667169474,
+        "lo": 6.7417188335328975,
+        "hi": 7.840624353681275,
+        "n_reps": 100
+      },
+      "S7": {
+        "mean": 4.226990492385585,
+        "lo": 3.8636693433833194,
+        "hi": 4.599955486754037,
+        "n_reps": 100
+      },
+      "Ed1": {
+        "mean": 5.530946925688343,
+        "lo": 5.129515181701129,
+        "hi": 5.985831444322575,
+        "n_reps": 100
+      },
+      "Ed2": {
+        "mean": 4.55627385243186,
+        "lo": 4.239668194252326,
+        "hi": 4.841815343718503,
+        "n_reps": 100
+      },
+      "Ed3": {
+        "mean": 3.8216866304334696,
+        "lo": 3.576753580708423,
+        "hi": 4.09269832347058,
+        "n_reps": 100
+      },
+      "Ed4": {
+        "mean": 4.106923827980599,
+        "lo": 3.8542520408550875,
+        "hi": 4.3998650086396545,
+        "n_reps": 100
+      },
+      "V1": {
+        "mean": 5.157416831539241,
+        "lo": 4.6992363276818025,
+        "hi": 5.587792389346177,
+        "n_reps": 100
+      },
+      "V2": {
+        "mean": 3.6673569797994,
+        "lo": 3.416645715064051,
+        "hi": 3.905640398115662,
+        "n_reps": 100
+      },
+      "V3": {
+        "mean": 1.632373625362615,
+        "lo": 1.5025715416697585,
+        "hi": 1.7908428019465799,
+        "n_reps": 100
+      },
+      "V4": {
+        "mean": 2.3756053800158976,
+        "lo": 2.196184917723525,
+        "hi": 2.562110283623007,
+        "n_reps": 100
+      },
+      "F1": {
+        "mean": 4.270157453143318,
+        "lo": 4.012065419357199,
+        "hi": 4.519900288377222,
+        "n_reps": 100
+      },
+      "F2": {
+        "mean": 4.762421786801556,
+        "lo": 4.456239190380058,
+        "hi": 5.061019742825763,
+        "n_reps": 100
+      },
+      "F5": {
+        "mean": 3.4716451146050593,
+        "lo": 3.233401894263858,
+        "hi": 3.702961241144074,
+        "n_reps": 100
+      },
+      "F6": {
+        "mean": 3.3592143169694157,
+        "lo": 3.1517028913163028,
+        "hi": 3.613252359294174,
+        "n_reps": 100
+      },
+      "T1": {
+        "mean": 4.22751197526973,
+        "lo": 3.929112016460465,
+        "hi": 4.566001502382201,
+        "n_reps": 100
+      },
+      "T2": {
+        "mean": 4.36865618672516,
+        "lo": 4.041155945454997,
+        "hi": 4.694047932202137,
+        "n_reps": 100
+      },
+      "T3": {
+        "mean": 2.538010115305221,
+        "lo": 2.3529001102748914,
+        "hi": 2.782402898418952,
+        "n_reps": 100
+      },
+      "T4": {
+        "mean": 3.1073994634347573,
+        "lo": 2.9327349252747856,
+        "hi": 3.3252834383249152,
+        "n_reps": 100
+      }
+    },
+    "log_likelihood": -27651.033718901832
+  },
+  "Arequipa_A": {
+    "label": "Arequipa · Seg. A",
+    "n": 248,
+    "importancia_dim": {
+      "Salud": 18.991159031954194,
+      "Educación": 24.705746246708816,
+      "Economía": 15.311742081434398,
+      "Vivienda": 14.271098730776965,
+      "Entorno social": 13.165391609073865,
+      "Tiempo libre": 13.554862300051763
+    },
+    "cobertura_dim": {
+      "Economía": 64.51612903225806,
+      "Salud": 62.903225806451616,
+      "Educación": 67.33870967741935,
+      "Vivienda": 60.78629032258065,
+      "Entorno social": 62.80241935483871,
+      "Tiempo libre": 60.78629032258065
+    },
+    "gap": {
+      "Salud": -43.91206677449742,
+      "Educación": -42.63296343071053,
+      "Economía": -49.20438695082367,
+      "Vivienda": -46.515191591803685,
+      "Entorno social": -49.63702774576485,
+      "Tiempo libre": -47.23142802252889
+    },
+    "opportunity_score": {
+      "Salud": 7.045107382821717,
+      "Educación": 8.069215507997638,
+      "Economía": 5.433198803089625,
+      "Vivienda": 5.596227224064757,
+      "Entorno social": 4.897207161036548,
+      "Tiempo libre": 5.3153643495162655
+    },
+    "importancia_dim_ci": {
+      "Salud": {
+        "mean": 19.054686119493542,
+        "lo": 17.342113471605373,
+        "hi": 20.40488839848386,
+        "n_reps": 100
+      },
+      "Educación": {
+        "mean": 24.682095844357363,
+        "lo": 22.534369740617862,
+        "hi": 27.463912656982163,
+        "n_reps": 100
+      },
+      "Economía": {
+        "mean": 15.352085583725877,
+        "lo": 13.84320321867,
+        "hi": 17.233585509953784,
+        "n_reps": 100
+      },
+      "Vivienda": {
+        "mean": 14.234713268040034,
+        "lo": 12.779577463835992,
+        "hi": 16.165654975753156,
+        "n_reps": 100
+      },
+      "Entorno social": {
+        "mean": 13.201567636395199,
+        "lo": 11.856529374948241,
+        "hi": 14.367029901055515,
+        "n_reps": 100
+      },
+      "Tiempo libre": {
+        "mean": 13.474851547987992,
+        "lo": 12.295525798052166,
+        "hi": 14.88885369119497,
+        "n_reps": 100
+      }
+    },
+    "importancia_item": {
+      "E1": 7.926452559588645,
+      "E2": 2.7826433025382653,
+      "E3": 1.7547191313152781,
+      "E4": 2.8479270879922094,
+      "S1": 3.5190208188349383,
+      "S2": 4.080642008568008,
+      "S3": 6.816951027089628,
+      "S7": 4.574545177461618,
+      "Ed1": 7.7106482801789165,
+      "Ed2": 5.946645083067098,
+      "Ed3": 4.57721613126744,
+      "Ed4": 6.4712367521953595,
+      "V1": 6.5496297819954155,
+      "V2": 3.752318643413704,
+      "V3": 1.4587622979171353,
+      "V4": 2.510388007450711,
+      "F1": 3.856009054820392,
+      "F2": 3.755410260508983,
+      "F5": 3.116259371912273,
+      "F6": 2.4377129218322175,
+      "T1": 3.8857164864315132,
+      "T2": 4.5674297951281915,
+      "T3": 2.340777909124127,
+      "T4": 2.760938109367931
+    },
+    "importancia_item_ci": {
+      "E1": {
+        "mean": 7.9362444557914875,
+        "lo": 6.532299449017794,
+        "hi": 9.504320768276717,
+        "n_reps": 100
+      },
+      "E2": {
+        "mean": 2.8079717038896597,
+        "lo": 2.3253770149204493,
+        "hi": 3.385507834045604,
+        "n_reps": 100
+      },
+      "E3": {
+        "mean": 1.7929325485239018,
+        "lo": 1.436363641951434,
+        "hi": 2.1451829941063756,
+        "n_reps": 100
+      },
+      "E4": {
+        "mean": 2.814936875520829,
+        "lo": 2.431502903602768,
+        "hi": 3.4123313970260405,
+        "n_reps": 100
+      },
+      "S1": {
+        "mean": 3.4848907861978646,
+        "lo": 3.0325199673490983,
+        "hi": 4.040174823471808,
+        "n_reps": 100
+      },
+      "S2": {
+        "mean": 4.085370208186098,
+        "lo": 3.4490330339742656,
+        "hi": 4.812601843588336,
+        "n_reps": 100
+      },
+      "S3": {
+        "mean": 6.834076132926317,
+        "lo": 6.131166968647186,
+        "hi": 7.85862741089105,
+        "n_reps": 100
+      },
+      "S7": {
+        "mean": 4.650348992183258,
+        "lo": 4.0012496570973815,
+        "hi": 5.810467518301165,
+        "n_reps": 100
+      },
+      "Ed1": {
+        "mean": 7.751802033138078,
+        "lo": 6.32224347705932,
+        "hi": 9.173385491947284,
+        "n_reps": 100
+      },
+      "Ed2": {
+        "mean": 5.93409253522203,
+        "lo": 5.016644957764356,
+        "hi": 7.024776507316922,
+        "n_reps": 100
+      },
+      "Ed3": {
+        "mean": 4.544431349303893,
+        "lo": 3.9274388347331652,
+        "hi": 5.426490382093624,
+        "n_reps": 100
+      },
+      "Ed4": {
+        "mean": 6.451769926693363,
+        "lo": 5.388341418660611,
+        "hi": 7.488787696317097,
+        "n_reps": 100
+      },
+      "V1": {
+        "mean": 6.573767470482231,
+        "lo": 5.372436177466095,
+        "hi": 8.20305702554306,
+        "n_reps": 100
+      },
+      "V2": {
+        "mean": 3.697187427098187,
+        "lo": 3.0132655853030483,
+        "hi": 4.335221512027474,
+        "n_reps": 100
+      },
+      "V3": {
+        "mean": 1.436644403230825,
+        "lo": 1.145170532614154,
+        "hi": 1.7257833197982422,
+        "n_reps": 100
+      },
+      "V4": {
+        "mean": 2.5271139672287917,
+        "lo": 2.018704911830698,
+        "hi": 2.963692963403914,
+        "n_reps": 100
+      },
+      "F1": {
+        "mean": 3.8697963226959144,
+        "lo": 3.30721921448146,
+        "hi": 4.599220840496221,
+        "n_reps": 100
+      },
+      "F2": {
+        "mean": 3.760527139054796,
+        "lo": 3.1800792647166554,
+        "hi": 4.4213335829333715,
+        "n_reps": 100
+      },
+      "F5": {
+        "mean": 3.134194172801618,
+        "lo": 2.6158239478180394,
+        "hi": 3.5853681032215294,
+        "n_reps": 100
+      },
+      "F6": {
+        "mean": 2.4370500018428682,
+        "lo": 2.0859298202946097,
+        "hi": 2.8466238803190453,
+        "n_reps": 100
+      },
+      "T1": {
+        "mean": 3.828508955109987,
+        "lo": 3.0040061076198326,
+        "hi": 4.691587179337565,
+        "n_reps": 100
+      },
+      "T2": {
+        "mean": 4.572913989829819,
+        "lo": 3.778143193700256,
+        "hi": 5.416356462484843,
+        "n_reps": 100
+      },
+      "T3": {
+        "mean": 2.338826126059497,
+        "lo": 1.9939871600638877,
+        "hi": 2.7505165027351755,
+        "n_reps": 100
+      },
+      "T4": {
+        "mean": 2.7346024769886896,
+        "lo": 2.236955597342277,
+        "hi": 3.1890324413369324,
+        "n_reps": 100
+      }
+    },
+    "log_likelihood": -4591.831102034559,
+    "insight": "En Arequipa · Seg. A, Educación es la mayor oportunidad de comunicación: score 8 (importancia 25, cobertura 67). Entorno social es la menos prioritaria (score 5)."
+  },
+  "Arequipa_B": {
+    "label": "Arequipa · Seg. B",
+    "n": 217,
+    "importancia_dim": {
+      "Salud": 27.00396370972749,
+      "Educación": 13.248280065717761,
+      "Economía": 17.85939876064697,
+      "Vivienda": 8.746387940349702,
+      "Entorno social": 18.433629290759093,
+      "Tiempo libre": 14.708340232798983
+    },
+    "cobertura_dim": {
+      "Economía": 71.88940092165899,
+      "Salud": 68.20276497695853,
+      "Educación": 57.71889400921659,
+      "Vivienda": 75.23041474654377,
+      "Entorno social": 66.70506912442397,
+      "Tiempo libre": 65.09216589861751
+    },
+    "gap": {
+      "Salud": -41.19880126723105,
+      "Educación": -44.47061394349883,
+      "Economía": -54.03000216101202,
+      "Vivienda": -66.48402680619407,
+      "Entorno social": -48.27143983366488,
+      "Tiempo libre": -50.38382566581853
+    },
+    "opportunity_score": {
+      "Salud": 8.586513806318878,
+      "Educación": 5.601519336541957,
+      "Economía": 5.020383983407674,
+      "Vivienda": 2.1664440174829336,
+      "Entorno social": 6.1374641302181745,
+      "Tiempo libre": 5.134363007532365
+    },
+    "importancia_dim_ci": {
+      "Salud": {
+        "mean": 26.971174811791013,
+        "lo": 24.853381669998242,
+        "hi": 28.995327698247312,
+        "n_reps": 100
+      },
+      "Educación": {
+        "mean": 13.218941598500955,
+        "lo": 11.494441465757287,
+        "hi": 15.031629295784231,
+        "n_reps": 100
+      },
+      "Economía": {
+        "mean": 17.82834379653891,
+        "lo": 15.61154079886843,
+        "hi": 20.469958382124187,
+        "n_reps": 100
+      },
+      "Vivienda": {
+        "mean": 8.794735301721937,
+        "lo": 7.803904873757759,
+        "hi": 10.03224229720183,
+        "n_reps": 100
+      },
+      "Entorno social": {
+        "mean": 18.40414808843228,
+        "lo": 16.59127353060681,
+        "hi": 20.116757138837336,
+        "n_reps": 100
+      },
+      "Tiempo libre": {
+        "mean": 14.782656403014908,
+        "lo": 13.451474396544397,
+        "hi": 16.645207058388674,
+        "n_reps": 100
+      }
+    },
+    "importancia_item": {
+      "E1": 10.701913570592584,
+      "E2": 3.445916082783027,
+      "E3": 1.5762872092299258,
+      "E4": 2.1352818980414328,
+      "S1": 6.626281206956995,
+      "S2": 5.572627124516116,
+      "S3": 10.11085717392574,
+      "S7": 4.6941982043286385,
+      "Ed1": 4.277562656714784,
+      "Ed2": 4.036716439231995,
+      "Ed3": 2.414319220463636,
+      "Ed4": 2.5196817493073445,
+      "V1": 3.5910871406957487,
+      "V2": 2.8107479620693057,
+      "V3": 0.9181583388494735,
+      "V4": 1.4263944987351744,
+      "F1": 5.259614041160643,
+      "F2": 5.132965457424575,
+      "F5": 3.7429695283596374,
+      "F6": 4.2980802638142395,
+      "T1": 4.172142086103515,
+      "T2": 4.732766143153419,
+      "T3": 2.5960563309593523,
+      "T4": 3.2073756725826983
+    },
+    "importancia_item_ci": {
+      "E1": {
+        "mean": 10.642734235160203,
+        "lo": 8.552738197371685,
+        "hi": 12.829569355040855,
+        "n_reps": 100
+      },
+      "E2": {
+        "mean": 3.4958719531368616,
+        "lo": 2.869571322667601,
+        "hi": 4.490447742608939,
+        "n_reps": 100
+      },
+      "E3": {
+        "mean": 1.5751680479069148,
+        "lo": 1.187815667958141,
+        "hi": 2.0482403333878665,
+        "n_reps": 100
+      },
+      "E4": {
+        "mean": 2.1145695603349295,
+        "lo": 1.6947165361476781,
+        "hi": 2.6140916196969806,
+        "n_reps": 100
+      },
+      "S1": {
+        "mean": 6.620600343298197,
+        "lo": 5.560074809979162,
+        "hi": 8.195199050864836,
+        "n_reps": 100
+      },
+      "S2": {
+        "mean": 5.548600461223702,
+        "lo": 4.445631163379363,
+        "hi": 6.871413720916262,
+        "n_reps": 100
+      },
+      "S3": {
+        "mean": 10.1289092228476,
+        "lo": 8.516330028331078,
+        "hi": 12.279659607538507,
+        "n_reps": 100
+      },
+      "S7": {
+        "mean": 4.673064784421506,
+        "lo": 3.8080558886045788,
+        "hi": 5.854959101842617,
+        "n_reps": 100
+      },
+      "Ed1": {
+        "mean": 4.300948514352532,
+        "lo": 3.569958360666617,
+        "hi": 5.131731744424937,
+        "n_reps": 100
+      },
+      "Ed2": {
+        "mean": 4.021345962500079,
+        "lo": 3.1808401591638606,
+        "hi": 4.903999672068884,
+        "n_reps": 100
+      },
+      "Ed3": {
+        "mean": 2.3280816676460057,
+        "lo": 1.8036722631595892,
+        "hi": 2.9575672783982365,
+        "n_reps": 100
+      },
+      "Ed4": {
+        "mean": 2.568565454002342,
+        "lo": 1.8920798712405145,
+        "hi": 3.083742765100652,
+        "n_reps": 100
+      },
+      "V1": {
+        "mean": 3.6585020591098236,
+        "lo": 2.7997227060315804,
+        "hi": 4.592913796258352,
+        "n_reps": 100
+      },
+      "V2": {
+        "mean": 2.811546879411009,
+        "lo": 2.4310334199337875,
+        "hi": 3.2171981481394907,
+        "n_reps": 100
+      },
+      "V3": {
+        "mean": 0.9184414456096961,
+        "lo": 0.6756226472534004,
+        "hi": 1.1189576993895562,
+        "n_reps": 100
+      },
+      "V4": {
+        "mean": 1.406244917591411,
+        "lo": 1.1467026914000336,
+        "hi": 1.674137576573306,
+        "n_reps": 100
+      },
+      "F1": {
+        "mean": 5.253968233360539,
+        "lo": 4.44281900750303,
+        "hi": 6.125782155154881,
+        "n_reps": 100
+      },
+      "F2": {
+        "mean": 5.106586852318994,
+        "lo": 4.297622752636181,
+        "hi": 6.431221151973517,
+        "n_reps": 100
+      },
+      "F5": {
+        "mean": 3.754628648757715,
+        "lo": 3.1990780463395705,
+        "hi": 4.369200971214114,
+        "n_reps": 100
+      },
+      "F6": {
+        "mean": 4.288964353995029,
+        "lo": 3.5311802949502633,
+        "hi": 5.0843321573303095,
+        "n_reps": 100
+      },
+      "T1": {
+        "mean": 4.1094658117904705,
+        "lo": 3.4167464255442273,
+        "hi": 4.833547838176173,
+        "n_reps": 100
+      },
+      "T2": {
+        "mean": 4.899414328184395,
+        "lo": 3.7098554370124375,
+        "hi": 6.162697333511816,
+        "n_reps": 100
+      },
+      "T3": {
+        "mean": 2.548465128216406,
+        "lo": 2.098052890306649,
+        "hi": 3.075550529656804,
+        "n_reps": 100
+      },
+      "T4": {
+        "mean": 3.225311134823636,
+        "lo": 2.748445422400328,
+        "hi": 3.753613106362162,
+        "n_reps": 100
+      }
+    },
+    "log_likelihood": -3871.0210153830576,
+    "insight": "En Arequipa · Seg. B, Salud es la mayor oportunidad de comunicación: score 9 (importancia 27, cobertura 68). Vivienda es la menos prioritaria (score 2)."
+  },
+  "Lima_A": {
+    "label": "Lima · Seg. A",
+    "n": 268,
+    "importancia_dim": {
+      "Salud": 18.74477219884613,
+      "Educación": 21.746910751068974,
+      "Economía": 16.369490697414328,
+      "Vivienda": 16.925413252816814,
+      "Entorno social": 13.595608438222195,
+      "Tiempo libre": 12.617804661631563
+    },
+    "cobertura_dim": {
+      "Economía": 69.40298507462687,
+      "Salud": 63.899253731343286,
+      "Educación": 65.57835820895522,
+      "Vivienda": 68.09701492537313,
+      "Entorno social": 64.55223880597015,
+      "Tiempo libre": 62.126865671641795
+    },
+    "gap": {
+      "Salud": -45.15448153249716,
+      "Educación": -43.83144745788625,
+      "Economía": -53.03349437721254,
+      "Vivienda": -51.17160167255632,
+      "Entorno social": -50.956630367747955,
+      "Tiempo libre": -49.50906101001023
+    },
+    "opportunity_score": {
+      "Salud": 6.767002650143146,
+      "Educación": 7.485643719351168,
+      "Economía": 5.008575511895429,
+      "Vivienda": 5.399712063865065,
+      "Entorno social": 4.819338812056374,
+      "Tiempo libre": 4.778758108789566
+    },
+    "importancia_dim_ci": {
+      "Salud": {
+        "mean": 18.812636173943105,
+        "lo": 16.992325947039724,
+        "hi": 20.26009510245722,
+        "n_reps": 100
+      },
+      "Educación": {
+        "mean": 21.868163139736133,
+        "lo": 20.027759078462463,
+        "hi": 23.975933841748105,
+        "n_reps": 100
+      },
+      "Economía": {
+        "mean": 16.250468341429706,
+        "lo": 15.007423681823578,
+        "hi": 17.69019982206693,
+        "n_reps": 100
+      },
+      "Vivienda": {
+        "mean": 16.899125104898392,
+        "lo": 15.375897201485024,
+        "hi": 18.812696310372708,
+        "n_reps": 100
+      },
+      "Entorno social": {
+        "mean": 13.623597951043585,
+        "lo": 12.171319010644199,
+        "hi": 14.744533832738766,
+        "n_reps": 100
+      },
+      "Tiempo libre": {
+        "mean": 12.546009288949087,
+        "lo": 11.33983699258648,
+        "hi": 13.660444037462373,
+        "n_reps": 100
+      }
+    },
+    "importancia_item": {
+      "E1": 6.820574659770719,
+      "E2": 3.6994167226097843,
+      "E3": 2.242382313923279,
+      "E4": 3.6071170011105456,
+      "S1": 4.251920948458728,
+      "S2": 3.3935757718445245,
+      "S3": 6.765294043702304,
+      "S7": 4.3339814348405765,
+      "Ed1": 6.550268477658268,
+      "Ed2": 5.200323515827081,
+      "Ed3": 4.808133894568935,
+      "Ed4": 5.1881848630146905,
+      "V1": 6.283214119290525,
+      "V2": 4.893987723175687,
+      "V3": 2.0424068548884127,
+      "V4": 3.70580455546219,
+      "F1": 3.6124751081689803,
+      "F2": 4.420268066621308,
+      "F5": 2.945107671249888,
+      "F6": 2.61775759218202,
+      "T1": 3.671389644198241,
+      "T2": 3.9876089680531255,
+      "T3": 2.231318365447688,
+      "T4": 2.7274876839325084
+    },
+    "importancia_item_ci": {
+      "E1": {
+        "mean": 6.682141154875295,
+        "lo": 5.507624848402786,
+        "hi": 8.231178080394502,
+        "n_reps": 100
+      },
+      "E2": {
+        "mean": 3.7510158670296945,
+        "lo": 3.072061131907908,
+        "hi": 4.388429556211256,
+        "n_reps": 100
+      },
+      "E3": {
+        "mean": 2.283529914598259,
+        "lo": 1.906597071402455,
+        "hi": 2.716063607886574,
+        "n_reps": 100
+      },
+      "E4": {
+        "mean": 3.533781404926454,
+        "lo": 2.9494277639509754,
+        "hi": 4.102210729807826,
+        "n_reps": 100
+      },
+      "S1": {
+        "mean": 4.3429027424220275,
+        "lo": 3.531093958020353,
+        "hi": 5.242737660903299,
+        "n_reps": 100
+      },
+      "S2": {
+        "mean": 3.414033288461704,
+        "lo": 2.8092718585230263,
+        "hi": 3.983562283820887,
+        "n_reps": 100
+      },
+      "S3": {
+        "mean": 6.69629634220041,
+        "lo": 5.778978528996966,
+        "hi": 7.622213978827273,
+        "n_reps": 100
+      },
+      "S7": {
+        "mean": 4.3594038008589635,
+        "lo": 3.4010096157685346,
+        "hi": 5.094806443691178,
+        "n_reps": 100
+      },
+      "Ed1": {
+        "mean": 6.587764190621994,
+        "lo": 5.6800051274109205,
+        "hi": 7.8636151149635705,
+        "n_reps": 100
+      },
+      "Ed2": {
+        "mean": 5.249918038471324,
+        "lo": 4.36994697657787,
+        "hi": 6.275502562009092,
+        "n_reps": 100
+      },
+      "Ed3": {
+        "mean": 4.772328515445619,
+        "lo": 4.1549474356731935,
+        "hi": 5.444937169177473,
+        "n_reps": 100
+      },
+      "Ed4": {
+        "mean": 5.258152395197197,
+        "lo": 4.455725226960248,
+        "hi": 6.007608547132391,
+        "n_reps": 100
+      },
+      "V1": {
+        "mean": 6.27913737423351,
+        "lo": 5.179826423792643,
+        "hi": 7.658336566042941,
+        "n_reps": 100
+      },
+      "V2": {
+        "mean": 4.859811867907623,
+        "lo": 4.079074613302546,
+        "hi": 5.873704039049273,
+        "n_reps": 100
+      },
+      "V3": {
+        "mean": 2.034726844419169,
+        "lo": 1.560210265203682,
+        "hi": 2.4544689744941404,
+        "n_reps": 100
+      },
+      "V4": {
+        "mean": 3.725449018338087,
+        "lo": 3.2354053013709736,
+        "hi": 4.6484026163132866,
+        "n_reps": 100
+      },
+      "F1": {
+        "mean": 3.6262171491271618,
+        "lo": 3.0464377193057333,
+        "hi": 4.154822719925621,
+        "n_reps": 100
+      },
+      "F2": {
+        "mean": 4.4891064134994405,
+        "lo": 3.7097340456069747,
+        "hi": 5.28314131177941,
+        "n_reps": 100
+      },
+      "F5": {
+        "mean": 2.93341371383636,
+        "lo": 2.4354950704032445,
+        "hi": 3.374250894437418,
+        "n_reps": 100
+      },
+      "F6": {
+        "mean": 2.5748606745806217,
+        "lo": 2.1999392681557968,
+        "hi": 2.9911401203053765,
+        "n_reps": 100
+      },
+      "T1": {
+        "mean": 3.632311455639099,
+        "lo": 2.9641162263620457,
+        "hi": 4.195837950634367,
+        "n_reps": 100
+      },
+      "T2": {
+        "mean": 3.9540736367226597,
+        "lo": 3.362974968825712,
+        "hi": 4.561915209998324,
+        "n_reps": 100
+      },
+      "T3": {
+        "mean": 2.2254225429841488,
+        "lo": 1.7952864994771274,
+        "hi": 2.71187974408549,
+        "n_reps": 100
+      },
+      "T4": {
+        "mean": 2.734201653603179,
+        "lo": 2.2903813102274446,
+        "hi": 3.264151681778402,
+        "n_reps": 100
+      }
+    },
+    "log_likelihood": -4973.4343374915925,
+    "insight": "En Lima · Seg. A, Educación es la mayor oportunidad de comunicación: score 7 (importancia 22, cobertura 66). Tiempo libre es la menos prioritaria (score 5)."
+  },
+  "Lima_B": {
+    "label": "Lima · Seg. B",
+    "n": 263,
+    "importancia_dim": {
+      "Salud": 22.25157799647325,
+      "Educación": 15.057403716454429,
+      "Economía": 19.065265491928628,
+      "Vivienda": 13.400639701656416,
+      "Entorno social": 15.87192663587928,
+      "Tiempo libre": 14.353186457607997
+    },
+    "cobertura_dim": {
+      "Economía": 73.76425855513308,
+      "Salud": 69.67680608365019,
+      "Educación": 60.74144486692015,
+      "Vivienda": 77.0912547528517,
+      "Entorno social": 67.49049429657795,
+      "Tiempo libre": 68.5361216730038
+    },
+    "gap": {
+      "Salud": -47.42522808717694,
+      "Educación": -45.68404115046572,
+      "Economía": -54.698993063204455,
+      "Vivienda": -63.69061505119528,
+      "Entorno social": -51.61856766069867,
+      "Tiempo libre": -54.18293521539581
+    },
+    "opportunity_score": {
+      "Salud": 6.74738914531841,
+      "Educación": 5.911319139634677,
+      "Economía": 5.00191376023983,
+      "Vivienda": 3.0699184107406823,
+      "Entorno social": 5.159884894934137,
+      "Tiempo libre": 4.516069123068676
+    },
+    "importancia_dim_ci": {
+      "Salud": {
+        "mean": 22.295790040798057,
+        "lo": 20.308878209631008,
+        "hi": 24.224665191068617,
+        "n_reps": 100
+      },
+      "Educación": {
+        "mean": 15.018991891284113,
+        "lo": 13.881127067686155,
+        "hi": 16.56904897993665,
+        "n_reps": 100
+      },
+      "Economía": {
+        "mean": 19.327291217951007,
+        "lo": 17.35942730242562,
+        "hi": 20.974308870218202,
+        "n_reps": 100
+      },
+      "Vivienda": {
+        "mean": 13.28553940282971,
+        "lo": 11.860447859698262,
+        "hi": 14.545156537916021,
+        "n_reps": 100
+      },
+      "Entorno social": {
+        "mean": 15.77869133361891,
+        "lo": 14.466707521233884,
+        "hi": 17.046039444045267,
+        "n_reps": 100
+      },
+      "Tiempo libre": {
+        "mean": 14.293696113518203,
+        "lo": 12.928778966290583,
+        "hi": 15.786673573719535,
+        "n_reps": 100
+      }
+    },
+    "importancia_item": {
+      "E1": 9.978279819885312,
+      "E2": 3.820416930089727,
+      "E3": 1.9924270676132698,
+      "E4": 3.274141674340319,
+      "S1": 5.593255827703791,
+      "S2": 4.767648067746925,
+      "S3": 7.840423760822407,
+      "S7": 4.05025034020013,
+      "Ed1": 4.39737260494752,
+      "Ed2": 4.0998893089389075,
+      "Ed3": 3.001222393796613,
+      "Ed4": 3.5589194087713882,
+      "V1": 5.134801453559969,
+      "V2": 4.007561873862905,
+      "V3": 1.8184830832173833,
+      "V4": 2.4397932910161586,
+      "F1": 4.610466663546562,
+      "F2": 4.895006487753126,
+      "F5": 2.550017239220059,
+      "F6": 3.816436245359532,
+      "T1": 4.100193736159483,
+      "T2": 4.759044545098212,
+      "T3": 2.323234088075839,
+      "T4": 3.1707140882744613
+    },
+    "importancia_item_ci": {
+      "E1": {
+        "mean": 10.280054351023004,
+        "lo": 8.518368884887504,
+        "hi": 12.008918922072587,
+        "n_reps": 100
+      },
+      "E2": {
+        "mean": 3.856054193265296,
+        "lo": 3.202040970957715,
+        "hi": 4.624836748943156,
+        "n_reps": 100
+      },
+      "E3": {
+        "mean": 1.9498850835617483,
+        "lo": 1.5268101160330005,
+        "hi": 2.4938811450550364,
+        "n_reps": 100
+      },
+      "E4": {
+        "mean": 3.241297590100958,
+        "lo": 2.724630275173576,
+        "hi": 3.714944197888461,
+        "n_reps": 100
+      },
+      "S1": {
+        "mean": 5.616013497066418,
+        "lo": 4.803349175377231,
+        "hi": 6.858559180560714,
+        "n_reps": 100
+      },
+      "S2": {
+        "mean": 4.768681629284422,
+        "lo": 3.9360047393768087,
+        "hi": 5.571089717245713,
+        "n_reps": 100
+      },
+      "S3": {
+        "mean": 7.821687455728349,
+        "lo": 6.547785052457017,
+        "hi": 9.139971844307262,
+        "n_reps": 100
+      },
+      "S7": {
+        "mean": 4.08940745871887,
+        "lo": 3.3955271971501624,
+        "hi": 4.905874181309574,
+        "n_reps": 100
+      },
+      "Ed1": {
+        "mean": 4.412486085048333,
+        "lo": 3.695141618607105,
+        "hi": 5.192795609311257,
+        "n_reps": 100
+      },
+      "Ed2": {
+        "mean": 4.065286960532514,
+        "lo": 3.5626549409693236,
+        "hi": 4.790927477617003,
+        "n_reps": 100
+      },
+      "Ed3": {
+        "mean": 3.0126784682598235,
+        "lo": 2.514865652897571,
+        "hi": 3.5648866749210266,
+        "n_reps": 100
+      },
+      "Ed4": {
+        "mean": 3.528540377443443,
+        "lo": 3.001636264823935,
+        "hi": 4.278815060872954,
+        "n_reps": 100
+      },
+      "V1": {
+        "mean": 5.107858391053874,
+        "lo": 4.189271704376858,
+        "hi": 6.316554308482196,
+        "n_reps": 100
+      },
+      "V2": {
+        "mean": 3.9914850907358157,
+        "lo": 3.2694395102581804,
+        "hi": 4.989726474616752,
+        "n_reps": 100
+      },
+      "V3": {
+        "mean": 1.806091163891218,
+        "lo": 1.4529732969859825,
+        "hi": 2.1826011738749065,
+        "n_reps": 100
+      },
+      "V4": {
+        "mean": 2.3801047571488034,
+        "lo": 2.0517438581665703,
+        "hi": 2.7784572820290188,
+        "n_reps": 100
+      },
+      "F1": {
+        "mean": 4.5965779213289935,
+        "lo": 3.620310511819268,
+        "hi": 5.475391902215834,
+        "n_reps": 100
+      },
+      "F2": {
+        "mean": 4.887319126347063,
+        "lo": 4.285442873180042,
+        "hi": 5.643303972496839,
+        "n_reps": 100
+      },
+      "F5": {
+        "mean": 2.506127522371991,
+        "lo": 2.1312186908889617,
+        "hi": 2.931770221820825,
+        "n_reps": 100
+      },
+      "F6": {
+        "mean": 3.788666763570863,
+        "lo": 3.254575004772216,
+        "hi": 4.4542151113314405,
+        "n_reps": 100
+      },
+      "T1": {
+        "mean": 4.108535558428305,
+        "lo": 3.4512679899017207,
+        "hi": 5.073560551146639,
+        "n_reps": 100
+      },
+      "T2": {
+        "mean": 4.779477677173065,
+        "lo": 4.017195456129722,
+        "hi": 5.857502290949145,
+        "n_reps": 100
+      },
+      "T3": {
+        "mean": 2.290790294889446,
+        "lo": 1.9525359585745141,
+        "hi": 2.604124150220174,
+        "n_reps": 100
+      },
+      "T4": {
+        "mean": 3.114892583027388,
+        "lo": 2.587041508573716,
+        "hi": 3.6580116109950653,
+        "n_reps": 100
+      }
+    },
+    "log_likelihood": -4813.753699637189,
+    "insight": "En Lima · Seg. B, Salud es la mayor oportunidad de comunicación: score 7 (importancia 22, cobertura 70). Vivienda es la menos prioritaria (score 3)."
+  },
+  "Trujillo_A": {
+    "label": "Trujillo · Seg. A",
+    "n": 327,
+    "importancia_dim": {
+      "Salud": 16.587835182088487,
+      "Educación": 21.2790758787494,
+      "Economía": 18.51113622417615,
+      "Vivienda": 12.102487725468421,
+      "Entorno social": 16.3059099570034,
+      "Tiempo libre": 15.213555032514137
+    },
+    "cobertura_dim": {
+      "Economía": 73.24159021406727,
+      "Salud": 69.18960244648318,
+      "Educación": 67.81345565749236,
+      "Vivienda": 67.88990825688074,
+      "Entorno social": 67.43119266055045,
+      "Tiempo libre": 68.19571865443424
+    },
+    "gap": {
+      "Salud": -52.601767264394695,
+      "Educación": -46.53437977874296,
+      "Economía": -54.730453989891124,
+      "Vivienda": -55.78742053141232,
+      "Entorno social": -51.12528270354705,
+      "Tiempo libre": -52.98216362192011
+    },
+    "opportunity_score": {
+      "Salud": 5.110777965123594,
+      "Educación": 6.848999193389525,
+      "Economía": 4.953285686897288,
+      "Vivienda": 3.8861199118476564,
+      "Entorno social": 5.310640398840558,
+      "Tiempo libre": 4.838561845203274
+    },
+    "importancia_dim_ci": {
+      "Salud": {
+        "mean": 16.600654343429145,
+        "lo": 15.501284321961402,
+        "hi": 17.699247017717404,
+        "n_reps": 100
+      },
+      "Educación": {
+        "mean": 21.447246671552293,
+        "lo": 19.63746244014505,
+        "hi": 23.34386553779809,
+        "n_reps": 100
+      },
+      "Economía": {
+        "mean": 18.602136896755393,
+        "lo": 16.869700516769218,
+        "hi": 20.365562067031135,
+        "n_reps": 100
+      },
+      "Vivienda": {
+        "mean": 12.005566029831108,
+        "lo": 11.103263023603828,
+        "hi": 13.015523161200928,
+        "n_reps": 100
+      },
+      "Entorno social": {
+        "mean": 16.18861515119616,
+        "lo": 15.189200471295534,
+        "hi": 17.633167519080043,
+        "n_reps": 100
+      },
+      "Tiempo libre": {
+        "mean": 15.155780907235899,
+        "lo": 13.905443859425892,
+        "hi": 16.435098214455678,
+        "n_reps": 100
+      }
+    },
+    "importancia_item": {
+      "E1": 8.928850823668443,
+      "E2": 3.689801988561873,
+      "E3": 3.0991744338542553,
+      "E4": 2.793308978091579,
+      "S1": 4.96083009334742,
+      "S2": 3.62977035392898,
+      "S3": 4.572316780032814,
+      "S7": 3.4249179547792705,
+      "Ed1": 6.475527328933367,
+      "Ed2": 4.546229398174535,
+      "Ed3": 5.182747238612969,
+      "Ed4": 5.074571913028528,
+      "V1": 5.0675576693527935,
+      "V2": 2.9703946910877836,
+      "V3": 1.7183714695400012,
+      "V4": 2.3461638954878423,
+      "F1": 4.094269165061768,
+      "F2": 4.3661840495618875,
+      "F5": 4.063679105365749,
+      "F6": 3.7817776370139984,
+      "T1": 4.482504495482682,
+      "T2": 4.131813319259,
+      "T3": 3.0890342431036366,
+      "T4": 3.510202974668818
+    },
+    "importancia_item_ci": {
+      "E1": {
+        "mean": 8.968393748939972,
+        "lo": 7.5216346363453255,
+        "hi": 10.644952550641138,
+        "n_reps": 100
+      },
+      "E2": {
+        "mean": 3.6863798152823612,
+        "lo": 3.1097867775790764,
+        "hi": 4.465974351347489,
+        "n_reps": 100
+      },
+      "E3": {
+        "mean": 3.112057615863815,
+        "lo": 2.5824073183834155,
+        "hi": 3.611498943227531,
+        "n_reps": 100
+      },
+      "E4": {
+        "mean": 2.835305716669248,
+        "lo": 2.3679251759300413,
+        "hi": 3.284752521725595,
+        "n_reps": 100
+      },
+      "S1": {
+        "mean": 5.001136135571272,
+        "lo": 4.3819885531937475,
+        "hi": 5.8669942578626975,
+        "n_reps": 100
+      },
+      "S2": {
+        "mean": 3.648148092113777,
+        "lo": 3.1495186039353023,
+        "hi": 4.204138337330526,
+        "n_reps": 100
+      },
+      "S3": {
+        "mean": 4.538060821275684,
+        "lo": 3.982082512353825,
+        "hi": 5.245843199410716,
+        "n_reps": 100
+      },
+      "S7": {
+        "mean": 3.413309294468408,
+        "lo": 2.870620267725322,
+        "hi": 4.024295746792226,
+        "n_reps": 100
+      },
+      "Ed1": {
+        "mean": 6.593550625714694,
+        "lo": 5.560788394463442,
+        "hi": 7.769471688725749,
+        "n_reps": 100
+      },
+      "Ed2": {
+        "mean": 4.550779726666503,
+        "lo": 3.904720506655729,
+        "hi": 5.324257125445546,
+        "n_reps": 100
+      },
+      "Ed3": {
+        "mean": 5.169902643104483,
+        "lo": 4.491928073429911,
+        "hi": 5.937840100726108,
+        "n_reps": 100
+      },
+      "Ed4": {
+        "mean": 5.133013676066616,
+        "lo": 4.415177434576394,
+        "hi": 5.963609437877475,
+        "n_reps": 100
+      },
+      "V1": {
+        "mean": 5.068212894867929,
+        "lo": 4.3330394302273,
+        "hi": 5.911169511392061,
+        "n_reps": 100
+      },
+      "V2": {
+        "mean": 2.926134761492267,
+        "lo": 2.478472320861138,
+        "hi": 3.3692296409439964,
+        "n_reps": 100
+      },
+      "V3": {
+        "mean": 1.7075783902230992,
+        "lo": 1.4117081798463154,
+        "hi": 2.1033772990184487,
+        "n_reps": 100
+      },
+      "V4": {
+        "mean": 2.3036399832478107,
+        "lo": 1.8863034318639997,
+        "hi": 2.734754250772013,
+        "n_reps": 100
+      },
+      "F1": {
+        "mean": 4.068594628088935,
+        "lo": 3.472138210080446,
+        "hi": 4.633436144769116,
+        "n_reps": 100
+      },
+      "F2": {
+        "mean": 4.321312294509439,
+        "lo": 3.7128389425737476,
+        "hi": 4.985329716590071,
+        "n_reps": 100
+      },
+      "F5": {
+        "mean": 4.039977626213364,
+        "lo": 3.4353870389834027,
+        "hi": 4.7760718545731455,
+        "n_reps": 100
+      },
+      "F6": {
+        "mean": 3.7587306023844205,
+        "lo": 3.2453136032371535,
+        "hi": 4.298523441187444,
+        "n_reps": 100
+      },
+      "T1": {
+        "mean": 4.480443554452467,
+        "lo": 3.5727730347756643,
+        "hi": 5.49951664241669,
+        "n_reps": 100
+      },
+      "T2": {
+        "mean": 4.140699095722942,
+        "lo": 3.518950862298064,
+        "hi": 4.737516554048837,
+        "n_reps": 100
+      },
+      "T3": {
+        "mean": 3.0760854460862554,
+        "lo": 2.6070582905657393,
+        "hi": 3.7402288753769763,
+        "n_reps": 100
+      },
+      "T4": {
+        "mean": 3.4585528109742345,
+        "lo": 2.9915914741736493,
+        "hi": 3.9340565754964856,
+        "n_reps": 100
+      }
+    },
+    "log_likelihood": -5775.286611423406,
+    "insight": "En Trujillo · Seg. A, Educación es la mayor oportunidad de comunicación: score 7 (importancia 21, cobertura 68). Vivienda es la menos prioritaria (score 4)."
+  },
+  "Trujillo_B": {
+    "label": "Trujillo · Seg. B",
+    "n": 197,
+    "importancia_dim": {
+      "Salud": 25.317382433210387,
+      "Educación": 10.998119881459992,
+      "Economía": 23.1886745966531,
+      "Vivienda": 10.083368142201937,
+      "Entorno social": 17.939735586873027,
+      "Tiempo libre": 12.47271935960155
+    },
+    "cobertura_dim": {
+      "Economía": 79.06091370558374,
+      "Salud": 75.76142131979695,
+      "Educación": 68.1472081218274,
+      "Vivienda": 79.31472081218274,
+      "Entorno social": 72.84263959390863,
+      "Tiempo libre": 71.8274111675127
+    },
+    "gap": {
+      "Salud": -50.44403888658657,
+      "Educación": -57.14908824036741,
+      "Economía": -55.87223910893064,
+      "Vivienda": -69.23135266998081,
+      "Entorno social": -54.9029040070356,
+      "Tiempo libre": -59.354691807911145
+    },
+    "opportunity_score": {
+      "Salud": 6.136573660841605,
+      "Educación": 3.5032082363533736,
+      "Economía": 4.855496584324573,
+      "Vivienda": 2.0857728517498937,
+      "Entorno social": 4.871958649226938,
+      "Tiempo libre": 3.513887941410589
+    },
+    "importancia_dim_ci": {
+      "Salud": {
+        "mean": 25.392870707777384,
+        "lo": 23.262498217703005,
+        "hi": 27.404889201172775,
+        "n_reps": 100
+      },
+      "Educación": {
+        "mean": 11.091173939656244,
+        "lo": 9.824909536124501,
+        "hi": 12.86854896084766,
+        "n_reps": 100
+      },
+      "Economía": {
+        "mean": 23.313009251048957,
+        "lo": 20.464497214031468,
+        "hi": 26.431411078948422,
+        "n_reps": 100
+      },
+      "Vivienda": {
+        "mean": 10.06658110946087,
+        "lo": 8.924940896550895,
+        "hi": 11.071005244923965,
+        "n_reps": 100
+      },
+      "Entorno social": {
+        "mean": 17.774265508451432,
+        "lo": 15.830937784782467,
+        "hi": 20.39239088365801,
+        "n_reps": 100
+      },
+      "Tiempo libre": {
+        "mean": 12.362099483605116,
+        "lo": 10.943318106364808,
+        "hi": 13.51682075172869,
+        "n_reps": 100
+      }
+    },
+    "importancia_item": {
+      "E1": 13.661868644103198,
+      "E2": 4.3978222970185765,
+      "E3": 2.2158154792616256,
+      "E4": 2.9131681762697017,
+      "S1": 6.306051005465505,
+      "S2": 4.806378868575162,
+      "S3": 10.407945562753135,
+      "S7": 3.797006996416588,
+      "Ed1": 3.3978148343915806,
+      "Ed2": 3.060863871487556,
+      "Ed3": 2.4658531034358537,
+      "Ed4": 2.0735880721450015,
+      "V1": 3.7695062586886396,
+      "V2": 3.3361937843881218,
+      "V3": 1.457766604763316,
+      "V4": 1.5199014943618612,
+      "F1": 3.9634480570301243,
+      "F2": 6.4985591524824695,
+      "F5": 4.4037628881763755,
+      "F6": 3.0739654891840593,
+      "T1": 4.241323664668473,
+      "T2": 3.4479259886282874,
+      "T3": 2.163806832285685,
+      "T4": 2.6196628740191037
+    },
+    "importancia_item_ci": {
+      "E1": {
+        "mean": 13.72167572390391,
+        "lo": 11.328164432191267,
+        "hi": 16.8902128277529,
+        "n_reps": 100
+      },
+      "E2": {
+        "mean": 4.426507647441635,
+        "lo": 3.7220176817313853,
+        "hi": 5.3889969594687495,
+        "n_reps": 100
+      },
+      "E3": {
+        "mean": 2.2225580612543387,
+        "lo": 1.6366572705131062,
+        "hi": 2.994770827668535,
+        "n_reps": 100
+      },
+      "E4": {
+        "mean": 2.94226781844907,
+        "lo": 2.349829318873216,
+        "hi": 3.6886614269496354,
+        "n_reps": 100
+      },
+      "S1": {
+        "mean": 6.3540345604512325,
+        "lo": 5.229511576348171,
+        "hi": 7.779227467637593,
+        "n_reps": 100
+      },
+      "S2": {
+        "mean": 4.873159622046508,
+        "lo": 3.914962741067196,
+        "hi": 5.956478161685954,
+        "n_reps": 100
+      },
+      "S3": {
+        "mean": 10.303618296823103,
+        "lo": 8.651341713612622,
+        "hi": 12.201456228435907,
+        "n_reps": 100
+      },
+      "S7": {
+        "mean": 3.8620582284565383,
+        "lo": 2.9331456170171593,
+        "hi": 4.8897004360992105,
+        "n_reps": 100
+      },
+      "Ed1": {
+        "mean": 3.44815553096453,
+        "lo": 2.8204090068480014,
+        "hi": 4.37778070615489,
+        "n_reps": 100
+      },
+      "Ed2": {
+        "mean": 3.0833873616028233,
+        "lo": 2.3974775960083226,
+        "hi": 3.876046803329516,
+        "n_reps": 100
+      },
+      "Ed3": {
+        "mean": 2.4828634621391297,
+        "lo": 2.041627458102638,
+        "hi": 3.05555963318636,
+        "n_reps": 100
+      },
+      "Ed4": {
+        "mean": 2.076767584949764,
+        "lo": 1.6466139029254652,
+        "hi": 2.546505188918439,
+        "n_reps": 100
+      },
+      "V1": {
+        "mean": 3.7488481176498816,
+        "lo": 2.9835834152437237,
+        "hi": 4.576997063292109,
+        "n_reps": 100
+      },
+      "V2": {
+        "mean": 3.314326816576976,
+        "lo": 2.6525825618684378,
+        "hi": 4.1412909173335395,
+        "n_reps": 100
+      },
+      "V3": {
+        "mean": 1.4534759875365932,
+        "lo": 1.1522856598068913,
+        "hi": 1.7507650846907403,
+        "n_reps": 100
+      },
+      "V4": {
+        "mean": 1.5499301876974168,
+        "lo": 1.2287240174696898,
+        "hi": 1.9401897608635867,
+        "n_reps": 100
+      },
+      "F1": {
+        "mean": 3.984873778671008,
+        "lo": 3.265779288201928,
+        "hi": 4.745792359439851,
+        "n_reps": 100
+      },
+      "F2": {
+        "mean": 6.486510672084375,
+        "lo": 5.121649909901299,
+        "hi": 7.780043550860571,
+        "n_reps": 100
+      },
+      "F5": {
+        "mean": 4.3240489262516135,
+        "lo": 3.572609454459131,
+        "hi": 5.2968823772543505,
+        "n_reps": 100
+      },
+      "F6": {
+        "mean": 2.978832131444434,
+        "lo": 2.4428077161905843,
+        "hi": 3.772848945269145,
+        "n_reps": 100
+      },
+      "T1": {
+        "mean": 4.192634253529814,
+        "lo": 3.294774284611255,
+        "hi": 5.174711327159439,
+        "n_reps": 100
+      },
+      "T2": {
+        "mean": 3.4357639122124923,
+        "lo": 2.702556741623369,
+        "hi": 4.419423488046288,
+        "n_reps": 100
+      },
+      "T3": {
+        "mean": 2.120086128935788,
+        "lo": 1.672464251065902,
+        "hi": 2.5276560028529933,
+        "n_reps": 100
+      },
+      "T4": {
+        "mean": 2.613615188927022,
+        "lo": 2.081282383692684,
+        "hi": 3.2141417700391686,
+        "n_reps": 100
+      }
+    },
+    "log_likelihood": -3255.9510691171376,
+    "insight": "En Trujillo · Seg. B, Salud es la mayor oportunidad de comunicación: score 6 (importancia 25, cobertura 76). Vivienda es la menos prioritaria (score 2)."
+  },
+  "Total_A": {
+    "label": "Total · Jóvenes independientes",
+    "n": 843,
+    "importancia_dim": {
+      "Salud": 17.98159546839959,
+      "Educación": 22.549571183747027,
+      "Economía": 16.81131767550393,
+      "Vivienda": 14.170639842560842,
+      "Entorno social": 14.5271274692402,
+      "Tiempo libre": 13.959748360548407
+    },
+    "cobertura_dim": {
+      "Economía": 69.45432977461448,
+      "Salud": 65.65836298932385,
+      "Educación": 66.96322657176749,
+      "Vivienda": 65.86595492289442,
+      "Entorno social": 65.15421115065243,
+      "Tiempo libre": 64.08659549228945
+    },
+    "gap": {
+      "Salud": -47.67676752092426,
+      "Educación": -44.413655388020466,
+      "Economía": -52.64301209911055,
+      "Vivienda": -51.69531508033357,
+      "Entorno social": -50.62708368141223,
+      "Tiempo libre": -50.126847131741044
+    },
+    "opportunity_score": {
+      "Salud": 6.175174244485979,
+      "Educación": 7.449650741012511,
+      "Economía": 5.135129657701378,
+      "Vivienda": 4.837012591574001,
+      "Entorno social": 5.0620921638070095,
+      "Tiempo libre": 5.013420896982242
+    },
+    "importancia_dim_ci": {
+      "Salud": {
+        "mean": 17.93370130282601,
+        "lo": 17.0880598713158,
+        "hi": 18.76331076619861,
+        "n_reps": 100
+      },
+      "Educación": {
+        "mean": 22.709714964435953,
+        "lo": 21.689672384799614,
+        "hi": 23.760613931876172,
+        "n_reps": 100
+      },
+      "Economía": {
+        "mean": 16.82606541921278,
+        "lo": 15.980013624972122,
+        "hi": 17.672058623104697,
+        "n_reps": 100
+      },
+      "Vivienda": {
+        "mean": 14.18512030731407,
+        "lo": 13.329315019653313,
+        "hi": 14.953179216257045,
+        "n_reps": 100
+      },
+      "Entorno social": {
+        "mean": 14.441887618048199,
+        "lo": 13.75289393684281,
+        "hi": 15.034744228783053,
+        "n_reps": 100
+      },
+      "Tiempo libre": {
+        "mean": 13.903510388163,
+        "lo": 13.229657635654174,
+        "hi": 14.701185331756108,
+        "n_reps": 100
+      }
+    },
+    "importancia_item": {
+      "E1": 7.913894527159846,
+      "E2": 3.432371330401724,
+      "E3": 2.382702235733933,
+      "E4": 3.0823495822084253,
+      "S1": 4.291469486224951,
+      "S2": 3.707390332107869,
+      "S3": 5.9214080901406225,
+      "S7": 4.061327559926149,
+      "Ed1": 6.9269849490570525,
+      "Ed2": 5.173541596390757,
+      "Ed3": 4.914432480816443,
+      "Ed4": 5.534612157482774,
+      "V1": 5.877542479272535,
+      "V2": 3.737389057561341,
+      "V3": 1.7508581235762224,
+      "V4": 2.8048501821507448,
+      "F1": 3.91398759789524,
+      "F2": 4.231366538309203,
+      "F5": 3.414234819397346,
+      "F6": 2.967538513638411,
+      "T1": 4.080086370154671,
+      "T2": 4.249031659694869,
+      "T3": 2.590455358570405,
+      "T4": 3.040174972128461
+    },
+    "importancia_item_ci": {
+      "E1": {
+        "mean": 7.933031496096568,
+        "lo": 7.114854387642598,
+        "hi": 8.833095535791191,
+        "n_reps": 100
+      },
+      "E2": {
+        "mean": 3.428675826168922,
+        "lo": 3.105530624890488,
+        "hi": 3.8024800061967015,
+        "n_reps": 100
+      },
+      "E3": {
+        "mean": 2.3953237434761783,
+        "lo": 2.1276159100161007,
+        "hi": 2.6804880549083294,
+        "n_reps": 100
+      },
+      "E4": {
+        "mean": 3.069034353471112,
+        "lo": 2.7361602038212136,
+        "hi": 3.345714807059831,
+        "n_reps": 100
+      },
+      "S1": {
+        "mean": 4.293904973999768,
+        "lo": 3.878668079333254,
+        "hi": 4.708515999761859,
+        "n_reps": 100
+      },
+      "S2": {
+        "mean": 3.6780108387473183,
+        "lo": 3.3648561388435287,
+        "hi": 3.9896870563385636,
+        "n_reps": 100
+      },
+      "S3": {
+        "mean": 5.924138774987143,
+        "lo": 5.471879870424224,
+        "hi": 6.3856772229924745,
+        "n_reps": 100
+      },
+      "S7": {
+        "mean": 4.037646715091779,
+        "lo": 3.671517839604461,
+        "hi": 4.459487566074903,
+        "n_reps": 100
+      },
+      "Ed1": {
+        "mean": 7.016690719964088,
+        "lo": 6.393223801942174,
+        "hi": 7.6734620070706,
+        "n_reps": 100
+      },
+      "Ed2": {
+        "mean": 5.18033344595759,
+        "lo": 4.629230407528634,
+        "hi": 5.679468646288654,
+        "n_reps": 100
+      },
+      "Ed3": {
+        "mean": 4.915181153436352,
+        "lo": 4.488865496385372,
+        "hi": 5.357280552609516,
+        "n_reps": 100
+      },
+      "Ed4": {
+        "mean": 5.597509645077914,
+        "lo": 4.997104032094846,
+        "hi": 6.1833340486328625,
+        "n_reps": 100
+      },
+      "V1": {
+        "mean": 5.890807000992668,
+        "lo": 5.106235854456596,
+        "hi": 6.548217191328029,
+        "n_reps": 100
+      },
+      "V2": {
+        "mean": 3.74854291392417,
+        "lo": 3.408392312693759,
+        "hi": 4.050032975286313,
+        "n_reps": 100
+      },
+      "V3": {
+        "mean": 1.7665874139774744,
+        "lo": 1.5719367084077973,
+        "hi": 1.980423717542298,
+        "n_reps": 100
+      },
+      "V4": {
+        "mean": 2.7791829784197586,
+        "lo": 2.4823874199744425,
+        "hi": 3.0693109515781,
+        "n_reps": 100
+      },
+      "F1": {
+        "mean": 3.8943020251171556,
+        "lo": 3.5729802351426057,
+        "hi": 4.2902338496492884,
+        "n_reps": 100
+      },
+      "F2": {
+        "mean": 4.2236028538708545,
+        "lo": 3.859637907520443,
+        "hi": 4.586241380395078,
+        "n_reps": 100
+      },
+      "F5": {
+        "mean": 3.388488655344481,
+        "lo": 3.0538259696880656,
+        "hi": 3.730458327966231,
+        "n_reps": 100
+      },
+      "F6": {
+        "mean": 2.935494083715709,
+        "lo": 2.6637573358041045,
+        "hi": 3.1728071406665435,
+        "n_reps": 100
+      },
+      "T1": {
+        "mean": 4.089458878819703,
+        "lo": 3.7136359528890646,
+        "hi": 4.486638448450228,
+        "n_reps": 100
+      },
+      "T2": {
+        "mean": 4.209579318079998,
+        "lo": 3.8163767756921754,
+        "hi": 4.745514224289939,
+        "n_reps": 100
+      },
+      "T3": {
+        "mean": 2.567252279466759,
+        "lo": 2.2787509023174115,
+        "hi": 2.8762352376526454,
+        "n_reps": 100
+      },
+      "T4": {
+        "mean": 3.0372199117965386,
+        "lo": 2.7795201660351543,
+        "hi": 3.3443542011029987,
+        "n_reps": 100
+      }
+    },
+    "log_likelihood": -15426.035199817492,
+    "insight": "En Total · Jóvenes independientes, Educación es la mayor oportunidad de comunicación: score 7 (importancia 23, cobertura 67). Vivienda es la menos prioritaria (score 5)."
+  },
+  "Total_B": {
+    "label": "Total · Nido vacío",
+    "n": 677,
+    "importancia_dim": {
+      "Salud": 24.64918963646364,
+      "Educación": 13.385681634224508,
+      "Economía": 19.773479090222004,
+      "Vivienda": 10.921469202776109,
+      "Entorno social": 17.21324204723385,
+      "Tiempo libre": 14.056938389079875
+    },
+    "cobertura_dim": {
+      "Economía": 74.70457902511079,
+      "Salud": 70.97488921713442,
+      "Educación": 61.92762186115214,
+      "Vivienda": 77.14180206794683,
+      "Entorno social": 68.79615952732644,
+      "Tiempo libre": 68.38995568685377
+    },
+    "gap": {
+      "Salud": -46.32569958067078,
+      "Educación": -48.541940226927636,
+      "Economía": -54.931099934888785,
+      "Vivienda": -66.22033286517072,
+      "Entorno social": -51.58291748009259,
+      "Tiempo libre": -54.33301729777389
+    },
+    "opportunity_score": {
+      "Salud": 7.154454599062193,
+      "Educación": 5.096247328244265,
+      "Economía": 5.00178477725335,
+      "Vivienda": 2.4964510474587924,
+      "Entorno social": 5.3711925885940195,
+      "Tiempo libre": 4.443404453859813
+    },
+    "importancia_dim_ci": {
+      "Salud": {
+        "mean": 24.708674025014062,
+        "lo": 23.452812676211263,
+        "hi": 26.28540167468854,
+        "n_reps": 100
+      },
+      "Educación": {
+        "mean": 13.370955537821795,
+        "lo": 12.39556658055614,
+        "hi": 14.309310695723882,
+        "n_reps": 100
+      },
+      "Economía": {
+        "mean": 19.781688747613437,
+        "lo": 18.4910593145268,
+        "hi": 21.150167668754786,
+        "n_reps": 100
+      },
+      "Vivienda": {
+        "mean": 10.912213870684381,
+        "lo": 10.233731692122864,
+        "hi": 11.64257338616118,
+        "n_reps": 100
+      },
+      "Entorno social": {
+        "mean": 17.252100817607417,
+        "lo": 16.185762040303974,
+        "hi": 18.22547612770028,
+        "n_reps": 100
+      },
+      "Tiempo libre": {
+        "mean": 13.974367001258914,
+        "lo": 13.214740582583124,
+        "hi": 14.851673796573847,
+        "n_reps": 100
+      }
+    },
+    "importancia_item": {
+      "E1": 11.193902970467919,
+      "E2": 3.877834127341261,
+      "E3": 1.914116532452809,
+      "E4": 2.7876254599600143,
+      "S1": 6.131441447903847,
+      "S2": 5.108614241436483,
+      "S3": 9.181096668348369,
+      "S7": 4.228037278774943,
+      "Ed1": 4.108886578302799,
+      "Ed2": 3.821528155700555,
+      "Ed3": 2.680290564523194,
+      "Ed4": 2.7749763356979598,
+      "V1": 4.259557610938543,
+      "V2": 3.4354993189321315,
+      "V3": 1.3904311966017637,
+      "V4": 1.835981076303671,
+      "F1": 4.6690903680082725,
+      "F2": 5.390129479741977,
+      "F5": 3.3595025997974113,
+      "F6": 3.7945195996861916,
+      "T1": 4.2199017831877494,
+      "T2": 4.374941784756347,
+      "T3": 2.375015796813747,
+      "T4": 3.0870790243220307
+    },
+    "importancia_item_ci": {
+      "E1": {
+        "mean": 11.199743025160307,
+        "lo": 9.876314483915445,
+        "hi": 12.583763241708036,
+        "n_reps": 100
+      },
+      "E2": {
+        "mean": 3.8890817115689407,
+        "lo": 3.472363697599293,
+        "hi": 4.3007233983019955,
+        "n_reps": 100
+      },
+      "E3": {
+        "mean": 1.9078268469045434,
+        "lo": 1.6844296619882155,
+        "hi": 2.2073829095305424,
+        "n_reps": 100
+      },
+      "E4": {
+        "mean": 2.7850371639796414,
+        "lo": 2.4491152936363187,
+        "hi": 3.1336992203854868,
+        "n_reps": 100
+      },
+      "S1": {
+        "mean": 6.092450376387621,
+        "lo": 5.537365184444045,
+        "hi": 6.850583479554837,
+        "n_reps": 100
+      },
+      "S2": {
+        "mean": 5.127394867819556,
+        "lo": 4.573947801488038,
+        "hi": 5.783376290206354,
+        "n_reps": 100
+      },
+      "S3": {
+        "mean": 9.22353502469166,
+        "lo": 8.432162307036839,
+        "hi": 10.13448137458955,
+        "n_reps": 100
+      },
+      "S7": {
+        "mean": 4.265293756115221,
+        "lo": 3.7804398832097044,
+        "hi": 4.849414304315678,
+        "n_reps": 100
+      },
+      "Ed1": {
+        "mean": 4.11446810795617,
+        "lo": 3.7202088047440154,
+        "hi": 4.576259807416395,
+        "n_reps": 100
+      },
+      "Ed2": {
+        "mean": 3.8324105337059846,
+        "lo": 3.4553945376078814,
+        "hi": 4.311464429771548,
+        "n_reps": 100
+      },
+      "Ed3": {
+        "mean": 2.675916588265116,
+        "lo": 2.3485420768038145,
+        "hi": 2.9779368672328936,
+        "n_reps": 100
+      },
+      "Ed4": {
+        "mean": 2.7481603078945227,
+        "lo": 2.472880844160617,
+        "hi": 3.126075917416111,
+        "n_reps": 100
+      },
+      "V1": {
+        "mean": 4.260850037056014,
+        "lo": 3.7360755200245976,
+        "hi": 4.846181511784673,
+        "n_reps": 100
+      },
+      "V2": {
+        "mean": 3.4117974409846004,
+        "lo": 3.0271595051986377,
+        "hi": 3.7868388163332867,
+        "n_reps": 100
+      },
+      "V3": {
+        "mean": 1.3846106497615467,
+        "lo": 1.2188482185626006,
+        "hi": 1.596155851227117,
+        "n_reps": 100
+      },
+      "V4": {
+        "mean": 1.8549557428822223,
+        "lo": 1.676894442830181,
+        "hi": 2.0659664042606156,
+        "n_reps": 100
+      },
+      "F1": {
+        "mean": 4.691822978504,
+        "lo": 4.208477914414684,
+        "hi": 5.208214304907049,
+        "n_reps": 100
+      },
+      "F2": {
+        "mean": 5.416801990451663,
+        "lo": 4.861191082158843,
+        "hi": 5.976895094463568,
+        "n_reps": 100
+      },
+      "F5": {
+        "mean": 3.3678916616588466,
+        "lo": 2.9920771923089085,
+        "hi": 3.713070043709435,
+        "n_reps": 100
+      },
+      "F6": {
+        "mean": 3.7755841869929077,
+        "lo": 3.3255656417387742,
+        "hi": 4.146852006715958,
+        "n_reps": 100
+      },
+      "T1": {
+        "mean": 4.204502137668225,
+        "lo": 3.801030141874494,
+        "hi": 4.697713987659622,
+        "n_reps": 100
+      },
+      "T2": {
+        "mean": 4.346932543169248,
+        "lo": 3.861943280636086,
+        "hi": 4.930595457181498,
+        "n_reps": 100
+      },
+      "T3": {
+        "mean": 2.372230589384213,
+        "lo": 2.110158869575107,
+        "hi": 2.6380485813056302,
+        "n_reps": 100
+      },
+      "T4": {
+        "mean": 3.0507017310372286,
+        "lo": 2.7476282697745305,
+        "hi": 3.3354323047392183,
+        "n_reps": 100
+      }
+    },
+    "log_likelihood": -12017.789946153898,
+    "insight": "En Total · Nido vacío, Salud es la mayor oportunidad de comunicación: score 7 (importancia 25, cobertura 71). Vivienda es la menos prioritaria (score 2)."
+  },
+  "_universal_vs_idiosincratico": {
+    "Salud": {
+      "mean": 21.48278175871666,
+      "std": 4.085193808736366,
+      "cv": 0.1901613047425199,
+      "range_lo": 16.587835182088487,
+      "range_hi": 27.00396370972749,
+      "tipo": "mixto"
+    },
+    "Educación": {
+      "mean": 17.839256090026563,
+      "std": 5.474809956682656,
+      "cv": 0.30689676346669365,
+      "range_lo": 10.998119881459992,
+      "range_hi": 24.705746246708816,
+      "tipo": "idiosincratico"
+    },
+    "Economía": {
+      "mean": 18.38428464204226,
+      "std": 2.7326692698645987,
+      "cv": 0.14864158834961522,
+      "range_lo": 15.311742081434398,
+      "range_hi": 23.1886745966531,
+      "tipo": "universal"
+    },
+    "Vivienda": {
+      "mean": 12.58823258221171,
+      "std": 2.9520584056574384,
+      "cv": 0.23450936311972492,
+      "range_lo": 8.746387940349702,
+      "range_hi": 16.925413252816814,
+      "tipo": "mixto"
+    },
+    "Entorno social": {
+      "mean": 15.885366919635144,
+      "std": 2.169440868693444,
+      "cv": 0.13656850859465522,
+      "range_lo": 13.165391609073865,
+      "range_hi": 18.433629290759093,
+      "tipo": "universal"
+    },
+    "Tiempo libre": {
+      "mean": 13.820078007367668,
+      "std": 1.1266027263806524,
+      "cv": 0.0815192740431744,
+      "range_lo": 12.47271935960155,
+      "range_hi": 15.213555032514137,
+      "tipo": "universal"
+    }
+  },
+  "_lr_test": {
+    "LL_pooled": -27651.033718901832,
+    "LL_sum_celdas": -27281.27783508694,
+    "LR_statistic": 739.5117676297814,
+    "df": 115,
+    "p_value": 7.033585133164983e-92,
+    "reject_pooled": true,
+    "interpretacion": "Las 6 celdas son significativamente distintas (p<0.05). Justifica reportar por celda."
+  },
+  "_meta": {
+    "objetivo": "Priorización de temas y segmentos para empresas",
+    "unidad_analisis": "6 celdas ciudad × segmento (+ Total como referencia)",
+    "metodos": {
+      "importancia": "MNL condicional (best+worst), share-of-preference (exp(u)/Σexp(u)·100); dim = suma de sus 4 ítems",
+      "cobertura": "P27 Likert 1–5 → (prom−1)/4·100",
+      "gap": "importancia − cobertura",
+      "opportunity_score": "Ulwick: importancia × (1 − cobertura/100)",
+      "ci": "Bootstrap por respondente, 100 reps, IC 95%",
+      "lr_test": "pooled vs 6 separados, χ² df=115",
+      "universal": "CV (std/mean) entre celdas por dimensión; <0.15 universal, <0.30 mixto, ≥0.30 idiosincrático"
+    },
+    "dimensiones": [
+      "Salud",
+      "Educación",
+      "Economía",
+      "Vivienda",
+      "Entorno social",
+      "Tiempo libre"
+    ],
+    "n_celdas": 6,
+    "seed": 42
+  },
+  "_item_textos": {
+    "E1": "Tener un ahorro de emergencia que me permita cubrir un imprevisto sin endeudarme",
+    "E2": "Poder llegar a fin de mes sin angustia, con algo sobrando",
+    "E3": "Poder conseguir un préstamo o crédito cuando lo necesito, sin que me cierren todas las puertas",
+    "E4": "Entender cómo manejar mis deudas y no sentir que me asfixian",
+    "Ed1": "Poder seguir aprendiendo y capacitándome para mejorar en mi trabajo o negocio",
+    "Ed2": "Sentir que mis conocimientos y formación es relevante y no me estoy quedando atrás",
+    "Ed3": "Poder aprender a mi propio ritmo, sin tener que dejar todo lo demás para poder estudiar",
+    "Ed4": "Entender qué estudiar o en qué capacitarme para que realmente valga la pena",
+    "F1": "Tener momentos reales con mi familia, conectando de verdad",
+    "F2": "Poder ayudar a mi familia cuando me necesita, sin comprometer mi propia estabilidad",
+    "F5": "Saber que si algo sale mal, mi familia o amigos van a estar ahí y no tengo que enfrentarlo solo/a",
+    "F6": "Poder ser yo mismo/a dentro de mi familia, que mi rol en el hogar no sea todo lo que soy",
+    "S1": "Poder pagar una emergencia médica sin que arruine el presupuesto del mes",
+    "S2": "Tener acceso a médicos y especialistas cuando los necesito, sin esperar semanas",
+    "S3": "Poder cuidar mi salud antes de que aparezca un problema, no solo cuando ya es tarde",
+    "S7": "Poder manejar el estrés y la ansiedad del día a día sin que me consuman",
+    "T1": "Tener tiempo para mí, para hacer cosas que disfruto más allá del trabajo y la familia",
+    "T2": "Sentir que lo que hago cada día tiene sentido, que no solo estoy sobreviviendo",
+    "T3": "Poder vivir nuevas experiencias, no solo pasar el día a día sin disfrutar",
+    "T4": "Mantener los vínculos familiares y con amistades",
+    "V1": "Tener una casa o departamento propio, no depender de un alquiler para siempre",
+    "V2": "Tener los servicios básicos funcionando bien: agua, luz, internet confiable",
+    "V3": "Vivir en una zona donde tengo todo cerca y no pierdo horas del día en traslados",
+    "V4": "Poder pagar el alquiler o la hipoteca sin que consuma todo lo que gano"
+  }
+};
+/* ------------ */
+
+const DIM_COLORS = {
+  'Salud':          '#E76F51',
+  'Educación':      '#2A9D8F',
+  'Economía':       '#E9C46A',
+  'Vivienda':       '#8D6E63',
+  'Entorno social': '#264653',
+  'Tiempo libre':   '#F4A261',
+};
+const DIMS = INVENTARIO._meta.dimensiones;
+const CELDAS_KEYS = Object.keys(INVENTARIO).filter(k =>
+  k !== 'Total' && !k.startsWith('Total_') && !k.startsWith('_')
+);
+const TOTALES_KEYS = ['Total_A', 'Total_B'];
+
+// ── Helpers de nombres ───────────────────────────────────────
+const SEG_FULL  = { 'A': 'Jóvenes independientes', 'B': 'Nido vacío' };
+const SEG_SHORT = { 'A': 'JI', 'B': 'NV' };
+function segOf(key) {
+  if (key.endsWith('_A')) return 'A';
+  if (key.endsWith('_B')) return 'B';
+  return null;
+}
+function cellName(key, short=false) {
+  if (key === 'Total') return 'Total';
+  const ciudad = INVENTARIO[key].label.split(' · ')[0];
+  const seg = short ? SEG_SHORT[segOf(key)] : SEG_FULL[segOf(key)];
+  return `${ciudad} · ${seg}`;
+}
+function itemTexto(code) { return INVENTARIO._item_textos?.[code] || code; }
+
+// ── Modal de drill por celda × dimensión ─────────────────────
+function openDrillModal(celdaKey, dim) {
+  const inv = INVENTARIO[celdaKey];
+  const items = Object.keys(inv.importancia_item)
+    .filter(it => itemBelongsTo(it, dim))
+    .sort((a,b) => inv.importancia_item[b] - inv.importancia_item[a]);
+  const textos = items.map(it => itemTexto(it));
+  const vals   = items.map(it => inv.importancia_item[it]);
+  const ciHi   = items.map(it => inv.importancia_item_ci ? inv.importancia_item_ci[it].hi - inv.importancia_item[it] : 0);
+  const ciLo   = items.map(it => inv.importancia_item_ci ? inv.importancia_item[it] - inv.importancia_item_ci[it].lo : 0);
+
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-eyebrow">${cellName(celdaKey)} · n=${inv.n}</div>
+    <h2 class="modal-title" style="color: ${DIM_COLORS[dim]};">${dim}</h2>
+    <div class="modal-lead">
+      <div class="lead-label">Top mensaje dentro de la dimensión</div>
+      <div class="lead-text">${textos[0]}</div>
+    </div>
+    <div id="modal-chart" style="height: 320px;"></div>
+    <p class="click-hint" style="margin-top: 10px;">
+      Barras de error = IC 95% bootstrap. Si dos barras se cruzan, el orden no es confiable — leelas como empate.
+    </p>
+  `;
+
+  Plotly.newPlot('modal-chart', [{
+    x: vals, y: textos, type: 'bar', orientation: 'h',
+    marker: { color: DIM_COLORS[dim], opacity: 0.75 },
+    error_x: { type: 'data', array: ciHi, arrayminus: ciLo, thickness: 1.5, width: 4 },
+    text: vals.map(v => v.toFixed(0)),
+    textposition: 'outside',
+    hovertemplate: '<b>%{y}</b><br>Importancia: %{x:.1f}<extra></extra>',
+  }], {
+    margin: { l: 320, r: 60, t: 8, b: 36 },
+    xaxis: { title: 'Importancia (% share of preference)', range: [0, Math.max(...vals) * 1.25] },
+    yaxis: { automargin: true, autorange: 'reversed', tickfont: { size: 11 } },
+    plot_bgcolor: 'white', paper_bgcolor: 'white',
+  }, { displayModeBar: false, responsive: true });
+
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+// Escala global para que los paneles sean comparables
+const MAX_OPP = Math.max(...CELDAS_KEYS.flatMap(k =>
+  DIMS.map(d => INVENTARIO[k].opportunity_score[d])
+)) * 1.05;
+
+// ── 6 mini-tarjetas (vista #1) ───────────────────────────────
+function renderCells() {
+  const root = document.getElementById('cells-grid');
+  root.innerHTML = '';
+  [...CELDAS_KEYS, 'Total_A', 'Total_B'].forEach(key => {
+    const inv = INVENTARIO[key];
+    const opp = inv.opportunity_score;
+    const sorted = DIMS.slice().sort((a,b) => opp[b] - opp[a]);
+    const top = sorted[0];
+    const topImp = inv.importancia_dim[top];
+    const topCob = inv.cobertura_dim[top];
+
+    // Razón del top (¿es por imp alta, cob baja, o ambas?)
+    const impRankPos = DIMS.slice().sort((a,b) => inv.importancia_dim[b] - inv.importancia_dim[a]).indexOf(top) + 1;
+    const cobRankPos = DIMS.slice().sort((a,b) => inv.cobertura_dim[a] - inv.cobertura_dim[b]).indexOf(top) + 1; // 1 = la menos cubierta
+    let razon;
+    if (impRankPos <= 2 && cobRankPos <= 2) {
+      razon = `Es muy importante (#${impRankPos} en importancia) Y la peor cubierta (#${cobRankPos} en falta de cobertura).`;
+    } else if (impRankPos <= 2) {
+      razon = `Es muy importante (#${impRankPos} en importancia) con cobertura media.`;
+    } else if (cobRankPos <= 2) {
+      razon = `Importancia media pero la peor cubierta (#${cobRankPos} en falta de cobertura).`;
+    } else {
+      razon = `Balance favorable entre importancia y cobertura.`;
+    }
+
+    const isTotal  = key.startsWith('Total');
+    const ciudad   = inv.label.split(' · ')[0];
+    const segLabel = isTotal ? `Todos · ${SEG_FULL[segOf(key)]}` : SEG_FULL[segOf(key)];
+    const card = document.createElement('div');
+    card.className = 'cell-card';
+    if (isTotal) card.style.background = '#FAF6F1';
+    card.innerHTML = `
+      <div class="cell-header">
+        <div>
+          <div class="ciudad">${ciudad}</div>
+          <div class="seg">${segLabel}</div>
+        </div>
+        <div class="n-muestra">n=${inv.n}</div>
+      </div>
+      <div class="top-msg" style="border-left-color: ${DIM_COLORS[top]}; background: ${DIM_COLORS[top]}15;">
+        <div class="lead" style="color: ${DIM_COLORS[top]};">→ Mayor oportunidad: ${top}</div>
+        <div class="reason">${razon}</div>
+      </div>
+      <div class="chart-mini" id="chart-${key}"></div>
+      <div class="cell-footer">💡 Click en una barra para ver los 4 mensajes específicos</div>
+    `;
+    root.appendChild(card);
+
+    // Bar chart horizontal
+    const vals = sorted.map(d => opp[d]);
+    Plotly.newPlot('chart-' + key, [{
+      x: vals,
+      y: sorted,
+      type: 'bar',
+      orientation: 'h',
+      marker: {
+        color: sorted.map(d => DIM_COLORS[d]),
+        opacity: sorted.map(d => d === top ? 1 : 0.45),
+      },
+      text: vals.map(v => v.toFixed(1)),
+      textposition: 'outside',
+      textfont: { size: 11 },
+      hovertemplate: '<b>%{y}</b><br>Score oportunidad: %{x:.1f}<br><i>Click → ver mensajes</i><extra></extra>',
+    }], {
+      margin: { l: 90, r: 40, t: 6, b: 36 },
+      xaxis: {
+        title: { text: 'Score de oportunidad', font: { size: 10, color: '#888' } },
+        range: [0, MAX_OPP],
+        showgrid: true, gridcolor: '#eee',
+        tickfont: { size: 9, color: '#999' },
+      },
+      yaxis: {
+        automargin: true, autorange: 'reversed',
+        tickfont: { size: 11 },
+      },
+      plot_bgcolor: 'white',
+      paper_bgcolor: 'white',
+    }, { displayModeBar: false, responsive: true });
+
+    const chartDiv = document.getElementById('chart-' + key);
+    Promise.resolve().then(() => {
+      chartDiv.on('plotly_click', function(ev) {
+        openDrillModal(key, ev.points[0].y);
+      });
+    });
+    chartDiv.style.cursor = 'pointer';
+    // Fallback: click en cualquier parte de la tarjeta abre el top dim
+    card.addEventListener('click', function(ev) {
+      if (!ev.target.closest('[id^="chart-"]') && !ev.target.closest('[id^="scatter-"]')) {
+        openDrillModal(key, top);
+      }
+    });
+  });
+}
+
+// ── Vista #2: 6 scatter plots (Importancia × Cobertura) ─────
+function renderScatters() {
+  const root = document.getElementById('scatter-grid');
+  root.innerHTML = '';
+
+  // Rangos globales fijos para que los 6 paneles sean comparables
+  const allImp = CELDAS_KEYS.flatMap(k => DIMS.map(d => INVENTARIO[k].importancia_dim[d]));
+  const allCob = CELDAS_KEYS.flatMap(k => DIMS.map(d => INVENTARIO[k].cobertura_dim[d]));
+  const impMin = Math.floor(Math.min(...allImp) / 5) * 5 - 5;
+  const impMax = Math.ceil( Math.max(...allImp) / 5) * 5 + 8;
+  const cobMin = Math.floor(Math.min(...allCob) / 5) * 5 - 4;
+  const cobMax = Math.ceil( Math.max(...allCob) / 5) * 5 + 4;
+
+  [...CELDAS_KEYS, 'Total_A', 'Total_B'].forEach(key => {
+    const inv      = INVENTARIO[key];
+    const isTotal  = key.startsWith('Total');
+    const ciudad   = inv.label.split(' · ')[0];
+    const segLabel = isTotal ? `Todos · ${SEG_FULL[segOf(key)]}` : SEG_FULL[segOf(key)];
+
+    // Medianas dentro de la celda (centro de los cuadrantes adaptativos)
+    const impVals = DIMS.map(d => inv.importancia_dim[d]);
+    const cobVals = DIMS.map(d => inv.cobertura_dim[d]);
+    const medImp = (Math.max(...impVals) + Math.min(...impVals)) / 2;
+    const medCob = (Math.max(...cobVals) + Math.min(...cobVals)) / 2;
+
+    const card = document.createElement('div');
+    card.className = 'cell-card';
+    if (isTotal) card.style.background = '#FAF6F1';
+    card.innerHTML = `
+      <div class="cell-header">
+        <div>
+          <div class="ciudad">${ciudad}</div>
+          <div class="seg">${segLabel}</div>
+        </div>
+        <div class="n-muestra">n=${inv.n}</div>
+      </div>
+      <div id="scatter-${key}" style="height: 280px;"></div>
+      <div class="cell-footer">💡 Click en una burbuja para ver los 4 mensajes específicos</div>
+    `;
+    root.appendChild(card);
+
+    const traces = DIMS.map(dim => ({
+      x: [inv.cobertura_dim[dim]],
+      y: [inv.importancia_dim[dim]],
+      mode: 'markers+text',
+      text: [dim.length > 9 ? dim.slice(0, 7) + '…' : dim],
+      textposition: 'top center',
+      textfont: { size: 10, color: DIM_COLORS[dim], family: 'system-ui' },
+      marker: {
+        size: 22, color: DIM_COLORS[dim], opacity: 0.65,
+        line: { color: DIM_COLORS[dim], width: 2 },
+      },
+      name: dim, showlegend: false,
+      hovertemplate:
+        `<b>${dim}</b><br>` +
+        `Importancia: ${inv.importancia_dim[dim].toFixed(1)}<br>` +
+        `Cobertura: ${inv.cobertura_dim[dim].toFixed(1)}<br>` +
+        `Score oportunidad: ${inv.opportunity_score[dim].toFixed(1)}` +
+        '<extra></extra>',
+    }));
+
+    Plotly.newPlot('scatter-' + key, traces, {
+      margin: { l: 50, r: 16, t: 14, b: 38 },
+      xaxis: {
+        title: { text: 'Cobertura percibida (%) →', font: { size: 10, color: '#888' } },
+        range: [cobMin, cobMax],
+        gridcolor: '#eee', tickfont: { size: 9, color: '#999' },
+      },
+      yaxis: {
+        title: { text: '↑ Importancia (% share of preference)', font: { size: 10, color: '#888' } },
+        range: [impMin, impMax],
+        gridcolor: '#eee', tickfont: { size: 9, color: '#999' },
+      },
+      shapes: [
+        { type: 'line', x0: medCob, x1: medCob, y0: impMin, y1: impMax,
+          line: { color: '#ccc', dash: 'dash', width: 1 } },
+        { type: 'line', x0: cobMin, x1: cobMax, y0: medImp, y1: medImp,
+          line: { color: '#ccc', dash: 'dash', width: 1 } },
+      ],
+      annotations: [
+        { x: cobMin + 1, y: impMax - 1, text: '🎯', showarrow: false,
+          font: { size: 14 }, xanchor: 'left', yanchor: 'top' },
+        { x: cobMax - 1, y: impMin + 1, text: '⚡', showarrow: false,
+          font: { size: 14 }, xanchor: 'right', yanchor: 'bottom' },
+      ],
+      plot_bgcolor: '#fafafa', paper_bgcolor: 'white',
+    }, { displayModeBar: false, responsive: true });
+
+    const scatterDiv = document.getElementById('scatter-' + key);
+    Promise.resolve().then(() => {
+      scatterDiv.on('plotly_click', function(ev) {
+        openDrillModal(key, ev.points[0].data.name);
+      });
+    });
+    scatterDiv.style.cursor = 'pointer';
+    // Fallback: click en tarjeta (fuera del chart) abre el top dim por opp_score
+    const topDim = DIMS.slice().sort((a,b) => inv.opportunity_score[b] - inv.opportunity_score[a])[0];
+    card.addEventListener('click', function(ev) {
+      if (!ev.target.closest('[id^="scatter-"]') && !ev.target.closest('[id^="chart-"]')) {
+        openDrillModal(key, topDim);
+      }
+    });
+  });
+}
+
+
+// ── Heatmap comparativo ──────────────────────────────────────
+function renderHeatmap() {
+  const metric = document.getElementById('heatmap-metric').value;
+  const x = CELDAS_KEYS.map(k => cellName(k, true));
+  const z = DIMS.map(dim => CELDAS_KEYS.map(k => INVENTARIO[k][metric][dim]));
+
+  const cfg = {
+    opportunity_score: {
+      colorscale: 'YlGn', reversescale: false, zmid: null,
+      colorbar_title: 'Score', tooltip: 'Score oportunidad',
+      note: 'Más oscuro = más oportunidad (importante + menos cubierto). Es la métrica recomendada para priorizar inversión.',
+    },
+    importancia_dim: {
+      colorscale: 'YlOrRd', reversescale: false, zmid: null,
+      colorbar_title: 'Importancia', tooltip: 'Importancia',
+      note: 'Más oscuro = la gente prioriza más esa dimensión. No considera si ya está cubierta.',
+    },
+    cobertura_dim: {
+      colorscale: 'Blues', reversescale: false, zmid: null,
+      colorbar_title: 'Cobertura', tooltip: 'Cobertura',
+      note: 'Más oscuro = la gente siente la dimensión más cubierta. Atención al sesgo positivo del autoreporte.',
+    },
+    gap: {
+      colorscale: 'RdYlGn', reversescale: false, zmid: 0,
+      colorbar_title: 'Gap', tooltip: 'Gap (imp − cob)',
+      note: 'Rojo = sobre-atendido · Verde = oportunidad. Casi todos los gaps son negativos por escalas no comparables — leelo como ranking relativo.',
+    },
+  };
+  const c = cfg[metric];
+  document.getElementById('heatmap-note').innerText = c.note;
+
+  Plotly.newPlot('heatmap', [{
+    z, x, y: DIMS, type: 'heatmap',
+    colorscale: c.colorscale,
+    reversescale: c.reversescale,
+    zmid: c.zmid,
+    text: z.map(row => row.map(v => v.toFixed(0))),
+    texttemplate: '%{text}',
+    textfont: { size: 12 },
+    hovertemplate: `<b>%{y}</b><br>%{x}<br>${c.tooltip}: %{z:.1f}<extra></extra>`,
+    colorbar: { title: c.colorbar_title, thickness: 12, len: 0.7 },
+  }], {
+    margin: { l: 130, r: 20, t: 10, b: 80 },
+    xaxis: { tickangle: -20, tickfont: { size: 11 } },
+    yaxis: { automargin: true, tickfont: { size: 12 } },
+  }, { displayModeBar: false, responsive: true });
+}
+document.addEventListener('change', e => {
+  if (e.target && e.target.id === 'heatmap-metric') renderHeatmap();
+});
+
+// ── Detalle técnico: LR test + universal + drill ─────────────
+function renderTech() {
+  // LR test
+  const t = INVENTARIO._lr_test;
+  document.getElementById('lr-test').innerHTML = `
+    <div class="tech-stat"><div class="v">${t.LR_statistic.toFixed(0)}</div><div class="l">LR</div></div>
+    <div class="tech-stat"><div class="v">${t.df}</div><div class="l">df</div></div>
+    <div class="tech-stat"><div class="v">${t.p_value < 0.001 ? '<0.001' : t.p_value.toFixed(3)}</div><div class="l">p-value</div></div>
+    <div class="tech-stat"><div class="v" style="color:${t.reject_pooled ? 'var(--verde)' : 'var(--rojo)'}">${t.reject_pooled ? 'SÍ' : 'NO'}</div><div class="l">Reportar por celda</div></div>
+  `;
+
+  // Universal table
+  const u = INVENTARIO._universal_vs_idiosincratico;
+  const tbody = document.querySelector('#universal-table tbody');
+  tbody.innerHTML = '';
+  DIMS.slice().sort((a,b) => u[a].cv - u[b].cv).forEach(dim => {
+    const r = u[dim];
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span style="color:${DIM_COLORS[dim]}; font-weight: 600">${dim}</span></td>
+      <td class="num">${r.mean.toFixed(1)}</td>
+      <td class="num">${r.range_lo.toFixed(0)}–${r.range_hi.toFixed(0)}</td>
+      <td class="num">${r.cv.toFixed(2)}</td>
+      <td><span class="tag ${r.tipo}">${r.tipo}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+}
+
+function setupDrill() {
+  const dimSel = document.getElementById('drill-dim');
+  DIMS.forEach(d => {
+    const o = document.createElement('option');
+    o.value = d; o.textContent = d; dimSel.appendChild(o);
+  });
+  const cSel = document.getElementById('drill-celda');
+  ['Total', ...CELDAS_KEYS].forEach(k => {
+    const o = document.createElement('option');
+    o.value = k; o.textContent = cellName(k); cSel.appendChild(o);
+  });
+  // Default: dimensión con mayor opportunity en Lima JI (segmento líder)
+  cSel.value = 'Lima_A';
+  const oppLA = INVENTARIO['Lima_A'].opportunity_score;
+  dimSel.value = DIMS.slice().sort((a,b) => oppLA[b] - oppLA[a])[0];
+  dimSel.onchange = renderDrill;
+  cSel.onchange   = renderDrill;
+  renderDrill();
+}
+
+function itemBelongsTo(item, dim) {
+  const map = { 'E': 'Economía', 'S': 'Salud', 'Ed': 'Educación',
+                'V': 'Vivienda', 'F': 'Entorno social', 'T': 'Tiempo libre' };
+  return map[item.match(/^[A-Za-z]+/)[0]] === dim;
+}
+
+function renderDrill() {
+  const dim   = document.getElementById('drill-dim').value;
+  const celda = document.getElementById('drill-celda').value;
+  const inv   = INVENTARIO[celda];
+  const items = Object.keys(inv.importancia_item).filter(it => itemBelongsTo(it, dim))
+    .sort((a,b) => inv.importancia_item[b] - inv.importancia_item[a]);
+  const textos = items.map(it => itemTexto(it));
+  const vals  = items.map(it => inv.importancia_item[it]);
+  const ciHi  = items.map(it => inv.importancia_item_ci ? inv.importancia_item_ci[it].hi - inv.importancia_item[it] : 0);
+  const ciLo  = items.map(it => inv.importancia_item_ci ? inv.importancia_item[it] - inv.importancia_item_ci[it].lo : 0);
+
+  Plotly.newPlot('drill-items', [{
+    x: vals, y: textos, type: 'bar', orientation: 'h',
+    marker: { color: DIM_COLORS[dim], opacity: 0.75 },
+    error_x: { type: 'data', array: ciHi, arrayminus: ciLo, thickness: 1.5, width: 4 },
+    text: vals.map(v => v.toFixed(0)),
+    textposition: 'outside',
+    hovertemplate: '<b>%{y}</b><br>Importancia: %{x:.1f}<extra></extra>',
+    customdata: items,
+  }], {
+    margin: { l: 320, r: 60, t: 10, b: 36 },
+    xaxis: { title: 'Importancia (% share of preference)', range: [0, Math.max(...vals) * 1.25] },
+    yaxis: {
+      automargin: true, autorange: 'reversed',
+      tickfont: { size: 11 },
+    },
+    plot_bgcolor: 'white', paper_bgcolor: 'white',
+  }, { displayModeBar: false, responsive: true });
+}
+
+renderCells();
+renderScatters();
+setupDrill();
+renderHeatmap();
+renderTech();
+</script>
+</body>
+</html>

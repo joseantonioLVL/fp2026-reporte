@@ -1,0 +1,5026 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>FP2026 — Prioridades con covariables</title>
+<script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+<style>
+  :root {
+    --verde: #2D6A4F; --crema: #FAF6F1; --rojo: #C0392B;
+    --naranja: #E67E22; --gris-fondo: #F4F1EC; --gris-suave: #ECE7DF;
+    --azul: #1B4965;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+    margin: 0; background: var(--gris-fondo); color: #222; line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, var(--azul) 0%, var(--verde) 100%);
+    color: white; padding: 32px 32px 28px 32px;
+  }
+  header h1 { margin: 0 0 6px 0; font-weight: 600; font-size: 24px; }
+  header p  { margin: 0; opacity: 0.92; font-size: 14px; max-width: 800px; }
+
+  main { max-width: 1400px; margin: 0 auto; padding: 24px 28px; }
+
+  .filter-card {
+    background: white; border-radius: 14px;
+    padding: 20px 24px; margin-bottom: 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .filter-card h2 { margin: 0 0 4px 0; font-size: 14px; font-weight: 600; }
+  .filter-card .sub { font-size: 12px; color: #888; margin: 0 0 14px 0; }
+  .filter-row {
+    display: flex; gap: 18px; align-items: center; flex-wrap: wrap;
+  }
+  .filter-row label {
+    font-size: 13px; color: #555;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .filter-row select {
+    padding: 8px 14px; border-radius: 8px;
+    border: 1px solid #ccc; font-size: 13px;
+    background: white;
+  }
+  .filter-summary {
+    margin-top: 10px; padding-top: 12px; border-top: 1px solid #eee;
+    font-size: 13px; color: #555;
+  }
+  .filter-summary b { color: var(--azul); }
+
+  .cells-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+  }
+  @media (max-width: 720px) { .cells-grid { grid-template-columns: 1fr; } }
+
+  .cell-card {
+    background: white; border-radius: 14px;
+    padding: 18px 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    display: flex; flex-direction: column;
+    cursor: pointer; transition: box-shadow .15s, transform .15s;
+  }
+  .cell-card:hover { box-shadow: 0 4px 18px rgba(0,0,0,0.12); transform: translateY(-2px); }
+  .cell-card.total { background: var(--crema); }
+  .cell-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    border-bottom: 2px solid var(--gris-suave); padding-bottom: 8px; margin-bottom: 12px;
+  }
+  .ciudad { font-size: 16px; font-weight: 700; color: #1a1a1a; }
+  .seg { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.6px; font-weight: 600; }
+  .n-muestra { font-size: 11px; color: #aaa; }
+  .n-muestra.warn { color: var(--rojo); font-weight: 600; }
+  .top-msg { background: #FAF6F1; border-left: 3px solid;
+    padding: 10px 12px; margin-bottom: 12px; font-size: 12.5px; border-radius: 4px; }
+  .top-msg .lead { font-weight: 700; }
+  .top-msg .reason { color: #555; margin-top: 2px; font-size: 11.5px; }
+  .chart-mini { height: 220px; }
+  .cell-footer { margin-top: 10px; padding-top: 10px;
+    border-top: 1px dashed #ddd; font-size: 11px; color: #888; text-align: center; }
+  .no-data {
+    text-align: center; padding: 40px 20px; color: #999;
+    font-size: 13px; font-style: italic;
+  }
+  .no-data .icon { font-size: 28px; opacity: 0.5; display: block; margin-bottom: 8px; }
+
+  /* Modal drill */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(20,30,40,0.55);
+    display: none; align-items: center; justify-content: center;
+    z-index: 1000; padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-content {
+    background: white; border-radius: 14px; padding: 26px 28px;
+    max-width: 780px; width: 100%; max-height: 88vh; overflow: auto;
+    position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+  }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px;
+    background: #eee; border: none; cursor: pointer;
+    width: 32px; height: 32px; border-radius: 50%; font-size: 16px;
+    color: #555; display: flex; align-items: center; justify-content: center;
+  }
+  .modal-eyebrow { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 4px; }
+  .modal-title { font-size: 22px; font-weight: 700; margin: 0 0 12px 0; }
+  .modal-lead { font-size: 13px; color: #555; margin-bottom: 14px; padding: 10px 14px; background: var(--crema); border-radius: 6px; }
+  .modal-lead .lead-label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+  .modal-lead .lead-text { font-size: 14px; font-weight: 600; margin-top: 2px; color: #1a1a1a; }
+
+  .tabs-bar {
+    background: white;
+    border-bottom: 1px solid #e0d8cc;
+    padding: 0 32px;
+    display: flex; gap: 4px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .tab {
+    padding: 14px 20px;
+    font-size: 14px; font-weight: 600;
+    color: #888; text-decoration: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    transition: color .15s, border-color .15s;
+    display: inline-flex; align-items: center; gap: 8px;
+  }
+  .tab:hover { color: #444; }
+  .tab.active {
+    color: var(--azul);
+    border-bottom-color: var(--azul);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Prioridades por segmento — con covariables</h1>
+  <p>Filtrá la muestra por género, edad, ahorro o deuda para ver cómo cambia el ranking de oportunidades en cada segmento.</p>
+</header>
+
+<nav class="tabs-bar">
+  <a href="pagina_testeo.html" class="tab">🎯 Vista base</a>
+  <a href="pagina_testeo_covariables.html" class="tab active">🔬 Con covariables</a>
+  <a href="pagina_discusion.html" class="tab">💡 Discusión</a>
+  <a href="pagina_racionamiento.html" class="tab">🧠 Racionamiento</a>
+</nav>
+
+<main>
+
+  <!-- Selector de covariable -->
+  <div class="filter-card">
+    <h2>Filtrar por covariable</h2>
+    <p class="sub">Elegí UNA covariable y un nivel. Los 8 paneles se recalculan con esa subpoblación.</p>
+    <div class="filter-row">
+      <label>
+        <b>Covariable:</b>
+        <select id="cov-select">
+          <option value="ninguna">Sin filtro (línea base)</option>
+        </select>
+      </label>
+      <label id="level-label" style="display: none;">
+        <b>Nivel:</b>
+        <select id="level-select"></select>
+      </label>
+    </div>
+    <div class="filter-summary" id="filter-summary"></div>
+  </div>
+
+  <!-- Grid de 8 celdas -->
+  <div class="cells-grid" id="cells-grid"></div>
+
+  <!-- Modal drill -->
+  <div class="modal-overlay" id="modal" onclick="if(event.target.id==='modal') closeModal()">
+    <div class="modal-content">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const INVENTARIO = {
+  "Total": {
+    "label": "Total",
+    "baseline": {
+      "n": 1520,
+      "importancia_dim": {
+        "Salud": 20.819054659108623,
+        "Educación": 18.07712820163129,
+        "Economía": 18.15312987516377,
+        "Vivienda": 12.842687365813603,
+        "Entorno social": 15.857718997210355,
+        "Tiempo libre": 14.250280901072353
+      },
+      "cobertura_dim": {
+        "Economía": 71.79276315789474,
+        "Salud": 68.02631578947368,
+        "Educación": 64.7203947368421,
+        "Vivienda": 70.88815789473685,
+        "Entorno social": 66.77631578947368,
+        "Tiempo libre": 66.00328947368422
+      },
+      "opportunity_score": {
+        "Salud": 6.6566187923202556,
+        "Educación": 6.377539472450515,
+        "Economía": 5.120496338142413,
+        "Vivienda": 3.7387428680082357,
+        "Entorno social": 5.268518482625809,
+        "Tiempo libre": 4.8446267471244315
+      },
+      "importancia_item": {
+        "E1": 9.243214703173,
+        "E2": 3.6848598611554193,
+        "E3": 2.219588422282134,
+        "E4": 3.0054668885532174,
+        "S1": 5.0642045881877085,
+        "S2": 4.314745095602536,
+        "S3": 7.234543198435792,
+        "S7": 4.205561776882586,
+        "Ed1": 5.555512506040187,
+        "Ed2": 4.589395684932047,
+        "Ed3": 3.814756798011302,
+        "Ed4": 4.117463212647754,
+        "V1": 5.177815810187034,
+        "V2": 3.6665431486394624,
+        "V3": 1.6188750533146656,
+        "V4": 2.379453353672441,
+        "F1": 4.27879869528776,
+        "F2": 4.7676329005231635,
+        "F5": 3.4531089964785573,
+        "F6": 3.358178404920876,
+        "T1": 4.2024410816381055,
+        "T2": 4.373854132831666,
+        "T3": 2.544568085856407,
+        "T4": 3.129417600746175
+      }
+    },
+    "subgroups": {
+      "genero|F": {
+        "n": 796,
+        "importancia_dim": {
+          "Salud": 21.43730249590383,
+          "Educación": 17.509217825963884,
+          "Economía": 17.92414542199219,
+          "Vivienda": 13.441378867116677,
+          "Entorno social": 15.830372712176025,
+          "Tiempo libre": 13.857582676847407
+        },
+        "cobertura_dim": {
+          "Economía": 71.35678391959799,
+          "Salud": 67.9962311557789,
+          "Educación": 64.66708542713567,
+          "Vivienda": 71.73366834170855,
+          "Entorno social": 66.7713567839196,
+          "Tiempo libre": 66.08040201005025
+        },
+        "opportunity_score": {
+          "Salud": 6.860744737225502,
+          "Educación": 6.186516976824551,
+          "Economía": 5.134051703786708,
+          "Vivienda": 3.799384730026697,
+          "Entorno social": 5.260218068304722,
+          "Tiempo libre": 4.700436335111557
+        },
+        "importancia_item": {
+          "E1": 9.017207021323266,
+          "E2": 3.8701250680340546,
+          "E3": 2.0481537490159014,
+          "E4": 2.9886595836189693,
+          "S1": 5.095495571171399,
+          "S2": 4.5329341276208455,
+          "S3": 7.558483721776719,
+          "S7": 4.250389075334865,
+          "Ed1": 5.557486699249673,
+          "Ed2": 4.297399127842111,
+          "Ed3": 3.702374915785718,
+          "Ed4": 3.951957083086381,
+          "V1": 5.5210980896794,
+          "V2": 3.7935608067887134,
+          "V3": 1.6463885241563896,
+          "V4": 2.480331446492175,
+          "F1": 4.228438157617113,
+          "F2": 4.866195247658235,
+          "F5": 3.4459551913577586,
+          "F6": 3.2897841155429193,
+          "T1": 4.060744173953207,
+          "T2": 4.265462344277863,
+          "T3": 2.3777068199001143,
+          "T4": 3.153669338716221
+        }
+      },
+      "genero|M": {
+        "n": 724,
+        "importancia_dim": {
+          "Salud": 20.16179375037498,
+          "Educación": 18.692762327317467,
+          "Economía": 18.40067883288578,
+          "Vivienda": 12.22748466566489,
+          "Entorno social": 15.844932969255265,
+          "Tiempo libre": 14.67234745450163
+        },
+        "cobertura_dim": {
+          "Economía": 72.27209944751381,
+          "Salud": 68.05939226519338,
+          "Educación": 64.77900552486187,
+          "Vivienda": 69.9585635359116,
+          "Entorno social": 66.78176795580112,
+          "Tiempo libre": 65.91850828729282
+        },
+        "opportunity_score": {
+          "Salud": 6.4397994541080275,
+          "Educación": 6.583776786555186,
+          "Economía": 5.102121927764947,
+          "Vivienda": 3.6733120369918715,
+          "Entorno social": 5.263406600974985,
+          "Tiempo libre": 5.000554881765575
+        },
+        "importancia_item": {
+          "E1": 9.476012832133076,
+          "E2": 3.4874735322139436,
+          "E3": 2.4159900283132822,
+          "E4": 3.0212024402254793,
+          "S1": 5.022340850692065,
+          "S2": 4.09002927439339,
+          "S3": 6.895671508868402,
+          "S7": 4.15375211642112,
+          "Ed1": 5.5495295542480765,
+          "Ed2": 4.915181459673742,
+          "Ed3": 3.935761855922489,
+          "Ed4": 4.292289457473161,
+          "V1": 4.84240680909654,
+          "V2": 3.5301864473077025,
+          "V3": 1.5835661674245334,
+          "V4": 2.271325241836113,
+          "F1": 4.318394622187983,
+          "F2": 4.65388853327456,
+          "F5": 3.45327078921248,
+          "F6": 3.419379024580242,
+          "T1": 4.356140875809528,
+          "T2": 4.478359300353967,
+          "T3": 2.7379130152265003,
+          "T4": 3.0999342631116344
+        }
+      },
+      "edad|18-25": {
+        "n": 395,
+        "importancia_dim": {
+          "Salud": 16.999750582940997,
+          "Educación": 24.591744965309832,
+          "Economía": 16.48403162517611,
+          "Vivienda": 15.074216024013635,
+          "Entorno social": 13.475529289808778,
+          "Tiempo libre": 13.374727512750637
+        },
+        "cobertura_dim": {
+          "Economía": 66.32911392405063,
+          "Salud": 63.22784810126583,
+          "Educación": 67.59493670886076,
+          "Vivienda": 61.962025316455694,
+          "Entorno social": 63.10126582278481,
+          "Tiempo libre": 61.139240506329116
+        },
+        "opportunity_score": {
+          "Salud": 6.251174106765012,
+          "Educación": 7.9689705204042,
+          "Economía": 5.550319509236513,
+          "Vivienda": 5.7339264749570855,
+          "Entorno social": 4.972299731619314,
+          "Tiempo libre": 5.197520691663854
+        },
+        "importancia_item": {
+          "E1": 7.587592621017801,
+          "E2": 3.5547985385677063,
+          "E3": 2.370057070763702,
+          "E4": 2.971583394826903,
+          "S1": 3.9335007022199275,
+          "S2": 3.5779897713045425,
+          "S3": 5.353004851743751,
+          "S7": 4.135255257672776,
+          "Ed1": 7.645877685302933,
+          "Ed2": 5.423981880097275,
+          "Ed3": 5.351512412492203,
+          "Ed4": 6.170372987417423,
+          "V1": 6.329646195801926,
+          "V2": 3.9220341981928204,
+          "V3": 1.712790032372869,
+          "V4": 3.1097455976460195,
+          "F1": 3.796104540346138,
+          "F2": 3.7934649393727122,
+          "F5": 3.3567446079979595,
+          "F6": 2.529215202091967,
+          "T1": 3.4877578149395934,
+          "T2": 4.630493042647362,
+          "T3": 2.3529823432929597,
+          "T4": 2.9034943118707237
+        }
+      },
+      "edad|26-35": {
+        "n": 341,
+        "importancia_dim": {
+          "Salud": 18.55828426170846,
+          "Educación": 21.591704916563764,
+          "Economía": 16.33725959621567,
+          "Vivienda": 13.69411448545796,
+          "Entorno social": 15.28981140872397,
+          "Tiempo libre": 14.528825331330184
+        },
+        "cobertura_dim": {
+          "Economía": 71.8475073313783,
+          "Salud": 67.88856304985337,
+          "Educación": 67.52199413489735,
+          "Vivienda": 69.06158357771261,
+          "Entorno social": 66.93548387096774,
+          "Tiempo libre": 66.42228739002933
+        },
+        "opportunity_score": {
+          "Salud": 5.959331749727496,
+          "Educación": 7.012555189177235,
+          "Economía": 4.599345810078313,
+          "Vivienda": 4.2367421648557615,
+          "Entorno social": 5.05550215933615,
+          "Tiempo libre": 4.878447215358669
+        },
+        "importancia_item": {
+          "E1": 7.647667094690412,
+          "E2": 3.1813284798555963,
+          "E3": 2.3324147462540603,
+          "E4": 3.1758492754156022,
+          "S1": 4.592307701289351,
+          "S2": 3.549321113180628,
+          "S3": 6.295055955279709,
+          "S7": 4.121599491958775,
+          "Ed1": 6.38457265111408,
+          "Ed2": 5.074704913703269,
+          "Ed3": 4.612254320229258,
+          "Ed4": 5.5201730315171575,
+          "V1": 5.628006680973447,
+          "V2": 3.820747729071409,
+          "V3": 1.7843535494128413,
+          "V4": 2.4610065260002627,
+          "F1": 3.870288535188898,
+          "F2": 4.651337994977336,
+          "F5": 3.2924635503084847,
+          "F6": 3.475721328249251,
+          "T1": 4.58983941502545,
+          "T2": 4.185313154205532,
+          "T3": 2.6879074530082114,
+          "T4": 3.06576530909099
+        }
+      },
+      "edad|36-45": {
+        "n": 247,
+        "importancia_dim": {
+          "Salud": 21.71050774691225,
+          "Educación": 16.856722479348367,
+          "Economía": 20.100942939864847,
+          "Vivienda": 12.21162562059476,
+          "Entorno social": 15.755184340931997,
+          "Tiempo libre": 13.365016872347775
+        },
+        "cobertura_dim": {
+          "Economía": 73.98785425101214,
+          "Salud": 68.31983805668015,
+          "Educación": 63.663967611336034,
+          "Vivienda": 72.2672064777328,
+          "Entorno social": 66.90283400809717,
+          "Tiempo libre": 67.61133603238866
+        },
+        "opportunity_score": {
+          "Salud": 6.8779240129388,
+          "Educación": 6.1250641397632215,
+          "Economía": 5.2286865744385285,
+          "Vivienda": 3.3866249190718247,
+          "Entorno social": 5.214519513648543,
+          "Tiempo libre": 4.328750403999279
+        },
+        "importancia_item": {
+          "E1": 9.49734338056299,
+          "E2": 4.474348455769973,
+          "E3": 2.7078273612841732,
+          "E4": 3.42142374224771,
+          "S1": 5.649731652296124,
+          "S2": 4.881522188960379,
+          "S3": 7.027262688230008,
+          "S7": 4.151991217425737,
+          "Ed1": 5.411459570108691,
+          "Ed2": 4.276871881469409,
+          "Ed3": 3.6074066517025383,
+          "Ed4": 3.560984376067729,
+          "V1": 4.998699915345632,
+          "V2": 2.904799792026188,
+          "V3": 1.5875288176498261,
+          "V4": 2.7205970955731145,
+          "F1": 4.10464540042198,
+          "F2": 4.498848641751272,
+          "F5": 3.7051413026687747,
+          "F6": 3.4465489960899696,
+          "T1": 4.14008148873738,
+          "T2": 3.5262690477739564,
+          "T3": 2.529469001198502,
+          "T4": 3.169197334637937
+        }
+      },
+      "edad|46-55": {
+        "n": 338,
+        "importancia_dim": {
+          "Salud": 23.46688285596519,
+          "Educación": 14.161412723421027,
+          "Economía": 19.046152575291664,
+          "Vivienda": 11.77345653757628,
+          "Entorno social": 16.700313485561708,
+          "Tiempo libre": 14.85178182218413
+        },
+        "cobertura_dim": {
+          "Economía": 75.8136094674556,
+          "Salud": 72.11538461538461,
+          "Educación": 61.68639053254438,
+          "Vivienda": 77.88461538461537,
+          "Entorno social": 69.30473372781066,
+          "Tiempo libre": 69.15680473372781
+        },
+        "opportunity_score": {
+          "Salud": 6.543650027144139,
+          "Educación": 5.425748365926103,
+          "Economía": 4.606576843284302,
+          "Vivienda": 2.60374519581014,
+          "Entorno social": 5.126205692683512,
+          "Tiempo libre": 4.58076406793697
+        },
+        "importancia_item": {
+          "E1": 11.118827114739696,
+          "E2": 3.5590145960944586,
+          "E3": 1.87773632185145,
+          "E4": 2.49057454260606,
+          "S1": 5.656476557881365,
+          "S2": 4.5090540152663685,
+          "S3": 9.032076584209861,
+          "S7": 4.2692756986075935,
+          "Ed1": 4.308554593773301,
+          "Ed2": 4.155791622667204,
+          "Ed3": 2.6805012207581873,
+          "Ed4": 3.016565286222334,
+          "V1": 4.938029301024552,
+          "V2": 3.7604578530110726,
+          "V3": 1.3789207884046448,
+          "V4": 1.69604859513601,
+          "F1": 4.806202554833669,
+          "F2": 5.324693157206717,
+          "F5": 2.961866402642346,
+          "F6": 3.607551370878978,
+          "T1": 4.538407445374556,
+          "T2": 4.495640673026249,
+          "T3": 2.557913410999738,
+          "T4": 3.259820292783587
+        }
+      },
+      "edad|56+": {
+        "n": 199,
+        "importancia_dim": {
+          "Salud": 27.681411791793458,
+          "Educación": 10.572492074204762,
+          "Economía": 20.610580832778407,
+          "Vivienda": 8.848771624496322,
+          "Entorno social": 19.04905778203184,
+          "Tiempo libre": 13.237685894695213
+        },
+        "cobertura_dim": {
+          "Economía": 72.98994974874373,
+          "Salud": 70.47738693467338,
+          "Educación": 60.678391959798994,
+          "Vivienda": 78.14070351758795,
+          "Entorno social": 69.34673366834171,
+          "Tiempo libre": 67.58793969849246
+        },
+        "opportunity_score": {
+          "Salud": 8.17227609431088,
+          "Educación": 4.157273893500114,
+          "Economía": 5.566928240009243,
+          "Vivienda": 1.9342792244502,
+          "Entorno social": 5.8391584155977,
+          "Tiempo libre": 4.29060673471277
+        },
+        "importancia_item": {
+          "E1": 12.986215108876085,
+          "E2": 3.5861640550634517,
+          "E3": 1.3963507166056086,
+          "E4": 2.6418509522332605,
+          "S1": 6.43178673528576,
+          "S2": 6.234041552428652,
+          "S3": 11.299187817050257,
+          "S7": 3.716395687028791,
+          "Ed1": 3.25438995835788,
+          "Ed2": 3.0685615526924797,
+          "Ed3": 2.2684949699051447,
+          "Ed4": 1.981045593249258,
+          "V1": 2.8734026577250353,
+          "V2": 3.119695955763761,
+          "V3": 1.263601368969122,
+          "V4": 1.5920716420384036,
+          "F1": 4.930514322187404,
+          "F2": 6.2274821101131215,
+          "F5": 3.9822958887408952,
+          "F6": 3.9087654609904208,
+          "T1": 3.8956388034355673,
+          "T2": 4.45634762448957,
+          "T3": 2.163237846978442,
+          "T4": 2.7224616197916336
+        }
+      },
+      "ahorro|si": {
+        "n": 1345,
+        "importancia_dim": {
+          "Salud": 20.58325040834032,
+          "Educación": 18.54838338204078,
+          "Economía": 18.303754726238708,
+          "Vivienda": 12.625010029904928,
+          "Entorno social": 15.714148143386245,
+          "Tiempo libre": 14.225453310089014
+        },
+        "cobertura_dim": {
+          "Economía": 72.95539033457248,
+          "Salud": 68.94052044609666,
+          "Educación": 65.94795539033457,
+          "Vivienda": 71.46840148698885,
+          "Entorno social": 67.26765799256505,
+          "Tiempo libre": 66.6542750929368
+        },
+        "opportunity_score": {
+          "Salud": 6.393050452107189,
+          "Educación": 6.316103783624296,
+          "Economía": 4.950179019828498,
+          "Vivienda": 3.6021171739598628,
+          "Entorno social": 5.143608713848176,
+          "Tiempo libre": 4.7435805275649985
+        },
+        "importancia_item": {
+          "E1": 9.549906963477854,
+          "E2": 3.597976633309899,
+          "E3": 2.1722569142479244,
+          "E4": 2.98361421520303,
+          "S1": 4.919135731588898,
+          "S2": 4.264452050514592,
+          "S3": 7.13060023686921,
+          "S7": 4.269062389367621,
+          "Ed1": 5.80581592832363,
+          "Ed2": 4.583485867214112,
+          "Ed3": 3.8955833509112705,
+          "Ed4": 4.263498235591766,
+          "V1": 5.116345116681632,
+          "V2": 3.5248366537652904,
+          "V3": 1.635292966075359,
+          "V4": 2.3485352933826453,
+          "F1": 4.315573165768897,
+          "F2": 4.805536137738964,
+          "F5": 3.365594538666609,
+          "F6": 3.227444301211774,
+          "T1": 4.1115416512154415,
+          "T2": 4.389218099248987,
+          "T3": 2.5963056476518034,
+          "T4": 3.1283879119727813
+        }
+      },
+      "ahorro|no": {
+        "n": 175,
+        "importancia_dim": {
+          "Salud": 22.618587695668367,
+          "Educación": 14.66281464262106,
+          "Economía": 17.00743706580573,
+          "Vivienda": 14.379825691974863,
+          "Entorno social": 17.06786460311604,
+          "Tiempo libre": 14.263470300813937
+        },
+        "cobertura_dim": {
+          "Economía": 62.857142857142854,
+          "Salud": 61.0,
+          "Educación": 55.285714285714285,
+          "Vivienda": 66.42857142857143,
+          "Entorno social": 63.0,
+          "Tiempo libre": 61.0
+        },
+        "opportunity_score": {
+          "Salud": 8.821249201310664,
+          "Educación": 6.5563728330577025,
+          "Economía": 6.317048053013557,
+          "Vivienda": 4.827512910877276,
+          "Entorno social": 6.315109903152934,
+          "Tiempo libre": 5.5627534173174356
+        },
+        "importancia_item": {
+          "E1": 7.06669494406232,
+          "E2": 4.336259280723824,
+          "E3": 2.524214133905807,
+          "E4": 3.080268707113778,
+          "S1": 6.383646160082492,
+          "S2": 4.578672988659818,
+          "S3": 7.987570029506033,
+          "S7": 3.6686985174200277,
+          "Ed1": 3.942753505437612,
+          "Ed2": 4.536754153828415,
+          "Ed3": 3.1912373423067755,
+          "Ed4": 2.9920696410482575,
+          "V1": 5.563267146995942,
+          "V2": 4.8292279475229325,
+          "V3": 1.4572443333067138,
+          "V4": 2.530086264149275,
+          "F1": 3.9468727890207735,
+          "F2": 4.403365770317337,
+          "F5": 4.169477566657105,
+          "F6": 4.548148477120821,
+          "T1": 4.902132254779301,
+          "T2": 4.238968499685997,
+          "T3": 2.083578033586438,
+          "T4": 3.0387915127622005
+        }
+      },
+      "deuda|sin": {
+        "n": 1098,
+        "importancia_dim": {
+          "Salud": 20.61219539382645,
+          "Educación": 19.499479223433603,
+          "Economía": 17.405514704854493,
+          "Vivienda": 12.443957321570522,
+          "Entorno social": 15.828583326508735,
+          "Tiempo libre": 14.21027002980619
+        },
+        "cobertura_dim": {
+          "Economía": 71.97176684881603,
+          "Salud": 68.2832422586521,
+          "Educación": 65.64207650273224,
+          "Vivienda": 70.69672131147541,
+          "Entorno social": 66.64389799635701,
+          "Tiempo libre": 65.7103825136612
+        },
+        "opportunity_score": {
+          "Salud": 6.537520078233206,
+          "Educación": 6.699616153952939,
+          "Economía": 4.878458242640227,
+          "Vivienda": 3.646487493820869,
+          "Entorno social": 5.279798400121879,
+          "Tiempo libre": 4.872647236996385
+        },
+        "importancia_item": {
+          "E1": 9.32534610509283,
+          "E2": 3.4614109232234487,
+          "E3": 1.9582154857375615,
+          "E4": 2.6605421908006543,
+          "S1": 5.0842090432814,
+          "S2": 4.09125633428362,
+          "S3": 7.3385193643891995,
+          "S7": 4.098210651872232,
+          "Ed1": 5.903558308430192,
+          "Ed2": 4.904311558390338,
+          "Ed3": 4.13616168685502,
+          "Ed4": 4.555447669758051,
+          "V1": 4.862007026537586,
+          "V2": 3.6829538262901336,
+          "V3": 1.551075326589865,
+          "V4": 2.3479211421529387,
+          "F1": 4.220772740275547,
+          "F2": 4.7679128721295925,
+          "F5": 3.5091851919820214,
+          "F6": 3.3307125221215754,
+          "T1": 4.153275933893878,
+          "T2": 4.330364643601489,
+          "T3": 2.4895956783747195,
+          "T4": 3.2370337739361044
+        }
+      },
+      "deuda|con": {
+        "n": 422,
+        "importancia_dim": {
+          "Salud": 21.20452219953857,
+          "Educación": 14.870848796925928,
+          "Economía": 20.29849006984893,
+          "Vivienda": 13.731647863342177,
+          "Entorno social": 15.741469698813479,
+          "Tiempo libre": 14.153021371530905
+        },
+        "cobertura_dim": {
+          "Economía": 71.32701421800948,
+          "Salud": 67.35781990521326,
+          "Educación": 62.32227488151659,
+          "Vivienda": 71.38625592417061,
+          "Entorno social": 67.12085308056872,
+          "Tiempo libre": 66.76540284360189
+        },
+        "opportunity_score": {
+          "Salud": 6.921618324612415,
+          "Educación": 5.602997532491048,
+          "Economía": 5.820183171686542,
+          "Vivienda": 3.9291385770108245,
+          "Entorno social": 5.1756609495506405,
+          "Tiempo libre": 4.703699638287226
+        },
+        "importancia_item": {
+          "E1": 8.957297748020444,
+          "E2": 4.290107425933363,
+          "E3": 2.994684863050347,
+          "E4": 4.056400032844779,
+          "S1": 4.954790543800713,
+          "S2": 4.885519592271009,
+          "S3": 6.9344291821508985,
+          "S7": 4.429782881315948,
+          "Ed1": 4.723629416548903,
+          "Ed2": 3.8524181949414102,
+          "Ed3": 3.109007090078671,
+          "Ed4": 3.1857940953569446,
+          "V1": 5.980315402478508,
+          "V2": 3.5652424985952647,
+          "V3": 1.7739793861633788,
+          "V4": 2.4121105761050257,
+          "F1": 4.365371103157429,
+          "F2": 4.739879951489551,
+          "F5": 3.2792075100916427,
+          "F6": 3.3570111340748534,
+          "T1": 4.269763361093895,
+          "T2": 4.433722782921674,
+          "T3": 2.6326767717641855,
+          "T4": 2.81685845575115
+        }
+      }
+    }
+  },
+  "Arequipa_A": {
+    "label": "Arequipa · Seg. A",
+    "baseline": {
+      "n": 248,
+      "importancia_dim": {
+        "Salud": 18.991159031954194,
+        "Educación": 24.705746246708816,
+        "Economía": 15.311742081434398,
+        "Vivienda": 14.271098730776965,
+        "Entorno social": 13.165391609073865,
+        "Tiempo libre": 13.554862300051763
+      },
+      "cobertura_dim": {
+        "Economía": 64.51612903225806,
+        "Salud": 62.903225806451616,
+        "Educación": 67.33870967741935,
+        "Vivienda": 60.78629032258065,
+        "Entorno social": 62.80241935483871,
+        "Tiempo libre": 60.78629032258065
+      },
+      "opportunity_score": {
+        "Salud": 7.045107382821717,
+        "Educación": 8.069215507997638,
+        "Economía": 5.433198803089625,
+        "Vivienda": 5.596227224064757,
+        "Entorno social": 4.897207161036548,
+        "Tiempo libre": 5.3153643495162655
+      },
+      "importancia_item": {
+        "E1": 7.926452559588645,
+        "E2": 2.7826433025382653,
+        "E3": 1.7547191313152781,
+        "E4": 2.8479270879922094,
+        "S1": 3.5190208188349383,
+        "S2": 4.080642008568008,
+        "S3": 6.816951027089628,
+        "S7": 4.574545177461618,
+        "Ed1": 7.7106482801789165,
+        "Ed2": 5.946645083067098,
+        "Ed3": 4.57721613126744,
+        "Ed4": 6.4712367521953595,
+        "V1": 6.5496297819954155,
+        "V2": 3.752318643413704,
+        "V3": 1.4587622979171353,
+        "V4": 2.510388007450711,
+        "F1": 3.856009054820392,
+        "F2": 3.755410260508983,
+        "F5": 3.116259371912273,
+        "F6": 2.4377129218322175,
+        "T1": 3.8857164864315132,
+        "T2": 4.5674297951281915,
+        "T3": 2.340777909124127,
+        "T4": 2.760938109367931
+      }
+    },
+    "subgroups": {
+      "genero|F": {
+        "n": 119,
+        "importancia_dim": {
+          "Salud": 20.097263924729305,
+          "Educación": 24.388371891873717,
+          "Economía": 14.48031213076195,
+          "Vivienda": 15.26938519803546,
+          "Entorno social": 13.286495592714278,
+          "Tiempo libre": 12.478171261885286
+        },
+        "cobertura_dim": {
+          "Economía": 64.28571428571429,
+          "Salud": 62.18487394957983,
+          "Educación": 68.0672268907563,
+          "Vivienda": 60.50420168067227,
+          "Entorno social": 62.60504201680672,
+          "Tiempo libre": 61.13445378151261
+        },
+        "opportunity_score": {
+          "Salud": 7.599805685822005,
+          "Educación": 7.7878834612705985,
+          "Economía": 5.171540046700696,
+          "Vivienda": 6.030765582417367,
+          "Entorno social": 4.9684794443343305,
+          "Tiempo libre": 4.849709419010037
+        },
+        "importancia_item": {
+          "E1": 6.912360734578795,
+          "E2": 3.019160103793778,
+          "E3": 2.0060277222120795,
+          "E4": 2.542763570177298,
+          "S1": 2.742091858138054,
+          "S2": 4.3109997786023255,
+          "S3": 8.047547021230013,
+          "S7": 4.9966252667589135,
+          "Ed1": 7.757423895479429,
+          "Ed2": 5.314896524958098,
+          "Ed3": 4.50698970824036,
+          "Ed4": 6.80906176319583,
+          "V1": 7.457462696563269,
+          "V2": 3.955919251434566,
+          "V3": 1.1893301971919352,
+          "V4": 2.6666730528456895,
+          "F1": 4.035307642087934,
+          "F2": 3.96902368947446,
+          "F5": 2.9666046318716557,
+          "F6": 2.3155596292802287,
+          "T1": 3.562124713212558,
+          "T2": 4.197002285227312,
+          "T3": 1.9563333774666434,
+          "T4": 2.7627108859787732
+        }
+      },
+      "genero|M": {
+        "n": 129,
+        "importancia_dim": {
+          "Salud": 18.18006895264682,
+          "Educación": 24.883362668358014,
+          "Economía": 16.125921150422748,
+          "Vivienda": 13.351098245284906,
+          "Entorno social": 12.907616968441666,
+          "Tiempo libre": 14.551932014845855
+        },
+        "cobertura_dim": {
+          "Economía": 64.72868217054264,
+          "Salud": 63.565891472868216,
+          "Educación": 66.66666666666666,
+          "Vivienda": 61.04651162790697,
+          "Entorno social": 62.98449612403101,
+          "Tiempo libre": 60.46511627906976
+        },
+        "opportunity_score": {
+          "Salud": 6.623746052514733,
+          "Educación": 8.294454222786008,
+          "Economía": 5.687824901893294,
+          "Vivienda": 5.200718502523772,
+          "Entorno social": 4.7778194592487555,
+          "Tiempo libre": 5.753089401218129
+        },
+        "importancia_item": {
+          "E1": 8.90682011795198,
+          "E2": 2.5463835279771336,
+          "E3": 1.5358381674799308,
+          "E4": 3.136879337013702,
+          "S1": 4.363878024572298,
+          "S2": 3.840483383559464,
+          "S3": 5.791909811845532,
+          "S7": 4.183797732669529,
+          "Ed1": 7.524889530210875,
+          "Ed2": 6.512203506593435,
+          "Ed3": 4.628087540630197,
+          "Ed4": 6.218182090923505,
+          "V1": 5.797190176267736,
+          "V2": 3.530309810706184,
+          "V3": 1.6878838359849098,
+          "V4": 2.335714422326077,
+          "F1": 3.606127828382354,
+          "F2": 3.5423651362073425,
+          "F5": 3.2263870866690367,
+          "F6": 2.532736917182932,
+          "T1": 4.18836172606598,
+          "T2": 4.9384168704067655,
+          "T3": 2.7168996629236495,
+          "T4": 2.708253755449459
+        }
+      },
+      "edad|18-25": {
+        "n": 111,
+        "importancia_dim": {
+          "Salud": 18.016597302709886,
+          "Educación": 26.236855719567448,
+          "Economía": 15.788087209374488,
+          "Vivienda": 15.69777408602209,
+          "Entorno social": 12.086865037676747,
+          "Tiempo libre": 12.173820644649341
+        },
+        "cobertura_dim": {
+          "Economía": 56.981981981981974,
+          "Salud": 58.108108108108105,
+          "Educación": 67.34234234234235,
+          "Vivienda": 52.702702702702695,
+          "Entorno social": 58.333333333333336,
+          "Tiempo libre": 54.95495495495496
+        },
+        "opportunity_score": {
+          "Salud": 7.5474934646487375,
+          "Educación": 8.568342521029907,
+          "Economía": 6.791722200429116,
+          "Vivienda": 7.424622878523962,
+          "Entorno social": 5.036193765698644,
+          "Tiempo libre": 5.483702993085288
+        },
+        "importancia_item": {
+          "E1": 8.035312793125659,
+          "E2": 3.0790733318992447,
+          "E3": 1.9742898884871913,
+          "E4": 2.699411195862393,
+          "S1": 2.9394921281241086,
+          "S2": 3.7314692327132906,
+          "S3": 6.634872211797971,
+          "S7": 4.710763730074517,
+          "Ed1": 8.952226387222588,
+          "Ed2": 5.790846248408084,
+          "Ed3": 4.52138919185542,
+          "Ed4": 6.9723938920813575,
+          "V1": 6.788928389159884,
+          "V2": 4.473921181557674,
+          "V3": 1.195066003539304,
+          "V4": 3.2398585117652265,
+          "F1": 3.6863461235880064,
+          "F2": 3.180810158244713,
+          "F5": 3.292175418227419,
+          "F6": 1.9275333376166066,
+          "T1": 2.739701840060729,
+          "T2": 4.811696997147917,
+          "T3": 1.736450246052591,
+          "T4": 2.885971561388103
+        }
+      },
+      "edad|26-35": {
+        "n": 113,
+        "importancia_dim": {
+          "Salud": 19.763097481877033,
+          "Educación": 23.378969187026716,
+          "Economía": 14.61752317687826,
+          "Vivienda": 14.729628349263681,
+          "Entorno social": 13.83599506182557,
+          "Tiempo libre": 13.674786743128758
+        },
+        "cobertura_dim": {
+          "Economía": 69.69026548672566,
+          "Salud": 67.03539823008849,
+          "Educación": 66.5929203539823,
+          "Vivienda": 65.7079646017699,
+          "Entorno social": 65.48672566371681,
+          "Tiempo libre": 65.04424778761062
+        },
+        "opportunity_score": {
+          "Salud": 6.514826382300172,
+          "Educación": 7.8102308567279515,
+          "Economía": 4.4305324673281445,
+          "Vivienda": 5.051089367557238,
+          "Entorno social": 4.7752549328424525,
+          "Tiempo libre": 4.78012456950076
+        },
+        "importancia_item": {
+          "E1": 7.462754076459525,
+          "E2": 2.544444673508677,
+          "E3": 1.695677425178483,
+          "E4": 2.914647001731575,
+          "S1": 3.8591521957937904,
+          "S2": 4.531133402823934,
+          "S3": 6.724223750392759,
+          "S7": 4.648588132866548,
+          "Ed1": 6.050825972227945,
+          "Ed2": 6.256033280003178,
+          "Ed3": 4.5583277565556575,
+          "Ed4": 6.513782178239931,
+          "V1": 7.090516043154098,
+          "V2": 3.5287779314677588,
+          "V3": 1.9154724890501684,
+          "V4": 2.194861885591655,
+          "F1": 3.907706143790732,
+          "F2": 4.257198168278531,
+          "F5": 2.7559946028002087,
+          "F6": 2.915096146956097,
+          "T1": 4.429650713141312,
+          "T2": 4.081937250527996,
+          "T3": 2.687302765308179,
+          "T4": 2.4758960141512723
+        }
+      },
+      "edad|36-45": {
+        "n": 24,
+        "muestra_insuficiente": true
+      },
+      "edad|46-55": {
+        "n": 0,
+        "muestra_insuficiente": true
+      },
+      "edad|56+": {
+        "n": 0,
+        "muestra_insuficiente": true
+      },
+      "ahorro|si": {
+        "n": 219,
+        "importancia_dim": {
+          "Salud": 18.96859282482506,
+          "Educación": 25.068070118986665,
+          "Economía": 15.189635191767007,
+          "Vivienda": 14.341122220505165,
+          "Entorno social": 13.004902098933494,
+          "Tiempo libre": 13.427677544982604
+        },
+        "cobertura_dim": {
+          "Economía": 65.29680365296804,
+          "Salud": 64.04109589041096,
+          "Educación": 68.2648401826484,
+          "Vivienda": 60.38812785388128,
+          "Entorno social": 62.89954337899544,
+          "Tiempo libre": 60.73059360730594
+        },
+        "opportunity_score": {
+          "Salud": 6.82089810481723,
+          "Educación": 7.9553921153861795,
+          "Economía": 5.271288924996769,
+          "Vivienda": 5.680786998305128,
+          "Entorno social": 4.824878061818933,
+          "Tiempo libre": 5.272969264239744
+        },
+        "importancia_item": {
+          "E1": 7.951176764877868,
+          "E2": 2.74998390365147,
+          "E3": 1.6934149739870925,
+          "E4": 2.7950595492505763,
+          "S1": 3.511753176072586,
+          "S2": 4.062873432574325,
+          "S3": 7.033074360506382,
+          "S7": 4.360891855671768,
+          "Ed1": 8.373774474377925,
+          "Ed2": 5.521896717762193,
+          "Ed3": 4.581339004585,
+          "Ed4": 6.591059922261546,
+          "V1": 6.5924901327604575,
+          "V2": 3.6772898055936745,
+          "V3": 1.541370762153813,
+          "V4": 2.5299715199972206,
+          "F1": 3.8722517669676986,
+          "F2": 3.7324728113335146,
+          "F5": 3.0567151491574016,
+          "F6": 2.3434623714748795,
+          "T1": 3.9919186608471686,
+          "T2": 4.437702639905104,
+          "T3": 2.2614595335341536,
+          "T4": 2.7365967106961775
+        }
+      },
+      "ahorro|no": {
+        "n": 29,
+        "muestra_insuficiente": true
+      },
+      "deuda|sin": {
+        "n": 189,
+        "importancia_dim": {
+          "Salud": 17.833752358976536,
+          "Educación": 27.943078683652477,
+          "Economía": 14.448683042035368,
+          "Vivienda": 13.39632157485753,
+          "Entorno social": 12.78744513862914,
+          "Tiempo libre": 13.590719201848955
+        },
+        "cobertura_dim": {
+          "Economía": 63.888888888888886,
+          "Salud": 63.095238095238095,
+          "Educación": 67.5925925925926,
+          "Vivienda": 61.37566137566137,
+          "Entorno social": 62.43386243386243,
+          "Tiempo libre": 60.58201058201058
+        },
+        "opportunity_score": {
+          "Salud": 6.581503846765151,
+          "Educación": 9.055627351183674,
+          "Economía": 5.2175799874016615,
+          "Vivienda": 5.174240608278306,
+          "Entorno social": 4.803749231971794,
+          "Tiempo libre": 5.357188256813477
+        },
+        "importancia_item": {
+          "E1": 7.85636256337952,
+          "E2": 2.6336678930726376,
+          "E3": 1.5674383643344254,
+          "E4": 2.3912142212487857,
+          "S1": 3.19853598723661,
+          "S2": 3.5366167829978803,
+          "S3": 6.5321352357561135,
+          "S7": 4.566464352985931,
+          "Ed1": 9.49665923976381,
+          "Ed2": 6.437038033354897,
+          "Ed3": 4.6647674535116534,
+          "Ed4": 7.344613957022116,
+          "V1": 6.357846862811459,
+          "V2": 3.386492266928024,
+          "V3": 1.3106947010766037,
+          "V4": 2.3412877440414452,
+          "F1": 3.5471282361538665,
+          "F2": 3.75774667793195,
+          "F5": 3.01998133407638,
+          "F6": 2.4625888904669426,
+          "T1": 4.171603345750607,
+          "T2": 4.508359330192144,
+          "T3": 2.182908466585877,
+          "T4": 2.727848059320327
+        }
+      },
+      "deuda|con": {
+        "n": 59,
+        "importancia_dim": {
+          "Salud": 22.44427032086812,
+          "Educación": 17.07799765047215,
+          "Economía": 17.592130832468825,
+          "Vivienda": 16.497801748295505,
+          "Entorno social": 13.495521952984905,
+          "Tiempo libre": 12.89227749491049
+        },
+        "cobertura_dim": {
+          "Economía": 66.52542372881356,
+          "Salud": 62.28813559322034,
+          "Educación": 66.52542372881356,
+          "Vivienda": 58.89830508474576,
+          "Entorno social": 63.983050847457626,
+          "Tiempo libre": 61.440677966101696
+        },
+        "opportunity_score": {
+          "Salud": 8.464152790496875,
+          "Educación": 5.716787349098728,
+          "Economía": 5.888891253241683,
+          "Vivienda": 6.780876142307898,
+          "Entorno social": 4.860675279676768,
+          "Tiempo libre": 4.9711747967663324
+        },
+        "importancia_item": {
+          "E1": 7.698540000362793,
+          "E2": 3.2319020435204457,
+          "E3": 2.24492996014353,
+          "E4": 4.416758828442057,
+          "S1": 4.356232205047336,
+          "S2": 6.133300618483829,
+          "S3": 7.5961008758989355,
+          "S7": 4.358636621438023,
+          "Ed1": 4.315196310399626,
+          "Ed2": 4.391647178939175,
+          "Ed3": 4.098724688622135,
+          "Ed4": 4.272429472511213,
+          "V1": 6.818996906197183,
+          "V2": 4.746048086792568,
+          "V3": 1.934308403816558,
+          "V4": 2.9984483514891935,
+          "F1": 4.691051080010995,
+          "F2": 3.437880915828057,
+          "F5": 3.157834891297426,
+          "F6": 2.208755065848427,
+          "T1": 2.9681792774545546,
+          "T2": 4.615314008467942,
+          "T3": 2.706615244124648,
+          "T4": 2.602168964863345
+        }
+      }
+    }
+  },
+  "Arequipa_B": {
+    "label": "Arequipa · Seg. B",
+    "baseline": {
+      "n": 217,
+      "importancia_dim": {
+        "Salud": 27.00396370972749,
+        "Educación": 13.248280065717761,
+        "Economía": 17.85939876064697,
+        "Vivienda": 8.746387940349702,
+        "Entorno social": 18.433629290759093,
+        "Tiempo libre": 14.708340232798983
+      },
+      "cobertura_dim": {
+        "Economía": 71.88940092165899,
+        "Salud": 68.20276497695853,
+        "Educación": 57.71889400921659,
+        "Vivienda": 75.23041474654377,
+        "Entorno social": 66.70506912442397,
+        "Tiempo libre": 65.09216589861751
+      },
+      "opportunity_score": {
+        "Salud": 8.586513806318878,
+        "Educación": 5.601519336541957,
+        "Economía": 5.020383983407674,
+        "Vivienda": 2.1664440174829336,
+        "Entorno social": 6.1374641302181745,
+        "Tiempo libre": 5.134363007532365
+      },
+      "importancia_item": {
+        "E1": 10.701913570592584,
+        "E2": 3.445916082783027,
+        "E3": 1.5762872092299258,
+        "E4": 2.1352818980414328,
+        "S1": 6.626281206956995,
+        "S2": 5.572627124516116,
+        "S3": 10.11085717392574,
+        "S7": 4.6941982043286385,
+        "Ed1": 4.277562656714784,
+        "Ed2": 4.036716439231995,
+        "Ed3": 2.414319220463636,
+        "Ed4": 2.5196817493073445,
+        "V1": 3.5910871406957487,
+        "V2": 2.8107479620693057,
+        "V3": 0.9181583388494735,
+        "V4": 1.4263944987351744,
+        "F1": 5.259614041160643,
+        "F2": 5.132965457424575,
+        "F5": 3.7429695283596374,
+        "F6": 4.2980802638142395,
+        "T1": 4.172142086103515,
+        "T2": 4.732766143153419,
+        "T3": 2.5960563309593523,
+        "T4": 3.2073756725826983
+      }
+    },
+    "subgroups": {
+      "genero|F": {
+        "n": 121,
+        "importancia_dim": {
+          "Salud": 28.89639473454785,
+          "Educación": 10.343007638555658,
+          "Economía": 16.571983614283297,
+          "Vivienda": 8.249679111372952,
+          "Entorno social": 20.72642351776361,
+          "Tiempo libre": 15.212511383476636
+        },
+        "cobertura_dim": {
+          "Economía": 71.07438016528926,
+          "Salud": 69.00826446280992,
+          "Educación": 57.64462809917356,
+          "Vivienda": 76.2396694214876,
+          "Entorno social": 67.76859504132231,
+          "Tiempo libre": 67.14876033057851
+        },
+        "opportunity_score": {
+          "Salud": 8.955494235913589,
+          "Educación": 4.380819351041136,
+          "Economía": 4.793548979338144,
+          "Vivienda": 1.9601510285286967,
+          "Entorno social": 6.680417497460999,
+          "Tiempo libre": 4.997498574323935
+        },
+        "importancia_item": {
+          "E1": 9.9418349657079,
+          "E2": 3.2289050035153357,
+          "E3": 1.3556597572213411,
+          "E4": 2.0455838878387222,
+          "S1": 6.359739910724701,
+          "S2": 5.775310144755944,
+          "S3": 12.059631009718432,
+          "S7": 4.701713669348774,
+          "Ed1": 3.6198735921055603,
+          "Ed2": 2.8763345598600067,
+          "Ed3": 2.056619461432416,
+          "Ed4": 1.7901800251576772,
+          "V1": 3.4270287601682687,
+          "V2": 2.5545397450018092,
+          "V3": 0.8838517175474557,
+          "V4": 1.3842588886554188,
+          "F1": 6.1239008455694774,
+          "F2": 6.1074096231879516,
+          "F5": 4.101264185063901,
+          "F6": 4.393848863942281,
+          "T1": 4.911355315593267,
+          "T2": 4.899886662140659,
+          "T3": 2.5095928557615608,
+          "T4": 2.8916765499811485
+        }
+      },
+      "genero|M": {
+        "n": 96,
+        "importancia_dim": {
+          "Salud": 24.81803366974058,
+          "Educación": 17.597176403402553,
+          "Economía": 19.128949255861173,
+          "Vivienda": 9.042595810974932,
+          "Entorno social": 15.695382127723256,
+          "Tiempo libre": 13.717862732297501
+        },
+        "cobertura_dim": {
+          "Economía": 72.91666666666666,
+          "Salud": 67.1875,
+          "Educación": 57.8125,
+          "Vivienda": 73.95833333333334,
+          "Entorno social": 65.36458333333334,
+          "Tiempo libre": 62.5
+        },
+        "opportunity_score": {
+          "Salud": 8.143417297883628,
+          "Educación": 7.423808795185452,
+          "Economía": 5.18075709012907,
+          "Vivienda": 2.354842659108054,
+          "Entorno social": 5.43616099736248,
+          "Tiempo libre": 5.1441985246115625
+        },
+        "importancia_item": {
+          "E1": 11.59405551040374,
+          "E2": 3.6100654113574193,
+          "E3": 1.7896490540138952,
+          "E4": 2.1351792800861182,
+          "S1": 6.860740331114061,
+          "S2": 5.206433011318506,
+          "S3": 8.165193664753263,
+          "S7": 4.58566666255475,
+          "Ed1": 5.214948748530396,
+          "Ed2": 5.932190502488981,
+          "Ed3": 2.859304106690033,
+          "Ed4": 3.590733045693143,
+          "V1": 3.7013740134238375,
+          "V2": 3.0370982578584367,
+          "V3": 0.9207946181625761,
+          "V4": 1.3833289215300815,
+          "F1": 4.306793439698932,
+          "F2": 4.066870362914418,
+          "F5": 3.255982309445811,
+          "F6": 4.065736015664094,
+          "T1": 3.2863013898718436,
+          "T2": 4.351258877124208,
+          "T3": 2.6189774552329528,
+          "T4": 3.461325010068498
+        }
+      },
+      "edad|18-25": {
+        "n": 0,
+        "muestra_insuficiente": true
+      },
+      "edad|26-35": {
+        "n": 0,
+        "muestra_insuficiente": true
+      },
+      "edad|36-45": {
+        "n": 35,
+        "muestra_insuficiente": true
+      },
+      "edad|46-55": {
+        "n": 119,
+        "importancia_dim": {
+          "Salud": 25.47709529910472,
+          "Educación": 13.556417745772073,
+          "Economía": 18.883221198501303,
+          "Vivienda": 9.27363732215725,
+          "Entorno social": 17.829597817270972,
+          "Tiempo libre": 14.980030617193675
+        },
+        "cobertura_dim": {
+          "Economía": 72.47899159663865,
+          "Salud": 68.0672268907563,
+          "Educación": 55.67226890756303,
+          "Vivienda": 77.10084033613444,
+          "Entorno social": 66.38655462184873,
+          "Tiempo libre": 64.91596638655463
+        },
+        "opportunity_score": {
+          "Salud": 8.135543036688903,
+          "Educación": 6.0092524041132505,
+          "Economía": 5.196852892864855,
+          "Vivienda": 2.1235850170486157,
+          "Entorno social": 5.99314212345243,
+          "Tiempo libre": 5.255598977040638
+        },
+        "importancia_item": {
+          "E1": 11.650887504549184,
+          "E2": 3.7008856640130547,
+          "E3": 1.6504729895421837,
+          "E4": 1.88097504039688,
+          "S1": 6.5985660109033,
+          "S2": 4.749718024390977,
+          "S3": 9.609437812033798,
+          "S7": 4.519373451776648,
+          "Ed1": 4.217425621876505,
+          "Ed2": 4.227097313230246,
+          "Ed3": 2.616800863751848,
+          "Ed4": 2.495093946913474,
+          "V1": 4.066002672676534,
+          "V2": 3.0505193544606044,
+          "V3": 0.8573834159389038,
+          "V4": 1.2997318790812082,
+          "F1": 4.697575074467681,
+          "F2": 5.763877017551452,
+          "F5": 3.4536102671625732,
+          "F6": 3.914535458089267,
+          "T1": 4.373833663587343,
+          "T2": 4.624845016652441,
+          "T3": 2.675626202737052,
+          "T4": 3.305725734216839
+        }
+      },
+      "edad|56+": {
+        "n": 63,
+        "importancia_dim": {
+          "Salud": 32.63232542787365,
+          "Educación": 10.682224735581167,
+          "Economía": 17.365511542889774,
+          "Vivienda": 6.927238396630675,
+          "Entorno social": 19.373314456461884,
+          "Tiempo libre": 13.019385440562854
+        },
+        "cobertura_dim": {
+          "Economía": 74.60317460317461,
+          "Salud": 68.65079365079364,
+          "Educación": 60.317460317460316,
+          "Vivienda": 76.19047619047619,
+          "Entorno social": 69.04761904761905,
+          "Tiempo libre": 66.66666666666666
+        },
+        "opportunity_score": {
+          "Salud": 10.229975034928648,
+          "Educación": 4.238978069675067,
+          "Economía": 4.410288645813275,
+          "Vivienda": 1.6493424753882562,
+          "Entorno social": 5.9965020936667734,
+          "Tiempo libre": 4.339795146854287
+        },
+        "importancia_item": {
+          "E1": 11.326426997562926,
+          "E2": 2.7701968936665957,
+          "E3": 1.033969051005215,
+          "E4": 2.234918600655036,
+          "S1": 6.788555376680455,
+          "S2": 8.992966345229878,
+          "S3": 12.046664882978453,
+          "S7": 4.80413882298487,
+          "Ed1": 3.502045875786956,
+          "Ed2": 3.395960790536302,
+          "Ed3": 1.9508992112298045,
+          "Ed4": 1.8333188580281046,
+          "V1": 2.025698931505772,
+          "V2": 2.5821824104220936,
+          "V3": 0.9950560127874238,
+          "V4": 1.3243010419153862,
+          "F1": 4.549927740667471,
+          "F2": 5.370160657479964,
+          "F5": 4.817035530499829,
+          "F6": 4.636190527814618,
+          "T1": 3.685071520094042,
+          "T2": 4.490397135250211,
+          "T3": 2.2326557129717317,
+          "T4": 2.6112610722468688
+        }
+      },
+      "ahorro|si": {
+        "n": 186,
+        "importancia_dim": {
+          "Salud": 26.19355817616277,
+          "Educación": 13.642146268809675,
+          "Economía": 18.37265433783213,
+          "Vivienda": 8.570744463657013,
+          "Entorno social": 18.23002090170933,
+          "Tiempo libre": 14.990875851829074
+        },
+        "cobertura_dim": {
+          "Economía": 73.65591397849462,
+          "Salud": 70.16129032258065,
+          "Educación": 59.40860215053764,
+          "Vivienda": 77.01612903225808,
+          "Entorno social": 67.47311827956989,
+          "Tiempo libre": 66.8010752688172
+        },
+        "opportunity_score": {
+          "Salud": 7.815819778371148,
+          "Educación": 5.537537867178121,
+          "Economía": 4.840107863192335,
+          "Vivienda": 1.9698888485018127,
+          "Entorno social": 5.929657336308681,
+          "Tiempo libre": 4.976809590593793
+        },
+        "importancia_item": {
+          "E1": 11.760670074873245,
+          "E2": 3.3251508456618146,
+          "E3": 1.373510797301373,
+          "E4": 1.9133226199956979,
+          "S1": 6.178297892934649,
+          "S2": 5.104950364829684,
+          "S3": 10.003856559811993,
+          "S7": 4.906453358586444,
+          "Ed1": 4.426112223682065,
+          "Ed2": 4.030487308797028,
+          "Ed3": 2.625683614266452,
+          "Ed4": 2.5598631220641317,
+          "V1": 3.543790036202653,
+          "V2": 2.732753693387305,
+          "V3": 0.8606797857677521,
+          "V4": 1.4335209482993025,
+          "F1": 5.00171239695309,
+          "F2": 5.414234750271186,
+          "F5": 3.766287933149813,
+          "F6": 4.047785821335239,
+          "T1": 4.023834622513613,
+          "T2": 5.198302988038779,
+          "T3": 2.676492375101575,
+          "T4": 3.0922458661751095
+        }
+      },
+      "ahorro|no": {
+        "n": 31,
+        "muestra_insuficiente": true
+      },
+      "deuda|sin": {
+        "n": 154,
+        "importancia_dim": {
+          "Salud": 27.11663649047495,
+          "Educación": 14.55960942497151,
+          "Economía": 17.307525217616686,
+          "Vivienda": 7.102315939937085,
+          "Entorno social": 19.19332275236963,
+          "Tiempo libre": 14.720590174630125
+        },
+        "cobertura_dim": {
+          "Economía": 75.0,
+          "Salud": 70.12987012987013,
+          "Educación": 61.038961038961034,
+          "Vivienda": 77.75974025974025,
+          "Entorno social": 69.8051948051948,
+          "Tiempo libre": 69.15584415584416
+        },
+        "opportunity_score": {
+          "Salud": 8.099774536115893,
+          "Educación": 5.672575100638251,
+          "Economía": 4.326881304404171,
+          "Vivienda": 1.5795735126158783,
+          "Entorno social": 5.795386415488233,
+          "Tiempo libre": 4.540441774642408
+        },
+        "importancia_item": {
+          "E1": 11.115408154106127,
+          "E2": 3.177472009196362,
+          "E3": 1.2401456959164041,
+          "E4": 1.7744993583977926,
+          "S1": 6.358770895586467,
+          "S2": 5.24302764006376,
+          "S3": 10.921773536650306,
+          "S7": 4.593064418174417,
+          "Ed1": 4.471773996769493,
+          "Ed2": 4.396220423501458,
+          "Ed3": 3.025630421433334,
+          "Ed4": 2.665984583267224,
+          "V1": 2.631460623032523,
+          "V2": 2.2844500995291837,
+          "V3": 0.8548223412435437,
+          "V4": 1.3315828761318347,
+          "F1": 5.154440144233215,
+          "F2": 5.833409766710207,
+          "F5": 3.7296861174064584,
+          "F6": 4.475786724019754,
+          "T1": 4.061833867632799,
+          "T2": 4.461076244807413,
+          "T3": 2.5542896315150654,
+          "T4": 3.643390430674848
+        }
+      },
+      "deuda|con": {
+        "n": 63,
+        "importancia_dim": {
+          "Salud": 26.303735657568392,
+          "Educación": 10.258966826500373,
+          "Economía": 19.067202940366304,
+          "Vivienda": 14.107005079774588,
+          "Entorno social": 16.101125496657467,
+          "Tiempo libre": 14.161963999132862
+        },
+        "cobertura_dim": {
+          "Economía": 64.28571428571429,
+          "Salud": 63.49206349206349,
+          "Educación": 49.60317460317461,
+          "Vivienda": 69.04761904761905,
+          "Entorno social": 59.12698412698413,
+          "Tiempo libre": 55.158730158730165
+        },
+        "opportunity_score": {
+          "Salud": 9.602951113080525,
+          "Educación": 5.170193599069632,
+          "Economía": 6.809715335845108,
+          "Vivienda": 4.366453953263563,
+          "Entorno social": 6.581015579983012,
+          "Tiempo libre": 6.350404491674656
+        },
+        "importancia_item": {
+          "E1": 9.377192742615057,
+          "E2": 3.9173257814676217,
+          "E3": 2.605888689216061,
+          "E4": 3.1667957270675666,
+          "S1": 7.044088496423064,
+          "S2": 6.262363979329384,
+          "S3": 8.263952507985149,
+          "S7": 4.733330673830795,
+          "Ed1": 3.638801882203314,
+          "Ed2": 3.1708099052636656,
+          "Ed3": 1.3887493720145356,
+          "Ed4": 2.060605667018859,
+          "V1": 7.174458190646157,
+          "V2": 4.409996753098773,
+          "V3": 0.9777941297283078,
+          "V4": 1.5447560063013506,
+          "F1": 5.1103903047651915,
+          "F2": 3.774230344602466,
+          "F5": 3.6545960310702936,
+          "F6": 3.5619088162195145,
+          "T1": 4.193352042021986,
+          "T2": 5.268726762670766,
+          "T3": 2.511889181340314,
+          "T4": 2.187996013099797
+        }
+      }
+    }
+  },
+  "Lima_A": {
+    "label": "Lima · Seg. A",
+    "baseline": {
+      "n": 268,
+      "importancia_dim": {
+        "Salud": 18.74477219884613,
+        "Educación": 21.746910751068974,
+        "Economía": 16.369490697414328,
+        "Vivienda": 16.925413252816814,
+        "Entorno social": 13.595608438222195,
+        "Tiempo libre": 12.617804661631563
+      },
+      "cobertura_dim": {
+        "Economía": 69.40298507462687,
+        "Salud": 63.899253731343286,
+        "Educación": 65.57835820895522,
+        "Vivienda": 68.09701492537313,
+        "Entorno social": 64.55223880597015,
+        "Tiempo libre": 62.126865671641795
+      },
+      "opportunity_score": {
+        "Salud": 6.767002650143146,
+        "Educación": 7.485643719351168,
+        "Economía": 5.008575511895429,
+        "Vivienda": 5.399712063865065,
+        "Entorno social": 4.819338812056374,
+        "Tiempo libre": 4.778758108789566
+      },
+      "importancia_item": {
+        "E1": 6.820574659770719,
+        "E2": 3.6994167226097843,
+        "E3": 2.242382313923279,
+        "E4": 3.6071170011105456,
+        "S1": 4.251920948458728,
+        "S2": 3.3935757718445245,
+        "S3": 6.765294043702304,
+        "S7": 4.3339814348405765,
+        "Ed1": 6.550268477658268,
+        "Ed2": 5.200323515827081,
+        "Ed3": 4.808133894568935,
+        "Ed4": 5.1881848630146905,
+        "V1": 6.283214119290525,
+        "V2": 4.893987723175687,
+        "V3": 2.0424068548884127,
+        "V4": 3.70580455546219,
+        "F1": 3.6124751081689803,
+        "F2": 4.420268066621308,
+        "F5": 2.945107671249888,
+        "F6": 2.61775759218202,
+        "T1": 3.671389644198241,
+        "T2": 3.9876089680531255,
+        "T3": 2.231318365447688,
+        "T4": 2.7274876839325084
+      }
+    },
+    "subgroups": {
+      "genero|F": {
+        "n": 144,
+        "importancia_dim": {
+          "Salud": 17.775472556026514,
+          "Educación": 21.974366191383098,
+          "Economía": 16.124827160173947,
+          "Vivienda": 18.81083276791253,
+          "Entorno social": 13.248140507964688,
+          "Tiempo libre": 12.066360816539213
+        },
+        "cobertura_dim": {
+          "Economía": 69.61805555555556,
+          "Salud": 64.0625,
+          "Educación": 66.66666666666666,
+          "Vivienda": 70.48611111111111,
+          "Entorno social": 65.97222222222221,
+          "Tiempo libre": 61.979166666666664
+        },
+        "opportunity_score": {
+          "Salud": 6.388060449822029,
+          "Educación": 7.3247887304610355,
+          "Economía": 4.899036029566737,
+          "Vivienda": 5.551808282196405,
+          "Entorno social": 4.508047811737986,
+          "Tiempo libre": 4.5877309354550135
+        },
+        "importancia_item": {
+          "E1": 6.887852982563884,
+          "E2": 3.6355817326055884,
+          "E3": 1.732334549354899,
+          "E4": 3.869057895649577,
+          "S1": 4.452516292736096,
+          "S2": 3.6698955322785705,
+          "S3": 5.517971748215119,
+          "S7": 4.135088982796729,
+          "Ed1": 7.139011555719723,
+          "Ed2": 4.904852432935958,
+          "Ed3": 4.735397126033265,
+          "Ed4": 5.195105076694156,
+          "V1": 7.1892422836397225,
+          "V2": 5.15739657222365,
+          "V3": 2.318811215213142,
+          "V4": 4.145382696836014,
+          "F1": 3.1515570866736247,
+          "F2": 4.597937544577272,
+          "F5": 3.1743697291933106,
+          "F6": 2.3242761475204805,
+          "T1": 3.257871446423486,
+          "T2": 4.173676764474699,
+          "T3": 2.004305580389563,
+          "T4": 2.630507025251465
+        }
+      },
+      "genero|M": {
+        "n": 124,
+        "importancia_dim": {
+          "Salud": 19.917450246883078,
+          "Educación": 21.327164166272116,
+          "Economía": 16.689205221011736,
+          "Vivienda": 14.947028757179531,
+          "Entorno social": 13.888976871163146,
+          "Tiempo libre": 13.230174737490396
+        },
+        "cobertura_dim": {
+          "Economía": 69.15322580645162,
+          "Salud": 63.70967741935484,
+          "Educación": 64.31451612903226,
+          "Vivienda": 65.32258064516128,
+          "Entorno social": 62.903225806451616,
+          "Tiempo libre": 62.298387096774185
+        },
+        "opportunity_score": {
+          "Salud": 7.228106944433375,
+          "Educación": 7.6107017286898495,
+          "Economía": 5.148081449223378,
+          "Vivienda": 5.183243843215484,
+          "Entorno social": 5.152362387689554,
+          "Tiempo libre": 4.987989265949
+        },
+        "importancia_item": {
+          "E1": 6.675988728288614,
+          "E2": 3.6893557177166922,
+          "E3": 3.029457972091312,
+          "E4": 3.2944028029151196,
+          "S1": 3.9988371522058523,
+          "S2": 3.063899252817187,
+          "S3": 8.347267642819455,
+          "S7": 4.507446199040585,
+          "Ed1": 5.751472174485994,
+          "Ed2": 5.5491158920766805,
+          "Ed3": 4.908509558457099,
+          "Ed4": 5.118066541252342,
+          "V1": 5.401387418819721,
+          "V2": 4.554284492099851,
+          "V3": 1.7341118445885702,
+          "V4": 3.2572450016713885,
+          "F1": 4.12374558428042,
+          "F2": 4.207361726265529,
+          "F5": 2.6303985276450583,
+          "F6": 2.927471032972139,
+          "T1": 4.216148332976634,
+          "T2": 3.7167292505157796,
+          "T3": 2.472377088115719,
+          "T4": 2.8249200658822615
+        }
+      },
+      "edad|18-25": {
+        "n": 126,
+        "importancia_dim": {
+          "Salud": 17.926763825135154,
+          "Educación": 23.007782921388927,
+          "Economía": 16.39621514281076,
+          "Vivienda": 17.882103882903966,
+          "Entorno social": 12.612196801040989,
+          "Tiempo libre": 12.17493742672019
+        },
+        "cobertura_dim": {
+          "Economía": 67.65873015873017,
+          "Salud": 60.51587301587301,
+          "Educación": 67.26190476190477,
+          "Vivienda": 66.26984126984127,
+          "Entorno social": 64.68253968253968,
+          "Tiempo libre": 59.32539682539682
+        },
+        "opportunity_score": {
+          "Salud": 7.078226192860905,
+          "Educación": 7.532309884978514,
+          "Economía": 5.3027441830915745,
+          "Vivienda": 6.031662023995386,
+          "Entorno social": 4.454307600367651,
+          "Tiempo libre": 4.952107485074681
+        },
+        "importancia_item": {
+          "E1": 6.161379191719612,
+          "E2": 4.599331173268065,
+          "E3": 2.237153369867894,
+          "E4": 3.39835140795519,
+          "S1": 3.977046054881979,
+          "S2": 3.2225947395058707,
+          "S3": 5.780590546780371,
+          "S7": 4.946532483966935,
+          "Ed1": 7.127924976175877,
+          "Ed2": 5.374866807998182,
+          "Ed3": 5.194180383651907,
+          "Ed4": 5.310810753562962,
+          "V1": 6.649336191830805,
+          "V2": 5.1336004788954215,
+          "V3": 2.273798642868287,
+          "V4": 3.8253685693094543,
+          "F1": 3.7090942518263392,
+          "F2": 4.259221194106151,
+          "F5": 2.503011986882564,
+          "F6": 2.140869368225936,
+          "T1": 3.477737827858095,
+          "T2": 3.9651800621273754,
+          "T3": 2.289627269034306,
+          "T4": 2.4423922677004146
+        }
+      },
+      "edad|26-35": {
+        "n": 98,
+        "importancia_dim": {
+          "Salud": 18.760436751826106,
+          "Educación": 21.284728388431624,
+          "Economía": 16.677367655572585,
+          "Vivienda": 17.101563652515033,
+          "Entorno social": 13.475612641777643,
+          "Tiempo libre": 12.700290909877006
+        },
+        "cobertura_dim": {
+          "Economía": 72.44897959183673,
+          "Salud": 68.36734693877551,
+          "Educación": 67.60204081632652,
+          "Vivienda": 71.42857142857143,
+          "Entorno social": 66.07142857142857,
+          "Tiempo libre": 65.56122448979592
+        },
+        "opportunity_score": {
+          "Salud": 5.934423870475605,
+          "Educación": 6.895817615639839,
+          "Economía": 4.594784966331222,
+          "Vivienda": 4.886161043575723,
+          "Entorno social": 4.572082860603129,
+          "Tiempo libre": 4.373824675595397
+        },
+        "importancia_item": {
+          "E1": 7.35781717201347,
+          "E2": 3.016911311091498,
+          "E3": 1.9780710834341435,
+          "E4": 4.324568089033476,
+          "S1": 4.574778992469326,
+          "S2": 2.76708848163705,
+          "S3": 7.402375786906397,
+          "S7": 4.016193490813334,
+          "Ed1": 5.951215510164614,
+          "Ed2": 4.974701845447318,
+          "Ed3": 4.285978347213725,
+          "Ed4": 6.0728326856059685,
+          "V1": 6.631855816876872,
+          "V2": 4.979254697743715,
+          "V3": 1.9303193482842054,
+          "V4": 3.5601337896102403,
+          "F1": 3.253439831073443,
+          "F2": 4.1947386913018345,
+          "F5": 2.795921581923134,
+          "F6": 3.231512537479231,
+          "T1": 3.436991566243653,
+          "T2": 4.4538261006979845,
+          "T3": 2.0920662334879814,
+          "T4": 2.717407009447386
+        }
+      },
+      "edad|36-45": {
+        "n": 44,
+        "muestra_insuficiente": true
+      },
+      "edad|46-55": {
+        "n": 0,
+        "muestra_insuficiente": true
+      },
+      "edad|56+": {
+        "n": 0,
+        "muestra_insuficiente": true
+      },
+      "ahorro|si": {
+        "n": 246,
+        "importancia_dim": {
+          "Salud": 18.39399560056234,
+          "Educación": 21.818104609957278,
+          "Economía": 16.572879195246795,
+          "Vivienda": 16.648238166729517,
+          "Entorno social": 14.043288722316849,
+          "Tiempo libre": 12.523493705187235
+        },
+        "cobertura_dim": {
+          "Economía": 70.9349593495935,
+          "Salud": 64.53252032520325,
+          "Educación": 66.05691056910568,
+          "Vivienda": 69.3089430894309,
+          "Entorno social": 64.63414634146342,
+          "Tiempo libre": 62.70325203252033
+        },
+        "opportunity_score": {
+          "Salud": 6.523886651012457,
+          "Educación": 7.4057387598838735,
+          "Economía": 4.816914075041243,
+          "Vivienda": 5.109520250358043,
+          "Entorno social": 4.966528938380349,
+          "Tiempo libre": 4.670855883946865
+        },
+        "importancia_item": {
+          "E1": 7.309999177319826,
+          "E2": 3.5024195318990787,
+          "E3": 2.1960424808474834,
+          "E4": 3.564418005180407,
+          "S1": 4.029196595950277,
+          "S2": 3.379593961900381,
+          "S3": 6.88501559412161,
+          "S7": 4.100189448590072,
+          "Ed1": 6.847063902706665,
+          "Ed2": 5.153830851620784,
+          "Ed3": 4.570502810187473,
+          "Ed4": 5.246707045442357,
+          "V1": 6.142484799929237,
+          "V2": 4.914691605952311,
+          "V3": 1.9883434094030639,
+          "V4": 3.6027183514449015,
+          "F1": 3.7506812328890673,
+          "F2": 4.704214508699061,
+          "F5": 3.0126658636039574,
+          "F6": 2.5757271171247647,
+          "T1": 3.693185636659636,
+          "T2": 3.9413799984802442,
+          "T3": 2.167712836955218,
+          "T4": 2.721215233092136
+        }
+      },
+      "ahorro|no": {
+        "n": 22,
+        "muestra_insuficiente": true
+      },
+      "deuda|sin": {
+        "n": 197,
+        "importancia_dim": {
+          "Salud": 19.078081061547373,
+          "Educación": 23.34178366098939,
+          "Economía": 15.599401962612298,
+          "Vivienda": 16.652133870461423,
+          "Entorno social": 12.97772934837548,
+          "Tiempo libre": 12.350870096014038
+        },
+        "cobertura_dim": {
+          "Economía": 69.67005076142132,
+          "Salud": 64.08629441624365,
+          "Educación": 65.60913705583756,
+          "Vivienda": 65.60913705583756,
+          "Entorno social": 64.46700507614213,
+          "Tiempo libre": 61.54822335025381
+        },
+        "opportunity_score": {
+          "Salud": 6.851645863474501,
+          "Educación": 8.027440827573763,
+          "Economía": 4.731290696782156,
+          "Vivienda": 5.72681253666884,
+          "Entorno social": 4.611375910590273,
+          "Tiempo libre": 4.749128983619611
+        },
+        "importancia_item": {
+          "E1": 7.033466224197611,
+          "E2": 3.3198540262564027,
+          "E3": 2.099480642409788,
+          "E4": 3.1466010697484945,
+          "S1": 4.753162828210737,
+          "S2": 3.3157776299337214,
+          "S3": 6.481227495875092,
+          "S7": 4.527913107527824,
+          "Ed1": 7.00424226825954,
+          "Ed2": 5.843604346234232,
+          "Ed3": 4.723319458265511,
+          "Ed4": 5.770617588230106,
+          "V1": 5.709554042463201,
+          "V2": 5.28984510824117,
+          "V3": 2.0199234275028743,
+          "V4": 3.632811292254178,
+          "F1": 3.345729483638027,
+          "F2": 3.9788725525389776,
+          "F5": 3.202186130162609,
+          "F6": 2.450941182035866,
+          "T1": 3.678828855016442,
+          "T2": 3.6397120347274434,
+          "T3": 2.3660166683715307,
+          "T4": 2.666312537898624
+        }
+      },
+      "deuda|con": {
+        "n": 71,
+        "importancia_dim": {
+          "Salud": 17.702220590399822,
+          "Educación": 17.585006403141964,
+          "Economía": 18.580154345306575,
+          "Vivienda": 17.599102480382665,
+          "Entorno social": 15.54177116473602,
+          "Tiempo libre": 12.991745016032954
+        },
+        "cobertura_dim": {
+          "Economía": 68.66197183098592,
+          "Salud": 63.38028169014085,
+          "Educación": 65.49295774647888,
+          "Vivienda": 75.0,
+          "Entorno social": 64.7887323943662,
+          "Tiempo libre": 63.732394366197184
+        },
+        "opportunity_score": {
+          "Salud": 6.4825033147943,
+          "Educación": 6.068065589816593,
+          "Economía": 5.822654002578467,
+          "Vivienda": 4.399775620095666,
+          "Entorno social": 5.472454635470427,
+          "Tiempo libre": 4.711794847364064
+        },
+        "importancia_item": {
+          "E1": 6.000553209696435,
+          "E2": 4.696620916500151,
+          "E3": 2.6029101735998714,
+          "E4": 5.280070045510117,
+          "S1": 3.148979191639825,
+          "S2": 3.580781745841704,
+          "S3": 7.28114728714087,
+          "S7": 3.691312365777424,
+          "Ed1": 5.25871209673735,
+          "Ed2": 3.7507043962647724,
+          "Ed3": 4.868439397584678,
+          "Ed4": 3.7071505125551623,
+          "V1": 7.988852411705058,
+          "V2": 3.7484283156831872,
+          "V3": 2.067396179146154,
+          "V4": 3.794425573848264,
+          "F1": 4.315017436295212,
+          "F2": 5.810221273226318,
+          "F5": 2.3232349560304213,
+          "F6": 3.0932974991840685,
+          "T1": 3.448379757457646,
+          "T2": 4.948914514339516,
+          "T3": 1.8212993023284159,
+          "T4": 2.7731514419073764
+        }
+      }
+    }
+  },
+  "Lima_B": {
+    "label": "Lima · Seg. B",
+    "baseline": {
+      "n": 263,
+      "importancia_dim": {
+        "Salud": 22.25157799647325,
+        "Educación": 15.057403716454429,
+        "Economía": 19.065265491928628,
+        "Vivienda": 13.400639701656416,
+        "Entorno social": 15.87192663587928,
+        "Tiempo libre": 14.353186457607997
+      },
+      "cobertura_dim": {
+        "Economía": 73.76425855513308,
+        "Salud": 69.67680608365019,
+        "Educación": 60.74144486692015,
+        "Vivienda": 77.0912547528517,
+        "Entorno social": 67.49049429657795,
+        "Tiempo libre": 68.5361216730038
+      },
+      "opportunity_score": {
+        "Salud": 6.74738914531841,
+        "Educación": 5.911319139634677,
+        "Economía": 5.00191376023983,
+        "Vivienda": 3.0699184107406823,
+        "Entorno social": 5.159884894934137,
+        "Tiempo libre": 4.516069123068676
+      },
+      "importancia_item": {
+        "E1": 9.978279819885312,
+        "E2": 3.820416930089727,
+        "E3": 1.9924270676132698,
+        "E4": 3.274141674340319,
+        "S1": 5.593255827703791,
+        "S2": 4.767648067746925,
+        "S3": 7.840423760822407,
+        "S7": 4.05025034020013,
+        "Ed1": 4.39737260494752,
+        "Ed2": 4.0998893089389075,
+        "Ed3": 3.001222393796613,
+        "Ed4": 3.5589194087713882,
+        "V1": 5.134801453559969,
+        "V2": 4.007561873862905,
+        "V3": 1.8184830832173833,
+        "V4": 2.4397932910161586,
+        "F1": 4.610466663546562,
+        "F2": 4.895006487753126,
+        "F5": 2.550017239220059,
+        "F6": 3.816436245359532,
+        "T1": 4.100193736159483,
+        "T2": 4.759044545098212,
+        "T3": 2.323234088075839,
+        "T4": 3.1707140882744613
+      }
+    },
+    "subgroups": {
+      "genero|F": {
+        "n": 137,
+        "importancia_dim": {
+          "Salud": 21.814111842362795,
+          "Educación": 14.63661546608361,
+          "Economía": 18.703317872418552,
+          "Vivienda": 14.310276639525744,
+          "Entorno social": 16.787611833473782,
+          "Tiempo libre": 13.748066346135515
+        },
+        "cobertura_dim": {
+          "Economía": 70.43795620437956,
+          "Salud": 68.7956204379562,
+          "Educación": 59.12408759124088,
+          "Vivienda": 76.82481751824817,
+          "Entorno social": 65.14598540145985,
+          "Tiempo libre": 66.78832116788321
+        },
+        "opportunity_score": {
+          "Salud": 6.806958257379631,
+          "Educación": 5.982850117523227,
+          "Economía": 5.529083020678478,
+          "Vivienda": 3.316432724853595,
+          "Entorno social": 5.851156679185206,
+          "Tiempo libre": 4.565963640504861
+        },
+        "importancia_item": {
+          "E1": 9.225738977108497,
+          "E2": 4.351478285841653,
+          "E3": 1.904726981984366,
+          "E4": 3.221373627484035,
+          "S1": 5.669790048142842,
+          "S2": 4.710880021403252,
+          "S3": 7.589267176313245,
+          "S7": 3.844174596503458,
+          "Ed1": 4.393227731525496,
+          "Ed2": 4.151907689161854,
+          "Ed3": 2.774277870434908,
+          "Ed4": 3.3172021749613525,
+          "V1": 5.642816993996033,
+          "V2": 4.208330818596821,
+          "V3": 1.7572105182374855,
+          "V4": 2.7019183086954057,
+          "F1": 4.996469773457634,
+          "F2": 5.282480514987862,
+          "F5": 2.567597308032874,
+          "F6": 3.9410642369954116,
+          "T1": 3.9154437363889154,
+          "T2": 4.307615294125938,
+          "T3": 2.3420937193561415,
+          "T4": 3.18291359626452
+        }
+      },
+      "genero|M": {
+        "n": 126,
+        "importancia_dim": {
+          "Salud": 22.67662461859853,
+          "Educación": 15.451613757518313,
+          "Economía": 19.585492909799317,
+          "Vivienda": 12.429163149619292,
+          "Entorno social": 14.878020188038807,
+          "Tiempo libre": 14.979085376425749
+        },
+        "cobertura_dim": {
+          "Economía": 77.38095238095238,
+          "Salud": 70.63492063492063,
+          "Educación": 62.5,
+          "Vivienda": 77.38095238095238,
+          "Entorno social": 70.03968253968253,
+          "Tiempo libre": 70.43650793650794
+        },
+        "opportunity_score": {
+          "Salud": 6.659008816572586,
+          "Educación": 5.794355159069367,
+          "Economía": 4.430051967692703,
+          "Vivienda": 2.811358331461506,
+          "Entorno social": 4.457502080146548,
+          "Tiempo libre": 4.4283407164433255
+        },
+        "importancia_item": {
+          "E1": 10.86626516556233,
+          "E2": 3.3437306036903585,
+          "E3": 2.077342890593657,
+          "E4": 3.298154249952971,
+          "S1": 5.535997915524358,
+          "S2": 4.823805115472665,
+          "S3": 8.057338563460215,
+          "S7": 4.259483024141293,
+          "Ed1": 4.383442547231783,
+          "Ed2": 3.9968662084501436,
+          "Ed3": 3.2598530402648214,
+          "Ed4": 3.8114519615715636,
+          "V1": 4.636671516264053,
+          "V2": 3.760554368835363,
+          "V3": 1.8577657523160054,
+          "V4": 2.17417151220387,
+          "F1": 4.169494115378469,
+          "F2": 4.529839027704127,
+          "F5": 2.5174471311163997,
+          "F6": 3.66123991383981,
+          "T1": 4.283280612286862,
+          "T2": 5.276664110659846,
+          "T3": 2.284488835114788,
+          "T4": 3.134651818364255
+        }
+      },
+      "edad|18-25": {
+        "n": 0,
+        "muestra_insuficiente": true
+      },
+      "edad|26-35": {
+        "n": 0,
+        "muestra_insuficiente": true
+      },
+      "edad|36-45": {
+        "n": 52,
+        "importancia_dim": {
+          "Salud": 19.835250373513293,
+          "Educación": 18.798763082090176,
+          "Economía": 18.842196279272176,
+          "Vivienda": 13.983040763993792,
+          "Entorno social": 16.648404835133547,
+          "Tiempo libre": 11.892344665997008
+        },
+        "cobertura_dim": {
+          "Economía": 75.48076923076923,
+          "Salud": 66.82692307692307,
+          "Educación": 67.3076923076923,
+          "Vivienda": 75.0,
+          "Entorno social": 65.38461538461539,
+          "Tiempo libre": 68.26923076923077
+        },
+        "opportunity_score": {
+          "Salud": 6.57996286429047,
+          "Educación": 6.145749469144866,
+          "Economía": 4.619961587706159,
+          "Vivienda": 3.495760190998448,
+          "Entorno social": 5.762909366007766,
+          "Tiempo libre": 3.7735324420952043
+        },
+        "importancia_item": {
+          "E1": 7.949937967674374,
+          "E2": 4.259828167723169,
+          "E3": 2.4433793091056355,
+          "E4": 4.189050834768997,
+          "S1": 5.870863336400232,
+          "S2": 4.6214680827714,
+          "S3": 5.4855966960153175,
+          "S7": 3.8573222583263456,
+          "Ed1": 5.050931074171457,
+          "Ed2": 4.414774222855477,
+          "Ed3": 5.006157871514502,
+          "Ed4": 4.32689991354874,
+          "V1": 4.534804677996364,
+          "V2": 4.143472706380004,
+          "V3": 2.097677121104311,
+          "V4": 3.207086258513111,
+          "F1": 3.978593364867659,
+          "F2": 5.183441205123405,
+          "F5": 3.3849797605648657,
+          "F6": 4.1013905045776164,
+          "T1": 2.5268087203354868,
+          "T2": 3.5286057159458957,
+          "T3": 2.2790495080186606,
+          "T4": 3.557880721696964
+        }
+      },
+      "edad|46-55": {
+        "n": 136,
+        "importancia_dim": {
+          "Salud": 22.01672074945211,
+          "Educación": 15.696024660104472,
+          "Economía": 17.27462366026664,
+          "Vivienda": 15.334713867799174,
+          "Entorno social": 14.422415375750088,
+          "Tiempo libre": 15.25550168662751
+        },
+        "cobertura_dim": {
+          "Economía": 75.91911764705883,
+          "Salud": 71.50735294117648,
+          "Educación": 61.39705882352941,
+          "Vivienda": 76.65441176470588,
+          "Entorno social": 68.93382352941177,
+          "Tiempo libre": 69.85294117647058
+        },
+        "opportunity_score": {
+          "Salud": 6.273146537068153,
+          "Educación": 6.059127166584446,
+          "Economía": 4.159881800542149,
+          "Vivienda": 3.5799791566369388,
+          "Entorno social": 4.480493011951774,
+          "Tiempo libre": 4.599085067292117
+        },
+        "importancia_item": {
+          "E1": 9.082683373290546,
+          "E2": 3.5332197958673617,
+          "E3": 1.770469719386996,
+          "E4": 2.8882507717217374,
+          "S1": 5.2964835186477845,
+          "S2": 4.128655559136099,
+          "S3": 8.576526403202282,
+          "S7": 4.015055268465942,
+          "Ed1": 4.739501554685684,
+          "Ed2": 4.275768766716119,
+          "Ed3": 2.6801510215151563,
+          "Ed4": 4.000603317187512,
+          "V1": 6.595655988135947,
+          "V2": 4.673977746883763,
+          "V3": 1.8372601343727375,
+          "V4": 2.2278199984067255,
+          "F1": 4.527654272425616,
+          "F2": 4.356079121392527,
+          "F5": 2.186134864696383,
+          "F6": 3.3525471172355616,
+          "T1": 4.714848758701431,
+          "T2": 4.948488719160382,
+          "T3": 2.505412615422755,
+          "T4": 3.086751593342941
+        }
+      },
+      "edad|56+": {
+        "n": 75,
+        "importancia_dim": {
+          "Salud": 24.283596797803224,
+          "Educación": 11.712089943943461,
+          "Economía": 22.092460127714187,
+          "Vivienda": 10.304482520668476,
+          "Entorno social": 17.409916297861926,
+          "Tiempo libre": 14.197454312008736
+        },
+        "cobertura_dim": {
+          "Economía": 68.66666666666667,
+          "Salud": 68.33333333333333,
+          "Educación": 55.00000000000001,
+          "Vivienda": 79.33333333333333,
+          "Entorno social": 66.33333333333333,
+          "Tiempo libre": 66.33333333333333
+        },
+        "opportunity_score": {
+          "Salud": 7.6898056526376894,
+          "Educación": 5.270440474774557,
+          "Economía": 6.922304173350443,
+          "Vivienda": 2.129593054271485,
+          "Entorno social": 5.861338486946848,
+          "Tiempo libre": 4.779809618376275
+        },
+        "importancia_item": {
+          "E1": 13.112285128276923,
+          "E2": 3.8204511150852984,
+          "E3": 1.9156470177891387,
+          "E4": 3.2440768665628275,
+          "S1": 5.658018943744686,
+          "S2": 5.954459582110819,
+          "S3": 8.561731575290619,
+          "S7": 4.1093866966571,
+          "Ed1": 3.394324905958685,
+          "Ed2": 3.4340958354014526,
+          "Ed3": 2.436064241187835,
+          "Ed4": 2.447604961395487,
+          "V1": 3.607568626119491,
+          "V2": 2.9823802522015543,
+          "V3": 1.5100331846366264,
+          "V4": 2.2045004577108043,
+          "F1": 5.115987747408692,
+          "F2": 5.445635836466611,
+          "F5": 2.5221568233285683,
+          "F6": 4.326135890658053,
+          "T1": 4.230757830634917,
+          "T2": 5.11017172763197,
+          "T3": 1.9628159281533906,
+          "T4": 2.89370882558846
+        }
+      },
+      "ahorro|si": {
+        "n": 232,
+        "importancia_dim": {
+          "Salud": 22.847074136965084,
+          "Educación": 15.301985036019108,
+          "Economía": 19.615217438387905,
+          "Vivienda": 13.03133902653282,
+          "Entorno social": 15.51333135718763,
+          "Tiempo libre": 13.691053004907445
+        },
+        "cobertura_dim": {
+          "Economía": 75.75431034482759,
+          "Salud": 71.22844827586206,
+          "Educación": 63.577586206896555,
+          "Vivienda": 78.125,
+          "Entorno social": 68.53448275862068,
+          "Tiempo libre": 68.85775862068965
+        },
+        "opportunity_score": {
+          "Salud": 6.573457752769049,
+          "Educación": 5.5733523083776495,
+          "Economía": 4.75584474529879,
+          "Vivienda": 2.8506054120540543,
+          "Entorno social": 4.881349952908177,
+          "Tiempo libre": 4.2637007741576
+        },
+        "importancia_item": {
+          "E1": 10.967049302082136,
+          "E2": 3.5053969671463667,
+          "E3": 2.0013454993765127,
+          "E4": 3.1414256697828895,
+          "S1": 5.718835395338097,
+          "S2": 4.97179631463401,
+          "S3": 7.996990479165139,
+          "S7": 4.159451947827841,
+          "Ed1": 4.3954950755599445,
+          "Ed2": 4.1518834060645755,
+          "Ed3": 2.9881710294399655,
+          "Ed4": 3.7664355249546233,
+          "V1": 5.184812146254432,
+          "V2": 3.7314113583423443,
+          "V3": 1.8112897142521251,
+          "V4": 2.3038258076839195,
+          "F1": 4.472139237447018,
+          "F2": 4.764784442918897,
+          "F5": 2.5620138402074146,
+          "F6": 3.7143938366142986,
+          "T1": 3.6751305464053106,
+          "T2": 4.639179141357888,
+          "T3": 2.236379753752782,
+          "T4": 3.140363563391463
+        }
+      },
+      "ahorro|no": {
+        "n": 31,
+        "muestra_insuficiente": true
+      },
+      "deuda|sin": {
+        "n": 166,
+        "importancia_dim": {
+          "Salud": 22.821188240893655,
+          "Educación": 15.484978007167037,
+          "Economía": 18.966918524190657,
+          "Vivienda": 14.009767867695084,
+          "Entorno social": 15.553898139903255,
+          "Tiempo libre": 13.163249220150323
+        },
+        "cobertura_dim": {
+          "Economía": 74.69879518072288,
+          "Salud": 69.87951807228916,
+          "Educación": 61.897590361445786,
+          "Vivienda": 78.3132530120482,
+          "Entorno social": 65.8132530120482,
+          "Tiempo libre": 65.96385542168674
+        },
+        "opportunity_score": {
+          "Salud": 6.873851879787245,
+          "Educación": 5.9001497527308135,
+          "Economía": 4.79885890371089,
+          "Vivienda": 3.038262911066404,
+          "Entorno social": 5.317371803852469,
+          "Tiempo libre": 4.480262535774056
+        },
+        "importancia_item": {
+          "E1": 11.097258979474862,
+          "E2": 3.4695663811628354,
+          "E3": 1.6010659723275378,
+          "E4": 2.799027191225423,
+          "S1": 6.088107581478461,
+          "S2": 4.829096395336528,
+          "S3": 8.328378553050648,
+          "S7": 3.575605711028017,
+          "Ed1": 4.578221519656325,
+          "Ed2": 4.219942401752933,
+          "Ed3": 2.8676866883823293,
+          "Ed4": 3.8191273973754485,
+          "V1": 5.403602648758054,
+          "V2": 4.871453286062002,
+          "V3": 1.4905535347107033,
+          "V4": 2.2441583981643247,
+          "F1": 4.780851780184787,
+          "F2": 5.102898540824822,
+          "F5": 2.247236127932457,
+          "F6": 3.4229116909611896,
+          "T1": 3.680417778359113,
+          "T2": 4.70180057287024,
+          "T3": 1.9698998953941587,
+          "T4": 2.8111309735268115
+        }
+      },
+      "deuda|con": {
+        "n": 97,
+        "importancia_dim": {
+          "Salud": 21.155675410221384,
+          "Educación": 14.129723091687971,
+          "Economía": 19.570397381687286,
+          "Vivienda": 12.732943176799765,
+          "Entorno social": 16.19792927671323,
+          "Tiempo libre": 16.213331662890372
+        },
+        "cobertura_dim": {
+          "Economía": 72.16494845360825,
+          "Salud": 69.3298969072165,
+          "Educación": 58.76288659793815,
+          "Vivienda": 75.0,
+          "Entorno social": 70.36082474226805,
+          "Tiempo libre": 72.9381443298969
+        },
+        "opportunity_score": {
+          "Salud": 6.4884674582895485,
+          "Educación": 5.826689934716689,
+          "Economía": 5.447430199026358,
+          "Vivienda": 3.183235794199941,
+          "Entorno social": 4.800932646448508,
+          "Tiempo libre": 4.387628413926519
+        },
+        "importancia_item": {
+          "E1": 8.276644381147895,
+          "E2": 4.314490694863953,
+          "E3": 2.8630796071190834,
+          "E4": 4.116182698556354,
+          "S1": 4.71284906557161,
+          "S2": 4.549635325561163,
+          "S3": 7.141385662926321,
+          "S7": 4.751805356162288,
+          "Ed1": 4.055603685026002,
+          "Ed2": 3.8195886984699152,
+          "Ed3": 3.125157024315787,
+          "Ed4": 3.1293736838762674,
+          "V1": 4.663866074645437,
+          "V2": 2.9788272397736564,
+          "V3": 2.393133368076568,
+          "V4": 2.6971164943041037,
+          "F1": 4.27012744725106,
+          "F2": 4.4759959089504004,
+          "F5": 3.1031016007953953,
+          "F6": 4.348704319716372,
+          "T1": 4.691334362183828,
+          "T2": 4.767143187852936,
+          "T3": 2.971196121993911,
+          "T4": 3.783657990859695
+        }
+      }
+    }
+  },
+  "Trujillo_A": {
+    "label": "Trujillo · Seg. A",
+    "baseline": {
+      "n": 327,
+      "importancia_dim": {
+        "Salud": 16.587835182088487,
+        "Educación": 21.2790758787494,
+        "Economía": 18.51113622417615,
+        "Vivienda": 12.102487725468421,
+        "Entorno social": 16.3059099570034,
+        "Tiempo libre": 15.213555032514137
+      },
+      "cobertura_dim": {
+        "Economía": 73.24159021406727,
+        "Salud": 69.18960244648318,
+        "Educación": 67.81345565749236,
+        "Vivienda": 67.88990825688074,
+        "Entorno social": 67.43119266055045,
+        "Tiempo libre": 68.19571865443424
+      },
+      "opportunity_score": {
+        "Salud": 5.110777965123594,
+        "Educación": 6.848999193389525,
+        "Economía": 4.953285686897288,
+        "Vivienda": 3.8861199118476564,
+        "Entorno social": 5.310640398840558,
+        "Tiempo libre": 4.838561845203274
+      },
+      "importancia_item": {
+        "E1": 8.928850823668443,
+        "E2": 3.689801988561873,
+        "E3": 3.0991744338542553,
+        "E4": 2.793308978091579,
+        "S1": 4.96083009334742,
+        "S2": 3.62977035392898,
+        "S3": 4.572316780032814,
+        "S7": 3.4249179547792705,
+        "Ed1": 6.475527328933367,
+        "Ed2": 4.546229398174535,
+        "Ed3": 5.182747238612969,
+        "Ed4": 5.074571913028528,
+        "V1": 5.0675576693527935,
+        "V2": 2.9703946910877836,
+        "V3": 1.7183714695400012,
+        "V4": 2.3461638954878423,
+        "F1": 4.094269165061768,
+        "F2": 4.3661840495618875,
+        "F5": 4.063679105365749,
+        "F6": 3.7817776370139984,
+        "T1": 4.482504495482682,
+        "T2": 4.131813319259,
+        "T3": 3.0890342431036366,
+        "T4": 3.510202974668818
+      }
+    },
+    "subgroups": {
+      "genero|F": {
+        "n": 172,
+        "importancia_dim": {
+          "Salud": 17.31455508960431,
+          "Educación": 22.137329255698624,
+          "Economía": 20.137800034339882,
+          "Vivienda": 12.467944006868763,
+          "Entorno social": 13.66774615824523,
+          "Tiempo libre": 14.274625455243202
+        },
+        "cobertura_dim": {
+          "Economía": 74.8546511627907,
+          "Salud": 70.20348837209302,
+          "Educación": 68.6046511627907,
+          "Vivienda": 69.18604651162791,
+          "Entorno social": 68.31395348837209,
+          "Tiempo libre": 69.18604651162791
+        },
+        "opportunity_score": {
+          "Salud": 5.1591334205943085,
+          "Educación": 6.950091743068173,
+          "Economía": 5.063720066774418,
+          "Vivienda": 3.8418664672328164,
+          "Entorno social": 4.33076840479282,
+          "Tiempo libre": 4.3985764484179635
+        },
+        "importancia_item": {
+          "E1": 10.330045562596457,
+          "E2": 3.9893576554453394,
+          "E3": 3.0600463727104366,
+          "E4": 2.758350443587652,
+          "S1": 5.277000975821732,
+          "S2": 4.161380830132905,
+          "S3": 4.632102311680293,
+          "S7": 3.2440709719693794,
+          "Ed1": 6.566411257971966,
+          "Ed2": 4.65759506542532,
+          "Ed3": 5.5367256802921885,
+          "Ed4": 5.376597252009147,
+          "V1": 5.5283400262624225,
+          "V2": 2.967718236400901,
+          "V3": 1.8213358691008752,
+          "V4": 2.1505498751045637,
+          "F1": 3.368471355076721,
+          "F2": 3.5561999972597644,
+          "F5": 3.475976252561531,
+          "F6": 3.267098553347215,
+          "T1": 4.072003580820298,
+          "T2": 4.126034182804814,
+          "T3": 2.4942298082999437,
+          "T4": 3.5823578833181458
+        }
+      },
+      "genero|M": {
+        "n": 155,
+        "importancia_dim": {
+          "Salud": 15.730738228941782,
+          "Educación": 20.129353986125146,
+          "Economía": 16.92287410012122,
+          "Vivienda": 11.583646060165993,
+          "Entorno social": 19.451472341204486,
+          "Tiempo libre": 16.181915283441384
+        },
+        "cobertura_dim": {
+          "Economía": 71.45161290322581,
+          "Salud": 68.06451612903226,
+          "Educación": 66.93548387096774,
+          "Vivienda": 66.45161290322581,
+          "Entorno social": 66.45161290322581,
+          "Tiempo libre": 67.0967741935484
+        },
+        "opportunity_score": {
+          "Salud": 5.023687369887859,
+          "Educación": 6.655673495412345,
+          "Economía": 4.831207606002349,
+          "Vivienda": 3.88612642018472,
+          "Entorno social": 6.525655237049246,
+          "Tiempo libre": 5.324372125519421
+        },
+        "importancia_item": {
+          "E1": 7.718629464915168,
+          "E2": 3.347630491735356,
+          "E3": 3.0495244313230394,
+          "E4": 2.8070897121476572,
+          "S1": 4.604676934993394,
+          "S2": 3.090857567760481,
+          "S3": 4.440499852433463,
+          "S7": 3.594703873754443,
+          "Ed1": 6.336398434370164,
+          "Ed2": 4.349777554948432,
+          "Ed3": 4.795243479778303,
+          "Ed4": 4.647934517028248,
+          "V1": 4.614434839463471,
+          "V2": 2.9217407202460075,
+          "V3": 1.5611821146948817,
+          "V4": 2.4862883857616316,
+          "F1": 4.961034093703889,
+          "F2": 5.42691675129454,
+          "F5": 4.7222895638482525,
+          "F6": 4.341231932357803,
+          "T1": 4.904351991015644,
+          "T2": 4.0610469912477605,
+          "T3": 3.8672856936018345,
+          "T4": 3.3492306075761453
+        }
+      },
+      "edad|18-25": {
+        "n": 158,
+        "importancia_dim": {
+          "Salud": 15.518650101265703,
+          "Educación": 24.580707891023795,
+          "Economía": 17.030171102954082,
+          "Vivienda": 12.748001227303348,
+          "Entorno social": 15.102857631709567,
+          "Tiempo libre": 15.019612045743495
+        },
+        "cobertura_dim": {
+          "Economía": 71.83544303797468,
+          "Salud": 68.9873417721519,
+          "Educación": 68.0379746835443,
+          "Vivienda": 65.03164556962025,
+          "Entorno social": 65.18987341772153,
+          "Tiempo libre": 66.93037974683544
+        },
+        "opportunity_score": {
+          "Salud": 4.812745917481137,
+          "Educación": 7.856492079093047,
+          "Economía": 4.796472241021877,
+          "Vivienda": 4.457766251952594,
+          "Entorno social": 5.257323859139404,
+          "Tiempo libre": 4.966928667025934
+        },
+        "importancia_item": {
+          "E1": 8.549441722601406,
+          "E2": 3.094537606085564,
+          "E3": 2.667514849299346,
+          "E4": 2.718676924967765,
+          "S1": 4.647081053788712,
+          "S2": 3.6282868231310825,
+          "S3": 4.087036828294854,
+          "S7": 3.1562453960510544,
+          "Ed1": 6.991857069866258,
+          "Ed2": 5.053142477944785,
+          "Ed3": 6.062432819552245,
+          "Ed4": 6.473275523660509,
+          "V1": 5.709818022504745,
+          "V2": 2.9040846811671246,
+          "V3": 1.6969129970003967,
+          "V4": 2.437185526631084,
+          "F1": 3.8000466905694523,
+          "F2": 3.7750077881594826,
+          "F5": 4.130703515803718,
+          "F6": 3.3970996371769124,
+          "T1": 3.96272419065739,
+          "T2": 4.991305774631297,
+          "T3": 2.8783115895061697,
+          "T4": 3.1872704909486376
+        }
+      },
+      "edad|26-35": {
+        "n": 130,
+        "importancia_dim": {
+          "Salud": 17.143437632865854,
+          "Educación": 19.817613185524277,
+          "Economía": 17.820577076787426,
+          "Vivienda": 10.827075935804755,
+          "Entorno social": 17.777254306088835,
+          "Tiempo libre": 16.61404186292885
+        },
+        "cobertura_dim": {
+          "Economía": 73.26923076923076,
+          "Salud": 68.26923076923077,
+          "Educación": 68.26923076923077,
+          "Vivienda": 70.1923076923077,
+          "Entorno social": 68.84615384615384,
+          "Tiempo libre": 68.26923076923077
+        },
+        "opportunity_score": {
+          "Salud": 5.439744633505511,
+          "Educación": 6.2882811069452025,
+          "Economía": 4.763577333987409,
+          "Vivienda": 3.2273014808648783,
+          "Entorno social": 5.538298456896908,
+          "Tiempo libre": 5.271763283429347
+        },
+        "importancia_item": {
+          "E1": 7.934210397469036,
+          "E2": 3.816099989875276,
+          "E3": 3.458115735356409,
+          "E4": 2.6121509540867036,
+          "S1": 5.20045829213458,
+          "S2": 3.3765911801733384,
+          "S3": 4.880355836628941,
+          "S7": 3.6860323239289934,
+          "Ed1": 6.567283807831313,
+          "Ed2": 4.167811400985453,
+          "Ed3": 4.783502381199001,
+          "Ed4": 4.299015595508512,
+          "V1": 4.105107533975351,
+          "V2": 3.275158131416371,
+          "V3": 1.5075607032847311,
+          "V4": 1.9392495671283019,
+          "F1": 4.12269242723573,
+          "F2": 5.2861724984772085,
+          "F5": 4.227781874789843,
+          "F6": 4.140607505586052,
+          "T1": 5.60195234505229,
+          "T2": 3.842216788479952,
+          "T3": 3.147829418856976,
+          "T4": 4.022043310539635
+        }
+      },
+      "edad|36-45": {
+        "n": 39,
+        "muestra_insuficiente": true
+      },
+      "edad|46-55": {
+        "n": 0,
+        "muestra_insuficiente": true
+      },
+      "edad|56+": {
+        "n": 0,
+        "muestra_insuficiente": true
+      },
+      "ahorro|si": {
+        "n": 301,
+        "importancia_dim": {
+          "Salud": 16.324844129799352,
+          "Educación": 22.058046041061793,
+          "Economía": 18.245391470272153,
+          "Vivienda": 11.896037087360941,
+          "Entorno social": 16.07005936991452,
+          "Tiempo libre": 15.405621901591248
+        },
+        "cobertura_dim": {
+          "Economía": 73.17275747508306,
+          "Salud": 69.35215946843853,
+          "Educación": 68.35548172757476,
+          "Vivienda": 68.18936877076412,
+          "Entorno social": 67.77408637873754,
+          "Tiempo libre": 68.35548172757476
+        },
+        "opportunity_score": {
+          "Salud": 5.003212195926879,
+          "Educación": 6.980162410003773,
+          "Economía": 4.894735419350419,
+          "Vivienda": 3.784204488753523,
+          "Entorno social": 5.178723451434248,
+          "Tiempo libre": 4.875034837629788
+        },
+        "importancia_item": {
+          "E1": 8.656580506004037,
+          "E2": 3.708862948990125,
+          "E3": 3.048639731639875,
+          "E4": 2.8313082836381174,
+          "S1": 4.776255662700458,
+          "S2": 3.620150805099472,
+          "S3": 4.380885166910357,
+          "S7": 3.5475524950890627,
+          "Ed1": 6.650411950579457,
+          "Ed2": 4.8236135326715095,
+          "Ed3": 5.346073413729994,
+          "Ed4": 5.2379471440808345,
+          "V1": 4.9806038472346845,
+          "V2": 2.8824980437231504,
+          "V3": 1.7463551227310858,
+          "V4": 2.2865800736720203,
+          "F1": 4.278219988365025,
+          "F2": 4.526348084294142,
+          "F5": 3.7492294299279187,
+          "F6": 3.5162618673274344,
+          "T1": 4.49025792457838,
+          "T2": 4.124282891352079,
+          "T3": 3.235946735353428,
+          "T4": 3.5551343503073602
+        }
+      },
+      "ahorro|no": {
+        "n": 26,
+        "muestra_insuficiente": true
+      },
+      "deuda|sin": {
+        "n": 254,
+        "importancia_dim": {
+          "Salud": 16.409949550476536,
+          "Educación": 22.394020884839932,
+          "Economía": 17.48404993957032,
+          "Vivienda": 12.42548037941763,
+          "Entorno social": 16.23679994456791,
+          "Tiempo libre": 15.049699301127681
+        },
+        "cobertura_dim": {
+          "Economía": 72.14566929133859,
+          "Salud": 68.60236220472441,
+          "Educación": 67.61811023622047,
+          "Vivienda": 67.61811023622047,
+          "Entorno social": 67.1259842519685,
+          "Tiempo libre": 67.1259842519685
+        },
+        "opportunity_score": {
+          "Salud": 5.1523365222460775,
+          "Educación": 7.251607156606632,
+          "Economía": 4.870065091435433,
+          "Vivienda": 4.023605359083071,
+          "Entorno social": 5.337688170753624,
+          "Tiempo libre": 4.9474405182840995
+        },
+        "importancia_item": {
+          "E1": 8.391809691726698,
+          "E2": 3.666731348104631,
+          "E3": 2.860249647593551,
+          "E4": 2.5652592521454363,
+          "S1": 4.6565539156022755,
+          "S2": 3.491691022901094,
+          "S3": 4.89169842387029,
+          "S7": 3.3700061881028787,
+          "Ed1": 6.356858154319278,
+          "Ed2": 4.663898360038095,
+          "Ed3": 5.798085820321286,
+          "Ed4": 5.5751785501612705,
+          "V1": 5.009179194273729,
+          "V2": 3.0935852796636656,
+          "V3": 1.7874382699019888,
+          "V4": 2.535277635578247,
+          "F1": 4.150472890207522,
+          "F2": 4.379063379594768,
+          "F5": 4.000408383329914,
+          "F6": 3.7068552914357076,
+          "T1": 4.229132073384167,
+          "T2": 4.0936734092213545,
+          "T3": 3.0564350122342576,
+          "T4": 3.670458806287903
+        }
+      },
+      "deuda|con": {
+        "n": 73,
+        "importancia_dim": {
+          "Salud": 17.174175849557137,
+          "Educación": 17.825790842704514,
+          "Economía": 22.536169112402227,
+          "Vivienda": 10.790315037935622,
+          "Entorno social": 16.119600857645093,
+          "Tiempo libre": 15.553948299755412
+        },
+        "cobertura_dim": {
+          "Economía": 77.05479452054796,
+          "Salud": 71.23287671232876,
+          "Educación": 68.4931506849315,
+          "Vivienda": 68.83561643835617,
+          "Entorno social": 68.4931506849315,
+          "Tiempo libre": 71.91780821917808
+        },
+        "opportunity_score": {
+          "Salud": 4.940516340283561,
+          "Educación": 5.61634506003019,
+          "Economía": 5.170970310037496,
+          "Vivienda": 3.362735165931991,
+          "Entorno social": 5.078778352408729,
+          "Tiempo libre": 4.367889591027205
+        },
+        "importancia_item": {
+          "E1": 11.228822229331591,
+          "E2": 3.7026145756726074,
+          "E3": 3.963408429212645,
+          "E4": 3.6413238781853865,
+          "S1": 5.943192176234673,
+          "S2": 4.084852650910817,
+          "S3": 3.5448645337431426,
+          "S7": 3.601266488668505,
+          "Ed1": 6.696801026545578,
+          "Ed2": 4.024545953763534,
+          "Ed3": 3.5736922162121774,
+          "Ed4": 3.5307516461832256,
+          "V1": 5.095086158141688,
+          "V2": 2.509800944113406,
+          "V3": 1.4599714302625366,
+          "V4": 1.7254565054179913,
+          "F1": 3.7887140492795552,
+          "F2": 4.242100680295858,
+          "F5": 4.246061879371756,
+          "F6": 3.8427242486979227,
+          "T1": 5.385500840313956,
+          "T2": 4.160292628558196,
+          "T3": 3.08378342967251,
+          "T4": 2.92437140121075
+        }
+      }
+    }
+  },
+  "Trujillo_B": {
+    "label": "Trujillo · Seg. B",
+    "baseline": {
+      "n": 197,
+      "importancia_dim": {
+        "Salud": 25.317382433210387,
+        "Educación": 10.998119881459992,
+        "Economía": 23.1886745966531,
+        "Vivienda": 10.083368142201937,
+        "Entorno social": 17.939735586873027,
+        "Tiempo libre": 12.47271935960155
+      },
+      "cobertura_dim": {
+        "Economía": 79.06091370558374,
+        "Salud": 75.76142131979695,
+        "Educación": 68.1472081218274,
+        "Vivienda": 79.31472081218274,
+        "Entorno social": 72.84263959390863,
+        "Tiempo libre": 71.8274111675127
+      },
+      "opportunity_score": {
+        "Salud": 6.136573660841605,
+        "Educación": 3.5032082363533736,
+        "Economía": 4.855496584324573,
+        "Vivienda": 2.0857728517498937,
+        "Entorno social": 4.871958649226938,
+        "Tiempo libre": 3.513887941410589
+      },
+      "importancia_item": {
+        "E1": 13.661868644103198,
+        "E2": 4.3978222970185765,
+        "E3": 2.2158154792616256,
+        "E4": 2.9131681762697017,
+        "S1": 6.306051005465505,
+        "S2": 4.806378868575162,
+        "S3": 10.407945562753135,
+        "S7": 3.797006996416588,
+        "Ed1": 3.3978148343915806,
+        "Ed2": 3.060863871487556,
+        "Ed3": 2.4658531034358537,
+        "Ed4": 2.0735880721450015,
+        "V1": 3.7695062586886396,
+        "V2": 3.3361937843881218,
+        "V3": 1.457766604763316,
+        "V4": 1.5199014943618612,
+        "F1": 3.9634480570301243,
+        "F2": 6.4985591524824695,
+        "F5": 4.4037628881763755,
+        "F6": 3.0739654891840593,
+        "T1": 4.241323664668473,
+        "T2": 3.4479259886282874,
+        "T3": 2.163806832285685,
+        "T4": 2.6196628740191037
+      }
+    },
+    "subgroups": {
+      "genero|F": {
+        "n": 103,
+        "importancia_dim": {
+          "Salud": 28.55674258195957,
+          "Educación": 10.863085091261343,
+          "Economía": 20.014763448018286,
+          "Vivienda": 10.213232596077441,
+          "Entorno social": 18.25193742780298,
+          "Tiempo libre": 12.100238854880388
+        },
+        "cobertura_dim": {
+          "Economía": 77.66990291262137,
+          "Salud": 74.27184466019418,
+          "Educación": 66.99029126213593,
+          "Vivienda": 78.64077669902913,
+          "Entorno social": 71.11650485436894,
+          "Tiempo libre": 70.14563106796116
+        },
+        "opportunity_score": {
+          "Salud": 7.3471230914750345,
+          "Educación": 3.5858727485717052,
+          "Economía": 4.469316109751654,
+          "Vivienda": 2.1814671564437242,
+          "Entorno social": 5.271797460943091,
+          "Tiempo libre": 3.612449949393902
+        },
+        "importancia_item": {
+          "E1": 11.19863543327104,
+          "E2": 4.266052279320909,
+          "E3": 1.5552329722269014,
+          "E4": 2.9948427631994354,
+          "S1": 6.947792488963973,
+          "S2": 4.223598715710179,
+          "S3": 12.9082013357986,
+          "S7": 4.477150041486815,
+          "Ed1": 3.2761663556302474,
+          "Ed2": 3.1240378503895236,
+          "Ed3": 2.5199628939782333,
+          "Ed4": 1.94291799126334,
+          "V1": 3.5484216696600757,
+          "V2": 3.573930227252909,
+          "V3": 1.5636860751967276,
+          "V4": 1.5271946239677288,
+          "F1": 3.84829292621637,
+          "F2": 6.311337249053557,
+          "F5": 4.683111672295843,
+          "F6": 3.409195580237205,
+          "T1": 4.006531187950559,
+          "T2": 2.934786787977597,
+          "T3": 2.3911435112821957,
+          "T4": 2.7677773676700346
+        }
+      },
+      "genero|M": {
+        "n": 94,
+        "importancia_dim": {
+          "Salud": 22.50468826822948,
+          "Educación": 10.80193401508635,
+          "Economía": 27.00736468266134,
+          "Vivienda": 9.750700632046803,
+          "Entorno social": 17.205124086440158,
+          "Tiempo libre": 12.730188315535875
+        },
+        "cobertura_dim": {
+          "Economía": 80.58510638297874,
+          "Salud": 77.39361702127661,
+          "Educación": 69.41489361702128,
+          "Vivienda": 80.0531914893617,
+          "Entorno social": 74.7340425531915,
+          "Tiempo libre": 73.67021276595744
+        },
+        "opportunity_score": {
+          "Salud": 5.087496018083789,
+          "Educación": 3.3037830099333245,
+          "Economía": 5.243451121899673,
+          "Vivienda": 1.9449535835199745,
+          "Entorno social": 4.34703933035057,
+          "Tiempo libre": 3.3518314979735417
+        },
+        "importancia_item": {
+          "E1": 16.55182966793483,
+          "E2": 4.4884576215454315,
+          "E3": 3.2069313994190343,
+          "E4": 2.7601459937620465,
+          "S1": 5.571695849399715,
+          "S2": 5.357508301937314,
+          "S3": 8.402986942144725,
+          "S7": 3.172497174747725,
+          "Ed1": 3.4040765480008885,
+          "Ed2": 2.9466393609815964,
+          "Ed3": 2.312917422746231,
+          "Ed4": 2.1383006833576323,
+          "V1": 3.9370171624696053,
+          "V2": 3.0299344504005723,
+          "V3": 1.3150171637428016,
+          "V4": 1.4687318554338238,
+          "F1": 3.938672341699602,
+          "F2": 6.462768997062458,
+          "F5": 4.119823149352845,
+          "F6": 2.683859598325253,
+          "T1": 4.427534017621464,
+          "T2": 4.027480316448476,
+          "T3": 1.8688053628423826,
+          "T4": 2.4063686186235524
+        }
+      },
+      "edad|18-25": {
+        "n": 0,
+        "muestra_insuficiente": true
+      },
+      "edad|26-35": {
+        "n": 0,
+        "muestra_insuficiente": true
+      },
+      "edad|36-45": {
+        "n": 53,
+        "importancia_dim": {
+          "Salud": 27.75882984933829,
+          "Educación": 10.96010065323416,
+          "Economía": 26.712159272992643,
+          "Vivienda": 11.14776913129846,
+          "Entorno social": 12.380334743986733,
+          "Tiempo libre": 11.040806349149715
+        },
+        "cobertura_dim": {
+          "Economía": 79.71698113207549,
+          "Salud": 71.69811320754717,
+          "Educación": 64.15094339622641,
+          "Vivienda": 77.35849056603774,
+          "Entorno social": 70.28301886792453,
+          "Tiempo libre": 70.28301886792453
+        },
+        "opportunity_score": {
+          "Salud": 7.856272598869329,
+          "Educación": 3.929092687008473,
+          "Economía": 5.418032305371144,
+          "Vivienda": 2.5240231995392737,
+          "Entorno social": 3.6790617399583216,
+          "Tiempo libre": 3.2809943396058117
+        },
+        "importancia_item": {
+          "E1": 10.975269617070191,
+          "E2": 8.00645925436345,
+          "E3": 3.881689922461052,
+          "E4": 3.8487404790979465,
+          "S1": 8.067048423076404,
+          "S2": 6.068422225492551,
+          "S3": 8.182524864321728,
+          "S7": 5.440834336447607,
+          "Ed1": 3.6240216783165558,
+          "Ed2": 3.0900568963426105,
+          "Ed3": 2.1812171784522216,
+          "Ed4": 2.0648049001227733,
+          "V1": 5.2073817793002455,
+          "V2": 2.283014797414005,
+          "V3": 1.4322351088868388,
+          "V4": 2.2251374456973703,
+          "F1": 2.0093293422856027,
+          "F2": 4.221138659351987,
+          "F5": 3.571775297929864,
+          "F6": 2.578091444419279,
+          "T1": 4.736532709105081,
+          "T2": 2.9926779687282687,
+          "T3": 1.4315690517029749,
+          "T4": 1.8800266196133903
+        }
+      },
+      "edad|46-55": {
+        "n": 83,
+        "importancia_dim": {
+          "Salud": 22.18672240118718,
+          "Educación": 12.239206789186978,
+          "Economía": 22.92525998609561,
+          "Vivienda": 10.333178736714927,
+          "Entorno social": 18.934232808143214,
+          "Tiempo libre": 13.381399278672102
+        },
+        "cobertura_dim": {
+          "Economía": 80.42168674698796,
+          "Salud": 78.91566265060241,
+          "Educación": 70.78313253012048,
+          "Vivienda": 81.02409638554218,
+          "Entorno social": 74.09638554216868,
+          "Tiempo libre": 74.09638554216868
+        },
+        "opportunity_score": {
+          "Salud": 4.67792339784067,
+          "Educación": 3.5759128269612552,
+          "Economía": 4.488379214145223,
+          "Vivienda": 1.960814037388675,
+          "Entorno social": 4.904650667169628,
+          "Tiempo libre": 3.4662660782102432
+        },
+        "importancia_item": {
+          "E1": 14.566312809424184,
+          "E2": 3.2122649252786197,
+          "E3": 2.3435726098489833,
+          "E4": 2.803109641543822,
+          "S1": 4.8149620902263495,
+          "S2": 4.48653617358962,
+          "S3": 8.770313136819935,
+          "S7": 4.114911000551278,
+          "Ed1": 3.5842271302174487,
+          "Ed2": 3.708031883942208,
+          "Ed3": 2.5383193278319025,
+          "Ed4": 2.408628447195421,
+          "V1": 3.9304557052347477,
+          "V2": 3.445553181093068,
+          "V3": 1.5279119174984217,
+          "V4": 1.4292579328886896,
+          "F1": 5.177989386529125,
+          "F2": 6.455472104315929,
+          "F5": 3.8864844427746457,
+          "F6": 3.4142868745235146,
+          "T1": 4.373705277434462,
+          "T2": 3.480080043985186,
+          "T3": 2.321200658811521,
+          "T4": 3.2064132984409315
+        }
+      },
+      "edad|56+": {
+        "n": 61,
+        "importancia_dim": {
+          "Salud": 27.81698194917713,
+          "Educación": 8.408952508182377,
+          "Economía": 21.821136550286365,
+          "Vivienda": 8.63620763233758,
+          "Entorno social": 21.870895565381016,
+          "Tiempo libre": 11.445825794635528
+        },
+        "cobertura_dim": {
+          "Economía": 76.63934426229508,
+          "Salud": 75.0,
+          "Educación": 68.0327868852459,
+          "Vivienda": 78.68852459016394,
+          "Entorno social": 73.36065573770492,
+          "Tiempo libre": 70.08196721311475
+        },
+        "opportunity_score": {
+          "Salud": 6.9542454872942825,
+          "Educación": 2.688107769009121,
+          "Economía": 5.097560587566896,
+          "Vivienda": 1.840503265908009,
+          "Entorno social": 5.8262631629088775,
+          "Tiempo libre": 3.4243659139688267
+        },
+        "importancia_item": {
+          "E1": 14.398696685402953,
+          "E2": 4.003821062783204,
+          "E3": 1.1978852235259574,
+          "E4": 2.220733578574252,
+          "S1": 6.978086110991434,
+          "S2": 4.311471796884265,
+          "S3": 14.297449293507574,
+          "S7": 2.2299747477938574,
+          "Ed1": 2.5561748918552363,
+          "Ed2": 2.0709572115575914,
+          "Ed3": 2.291343780048794,
+          "Ed4": 1.4904766247207546,
+          "V1": 2.6180274957819867,
+          "V2": 3.7112930159358877,
+          "V3": 1.2059833259676298,
+          "V4": 1.1009037946520772,
+          "F1": 4.625575009578079,
+          "F2": 8.824729318189267,
+          "F5": 5.83328789701282,
+          "F6": 2.5873033406008514,
+          "T1": 3.406149641342165,
+          "T2": 3.5150752945975006,
+          "T3": 2.2521661266285986,
+          "T4": 2.272434732067265
+        }
+      },
+      "ahorro|si": {
+        "n": 161,
+        "importancia_dim": {
+          "Salud": 25.174398531740056,
+          "Educación": 10.83102699506058,
+          "Economía": 24.445365732519846,
+          "Vivienda": 9.354336251114072,
+          "Entorno social": 17.200920095225193,
+          "Tiempo libre": 12.993952394340248
+        },
+        "cobertura_dim": {
+          "Economía": 81.21118012422359,
+          "Salud": 76.86335403726707,
+          "Educación": 69.09937888198758,
+          "Vivienda": 79.96894409937889,
+          "Entorno social": 74.22360248447205,
+          "Tiempo libre": 74.22360248447205
+        },
+        "opportunity_score": {
+          "Salud": 5.824511461536133,
+          "Educación": 3.3468546149333163,
+          "Economía": 4.592995735457924,
+          "Vivienda": 1.8737723235927246,
+          "Entorno social": 4.433777540073574,
+          "Tiempo libre": 3.349372822143604
+        },
+        "importancia_item": {
+          "E1": 14.15098542921064,
+          "E2": 4.616323208048271,
+          "E3": 2.3407834000025685,
+          "E4": 3.337273695258367,
+          "S1": 6.202932658184061,
+          "S2": 4.807114606912453,
+          "S3": 9.748784960558233,
+          "S7": 4.41556630608531,
+          "Ed1": 3.5585834603705297,
+          "Ed2": 2.767714246409777,
+          "Ed3": 2.436654686383191,
+          "Ed4": 2.068074601897081,
+          "V1": 3.452252926086258,
+          "V2": 2.9144250941307464,
+          "V3": 1.515740227643692,
+          "V4": 1.4719180032533747,
+          "F1": 4.117814870443672,
+          "F2": 5.973771285438352,
+          "F5": 4.024322185923503,
+          "F6": 3.0850117534196686,
+          "T1": 4.1077179740911935,
+          "T2": 3.5319935168216943,
+          "T3": 2.6794894585805498,
+          "T4": 2.6747514448468115
+        }
+      },
+      "ahorro|no": {
+        "n": 36,
+        "muestra_insuficiente": true
+      },
+      "deuda|sin": {
+        "n": 138,
+        "importancia_dim": {
+          "Salud": 25.370111594581058,
+          "Educación": 10.547106097229657,
+          "Economía": 22.300322838758582,
+          "Vivienda": 9.508911557882223,
+          "Entorno social": 18.82652614980037,
+          "Tiempo libre": 13.44702176174811
+        },
+        "cobertura_dim": {
+          "Economía": 79.34782608695652,
+          "Salud": 76.81159420289856,
+          "Educación": 69.02173913043478,
+          "Vivienda": 79.34782608695652,
+          "Entorno social": 72.10144927536231,
+          "Tiempo libre": 71.92028985507247
+        },
+        "opportunity_score": {
+          "Salud": 5.8829244277289385,
+          "Educación": 3.2673100409896225,
+          "Economía": 4.605501455830577,
+          "Vivienda": 1.963796952171329,
+          "Entorno social": 5.252327947589234,
+          "Tiempo libre": 3.775884733824196
+        },
+        "importancia_item": {
+          "E1": 13.713404712481776,
+          "E2": 3.9920730363128953,
+          "E3": 1.7902578386844208,
+          "E4": 2.804587251279488,
+          "S1": 6.731568611541274,
+          "S2": 4.634100322189229,
+          "S3": 10.622643714933163,
+          "S7": 3.3817989459173923,
+          "Ed1": 3.1095099525865493,
+          "Ed2": 2.8877347570825185,
+          "Ed3": 2.566540053609318,
+          "Ed4": 1.9833213339512707,
+          "V1": 3.3096697421547328,
+          "V2": 3.2929418170252447,
+          "V3": 1.4306641309778811,
+          "V4": 1.4756358677243655,
+          "F1": 4.137822167565389,
+          "F2": 6.21747793459938,
+          "F5": 5.027120352715735,
+          "F6": 3.4441056949198674,
+          "T1": 4.314531320810259,
+          "T2": 3.9292137363995354,
+          "T3": 2.1281814475805723,
+          "T4": 3.0750952569577437
+        }
+      },
+      "deuda|con": {
+        "n": 59,
+        "importancia_dim": {
+          "Salud": 24.96498789825303,
+          "Educación": 11.801679784861268,
+          "Economía": 25.29352187580164,
+          "Vivienda": 11.33598399960663,
+          "Entorno social": 16.080143486210797,
+          "Tiempo libre": 10.523682955266628
+        },
+        "cobertura_dim": {
+          "Economía": 78.38983050847457,
+          "Salud": 73.30508474576271,
+          "Educación": 66.10169491525424,
+          "Vivienda": 79.23728813559323,
+          "Entorno social": 74.57627118644068,
+          "Tiempo libre": 71.61016949152543
+        },
+        "opportunity_score": {
+          "Salud": 6.66438236266924,
+          "Educación": 4.000569418597039,
+          "Economía": 5.465972947736795,
+          "Vivienda": 2.3536576948335783,
+          "Entorno social": 4.088172072765457,
+          "Tiempo libre": 2.987655754249424
+        },
+        "importancia_item": {
+          "E1": 13.247112397050731,
+          "E2": 5.655380662222465,
+          "E3": 3.3734668729111252,
+          "E4": 3.017561943617319,
+          "S1": 5.381249548705233,
+          "S2": 5.091762691410192,
+          "S3": 9.649806660330345,
+          "S7": 4.84216899780726,
+          "Ed1": 3.9720411644955633,
+          "Ed2": 3.370244329795318,
+          "Ed3": 2.2034864696783933,
+          "Ed4": 2.255907820891994,
+          "V1": 4.966817371327926,
+          "V2": 3.37031445607848,
+          "V3": 1.4878647070900983,
+          "V4": 1.510987465110124,
+          "F1": 3.5496346087741415,
+          "F2": 7.095460232232341,
+          "F5": 3.272572841322615,
+          "F6": 2.162475803881701,
+          "T1": 4.091682892301087,
+          "T2": 2.522957983530179,
+          "T3": 2.171513009522954,
+          "T4": 1.7375290699124066
+        }
+      }
+    }
+  },
+  "Total_A": {
+    "label": "Total · Jóvenes independientes",
+    "baseline": {
+      "n": 843,
+      "importancia_dim": {
+        "Salud": 17.98159546839959,
+        "Educación": 22.549571183747027,
+        "Economía": 16.81131767550393,
+        "Vivienda": 14.170639842560842,
+        "Entorno social": 14.5271274692402,
+        "Tiempo libre": 13.959748360548407
+      },
+      "cobertura_dim": {
+        "Economía": 69.45432977461448,
+        "Salud": 65.65836298932385,
+        "Educación": 66.96322657176749,
+        "Vivienda": 65.86595492289442,
+        "Entorno social": 65.15421115065243,
+        "Tiempo libre": 64.08659549228945
+      },
+      "opportunity_score": {
+        "Salud": 6.175174244485979,
+        "Educación": 7.449650741012511,
+        "Economía": 5.135129657701378,
+        "Vivienda": 4.837012591574001,
+        "Entorno social": 5.0620921638070095,
+        "Tiempo libre": 5.013420896982242
+      },
+      "importancia_item": {
+        "E1": 7.913894527159846,
+        "E2": 3.432371330401724,
+        "E3": 2.382702235733933,
+        "E4": 3.0823495822084253,
+        "S1": 4.291469486224951,
+        "S2": 3.707390332107869,
+        "S3": 5.9214080901406225,
+        "S7": 4.061327559926149,
+        "Ed1": 6.9269849490570525,
+        "Ed2": 5.173541596390757,
+        "Ed3": 4.914432480816443,
+        "Ed4": 5.534612157482774,
+        "V1": 5.877542479272535,
+        "V2": 3.737389057561341,
+        "V3": 1.7508581235762224,
+        "V4": 2.8048501821507448,
+        "F1": 3.91398759789524,
+        "F2": 4.231366538309203,
+        "F5": 3.414234819397346,
+        "F6": 2.967538513638411,
+        "T1": 4.080086370154671,
+        "T2": 4.249031659694869,
+        "T3": 2.590455358570405,
+        "T4": 3.040174972128461
+      }
+    },
+    "subgroups": {
+      "genero|F": {
+        "n": 435,
+        "importancia_dim": {
+          "Salud": 18.140414678680273,
+          "Educación": 22.863703440239114,
+          "Economía": 17.037554790231557,
+          "Vivienda": 15.198907575230134,
+          "Entorno social": 13.563352150538952,
+          "Tiempo libre": 13.196067365079976
+        },
+        "cobertura_dim": {
+          "Economía": 70.22988505747126,
+          "Salud": 65.97701149425286,
+          "Educación": 67.81609195402298,
+          "Vivienda": 67.24137931034483,
+          "Entorno social": 65.97701149425286,
+          "Tiempo libre": 64.59770114942529
+        },
+        "opportunity_score": {
+          "Salud": 6.1719112010222545,
+          "Educación": 7.35843329111144,
+          "Economía": 5.072099644448245,
+          "Vivienda": 4.978952481540905,
+          "Entorno social": 4.614657743171874,
+          "Tiempo libre": 4.671711205108773
+        },
+        "importancia_item": {
+          "E1": 8.059881874393888,
+          "E2": 3.6503367078910185,
+          "E3": 2.2654064490194274,
+          "E4": 3.061929758927224,
+          "S1": 4.191145512788451,
+          "S2": 4.082105611092114,
+          "S3": 5.857554173755098,
+          "S7": 4.00960938104461,
+          "Ed1": 7.211519907864639,
+          "Ed2": 4.950117127545026,
+          "Ed3": 4.9900368241898665,
+          "Ed4": 5.71202958063958,
+          "V1": 6.586458272665641,
+          "V2": 3.9006147232358437,
+          "V3": 1.7999920167706658,
+          "V4": 2.9118425625579816,
+          "F1": 3.5486426711417414,
+          "F2": 4.081586700149567,
+          "F5": 3.2592522915662845,
+          "F6": 2.673870487681359,
+          "T1": 3.692557908147795,
+          "T2": 4.241666203702678,
+          "T3": 2.208610453505511,
+          "T4": 3.053232799723992
+        }
+      },
+      "genero|M": {
+        "n": 408,
+        "importancia_dim": {
+          "Salud": 17.766525117576382,
+          "Educación": 22.13591171999963,
+          "Economía": 16.552284688740244,
+          "Vivienda": 13.18758432982338,
+          "Entorno social": 15.530777881848522,
+          "Tiempo libre": 14.826916262011855
+        },
+        "cobertura_dim": {
+          "Economía": 68.62745098039215,
+          "Salud": 65.31862745098039,
+          "Educación": 66.05392156862744,
+          "Vivienda": 64.39950980392157,
+          "Entorno social": 64.27696078431373,
+          "Tiempo libre": 63.541666666666664
+        },
+        "opportunity_score": {
+          "Salud": 6.161674765041811,
+          "Educación": 7.514273953970463,
+          "Economía": 5.1928736278400764,
+          "Vivienda": 4.694844666438348,
+          "Entorno social": 5.548065873233877,
+          "Tiempo libre": 5.405646553858489
+        },
+        "importancia_item": {
+          "E1": 7.770245649989533,
+          "E2": 3.1987821271226053,
+          "E3": 2.480088216285335,
+          "E4": 3.1031686953427697,
+          "S1": 4.380357723963255,
+          "S2": 3.3434925742055226,
+          "S3": 5.9411442579165765,
+          "S7": 4.101530561491027,
+          "Ed1": 6.58451281122183,
+          "Ed2": 5.389116863092219,
+          "Ed3": 4.827125451093292,
+          "Ed4": 5.335156594592288,
+          "V1": 5.254274272382915,
+          "V2": 3.5558314315236443,
+          "V3": 1.6916558168612053,
+          "V4": 2.685822809055615,
+          "F1": 4.30237875295015,
+          "F2": 4.385569665377793,
+          "F5": 3.5707832331056433,
+          "F6": 3.272046230414934,
+          "T1": 4.513746493912914,
+          "T2": 4.233279680823802,
+          "T3": 3.0576868065306075,
+          "T4": 3.022203280744529
+        }
+      },
+      "edad|18-25": {
+        "n": 395,
+        "importancia_dim": {
+          "Salud": 16.999750582940997,
+          "Educación": 24.591744965309832,
+          "Economía": 16.48403162517611,
+          "Vivienda": 15.074216024013635,
+          "Entorno social": 13.475529289808778,
+          "Tiempo libre": 13.374727512750637
+        },
+        "cobertura_dim": {
+          "Economía": 66.32911392405063,
+          "Salud": 63.22784810126583,
+          "Educación": 67.59493670886076,
+          "Vivienda": 61.962025316455694,
+          "Entorno social": 63.10126582278481,
+          "Tiempo libre": 61.139240506329116
+        },
+        "opportunity_score": {
+          "Salud": 6.251174106765012,
+          "Educación": 7.9689705204042,
+          "Economía": 5.550319509236513,
+          "Vivienda": 5.7339264749570855,
+          "Entorno social": 4.972299731619314,
+          "Tiempo libre": 5.197520691663854
+        },
+        "importancia_item": {
+          "E1": 7.587592621017801,
+          "E2": 3.5547985385677063,
+          "E3": 2.370057070763702,
+          "E4": 2.971583394826903,
+          "S1": 3.9335007022199275,
+          "S2": 3.5779897713045425,
+          "S3": 5.353004851743751,
+          "S7": 4.135255257672776,
+          "Ed1": 7.645877685302933,
+          "Ed2": 5.423981880097275,
+          "Ed3": 5.351512412492203,
+          "Ed4": 6.170372987417423,
+          "V1": 6.329646195801926,
+          "V2": 3.9220341981928204,
+          "V3": 1.712790032372869,
+          "V4": 3.1097455976460195,
+          "F1": 3.796104540346138,
+          "F2": 3.7934649393727122,
+          "F5": 3.3567446079979595,
+          "F6": 2.529215202091967,
+          "T1": 3.4877578149395934,
+          "T2": 4.630493042647362,
+          "T3": 2.3529823432929597,
+          "T4": 2.9034943118707237
+        }
+      },
+      "edad|26-35": {
+        "n": 341,
+        "importancia_dim": {
+          "Salud": 18.55828426170846,
+          "Educación": 21.591704916563764,
+          "Economía": 16.33725959621567,
+          "Vivienda": 13.69411448545796,
+          "Entorno social": 15.28981140872397,
+          "Tiempo libre": 14.528825331330184
+        },
+        "cobertura_dim": {
+          "Economía": 71.8475073313783,
+          "Salud": 67.88856304985337,
+          "Educación": 67.52199413489735,
+          "Vivienda": 69.06158357771261,
+          "Entorno social": 66.93548387096774,
+          "Tiempo libre": 66.42228739002933
+        },
+        "opportunity_score": {
+          "Salud": 5.959331749727496,
+          "Educación": 7.012555189177235,
+          "Economía": 4.599345810078313,
+          "Vivienda": 4.2367421648557615,
+          "Entorno social": 5.05550215933615,
+          "Tiempo libre": 4.878447215358669
+        },
+        "importancia_item": {
+          "E1": 7.647667094690412,
+          "E2": 3.1813284798555963,
+          "E3": 2.3324147462540603,
+          "E4": 3.1758492754156022,
+          "S1": 4.592307701289351,
+          "S2": 3.549321113180628,
+          "S3": 6.295055955279709,
+          "S7": 4.121599491958775,
+          "Ed1": 6.38457265111408,
+          "Ed2": 5.074704913703269,
+          "Ed3": 4.612254320229258,
+          "Ed4": 5.5201730315171575,
+          "V1": 5.628006680973447,
+          "V2": 3.820747729071409,
+          "V3": 1.7843535494128413,
+          "V4": 2.4610065260002627,
+          "F1": 3.870288535188898,
+          "F2": 4.651337994977336,
+          "F5": 3.2924635503084847,
+          "F6": 3.475721328249251,
+          "T1": 4.58983941502545,
+          "T2": 4.185313154205532,
+          "T3": 2.6879074530082114,
+          "T4": 3.06576530909099
+        }
+      },
+      "edad|36-45": {
+        "n": 107,
+        "importancia_dim": {
+          "Salud": 19.573292497416652,
+          "Educación": 18.59946598662352,
+          "Economía": 19.287689562565063,
+          "Vivienda": 12.21106842595498,
+          "Entorno social": 16.00897656373604,
+          "Tiempo libre": 14.319506963703757
+        },
+        "cobertura_dim": {
+          "Economía": 73.36448598130842,
+          "Salud": 67.5233644859813,
+          "Educación": 62.850467289719624,
+          "Vivienda": 70.09345794392523,
+          "Entorno social": 67.05607476635514,
+          "Tiempo libre": 67.5233644859813
+        },
+        "opportunity_score": {
+          "Salud": 6.356746862478773,
+          "Educación": 6.909614700638177,
+          "Economía": 5.1373752573187295,
+          "Vivienda": 3.651908314304294,
+          "Entorno social": 5.2739852698289305,
+          "Tiempo libre": 4.650494084006594
+        },
+        "importancia_item": {
+          "E1": 9.993125421763715,
+          "E2": 3.756965863146632,
+          "E3": 2.4838983748202246,
+          "E4": 3.0536999028344924,
+          "S1": 4.647104067789231,
+          "S2": 4.554681226505637,
+          "S3": 6.872588981045917,
+          "S7": 3.498918222075865,
+          "Ed1": 6.180492361951453,
+          "Ed2": 4.636690754366208,
+          "Ed3": 4.118517650991181,
+          "Ed4": 3.66376521931468,
+          "V1": 4.907267514283613,
+          "V2": 2.721753444539397,
+          "V3": 1.6839322511154646,
+          "V4": 2.8981152160165076,
+          "F1": 4.423087316876633,
+          "F2": 4.60894380511574,
+          "F5": 3.9534692003772665,
+          "F6": 3.0234762413664,
+          "T1": 4.738798804444751,
+          "T2": 3.061519095066213,
+          "T3": 3.178676029968144,
+          "T4": 3.340513034224651
+        }
+      },
+      "edad|46-55": {
+        "n": 0,
+        "muestra_insuficiente": true
+      },
+      "edad|56+": {
+        "n": 0,
+        "muestra_insuficiente": true
+      },
+      "ahorro|si": {
+        "n": 766,
+        "importancia_dim": {
+          "Salud": 17.718438206329346,
+          "Educación": 22.954144885595227,
+          "Economía": 16.808893127014276,
+          "Vivienda": 13.99737311793306,
+          "Entorno social": 14.574208111040711,
+          "Tiempo libre": 13.946942552087394
+        },
+        "cobertura_dim": {
+          "Economía": 70.2023498694517,
+          "Salud": 66.28590078328982,
+          "Educación": 67.59138381201043,
+          "Vivienda": 66.31853785900783,
+          "Entorno social": 65.37206266318537,
+          "Tiempo libre": 64.3603133159269
+        },
+        "opportunity_score": {
+          "Salud": 5.973611836533359,
+          "Educación": 7.439120715207594,
+          "Economía": 5.008655164805494,
+          "Vivienda": 4.714519927450039,
+          "Entorno social": 5.046747652028133,
+          "Tiempo libre": 4.970646627571616
+        },
+        "importancia_item": {
+          "E1": 8.017328526951744,
+          "E2": 3.384233933011691,
+          "E3": 2.337217865175877,
+          "E4": 3.070112801874965,
+          "S1": 4.166184207665526,
+          "S2": 3.6829338684812094,
+          "S3": 5.889387710178886,
+          "S7": 3.979932420003723,
+          "Ed1": 7.247555655969058,
+          "Ed2": 5.166265840684307,
+          "Ed3": 4.897604891996009,
+          "Ed4": 5.642718496945854,
+          "V1": 5.786965810763334,
+          "V2": 3.67595454384864,
+          "V3": 1.7743510985501265,
+          "V4": 2.760101664770959,
+          "F1": 4.035404450675639,
+          "F2": 4.373238782283566,
+          "F5": 3.320691861809805,
+          "F6": 2.8448730162717024,
+          "T1": 4.123722837965468,
+          "T2": 4.183233773529407,
+          "T3": 2.590811824881601,
+          "T4": 3.0491741157109176
+        }
+      },
+      "ahorro|no": {
+        "n": 77,
+        "importancia_dim": {
+          "Salud": 20.447009698361498,
+          "Educación": 18.747284210296975,
+          "Economía": 16.473239088931724,
+          "Vivienda": 15.640284321907448,
+          "Entorno social": 14.91266011714523,
+          "Tiempo libre": 13.779522563357137
+        },
+        "cobertura_dim": {
+          "Economía": 62.01298701298701,
+          "Salud": 59.41558441558441,
+          "Educación": 60.71428571428571,
+          "Vivienda": 61.36363636363637,
+          "Entorno social": 62.98701298701299,
+          "Tiempo libre": 61.36363636363637
+        },
+        "opportunity_score": {
+          "Salud": 8.298299390568792,
+          "Educación": 7.365004511188098,
+          "Economía": 6.257691472094194,
+          "Vivienda": 6.042837124373332,
+          "Entorno social": 5.519620952449857,
+          "Tiempo libre": 5.3239064449334395
+        },
+        "importancia_item": {
+          "E1": 6.875870927176557,
+          "E2": 3.826758507609609,
+          "E3": 2.7553113938663354,
+          "E4": 3.0152982602792213,
+          "S1": 5.756110711639216,
+          "S2": 3.754481570307427,
+          "S3": 6.065205435120366,
+          "S7": 4.871211981294491,
+          "Ed1": 4.400175124843968,
+          "Ed2": 5.158524460047371,
+          "Ed3": 4.886645431663815,
+          "Ed4": 4.301939193741821,
+          "V1": 6.745844446638925,
+          "V2": 4.320656186998032,
+          "V3": 1.4329504707043261,
+          "V4": 3.1408332175661657,
+          "F1": 2.8010031735405136,
+          "F2": 2.9728545258327173,
+          "F5": 4.42228673067443,
+          "F6": 4.716515687097569,
+          "T1": 3.5269438506455537,
+          "T2": 5.009740478032936,
+          "T3": 2.43034978159665,
+          "T4": 2.8124884530819965
+        }
+      },
+      "deuda|sin": {
+        "n": 640,
+        "importancia_dim": {
+          "Salud": 17.707459848911668,
+          "Educación": 24.28135118220984,
+          "Economía": 16.009510578084363,
+          "Vivienda": 13.903347370614359,
+          "Entorno social": 14.251388935439133,
+          "Tiempo libre": 13.846942084740641
+        },
+        "cobertura_dim": {
+          "Economía": 68.9453125,
+          "Salud": 65.5859375,
+          "Educación": 66.9921875,
+          "Vivienda": 65.15625,
+          "Entorno social": 64.921875,
+          "Tiempo libre": 63.4765625
+        },
+        "opportunity_score": {
+          "Salud": 6.093856299566867,
+          "Educación": 8.014742870690357,
+          "Economía": 4.9717034803035425,
+          "Vivienda": 4.84444759944844,
+          "Entorno social": 4.999120025009509,
+          "Tiempo libre": 5.057379237981445
+        },
+        "importancia_item": {
+          "E1": 7.841244467032532,
+          "E2": 3.2526963871098253,
+          "E3": 2.2017601131458697,
+          "E4": 2.713809610796137,
+          "S1": 4.231064438573236,
+          "S2": 3.4808584022358806,
+          "S3": 5.905720932042337,
+          "S7": 4.089816076060215,
+          "Ed1": 7.442546448589075,
+          "Ed2": 5.54546967100264,
+          "Ed3": 5.132661500563992,
+          "Ed4": 6.160673562054134,
+          "V1": 5.639140933718227,
+          "V2": 3.7552004157046412,
+          "V3": 1.714642480836347,
+          "V4": 2.7943635403551443,
+          "F1": 3.7693731644532957,
+          "F2": 4.111894599063304,
+          "F5": 3.4780269124169214,
+          "F6": 2.8920942595056105,
+          "T1": 4.094150247753882,
+          "T2": 4.107012044284335,
+          "T3": 2.5741131793792635,
+          "T4": 3.07166661332316
+        }
+      },
+      "deuda|con": {
+        "n": 203,
+        "importancia_dim": {
+          "Salud": 18.67079335003326,
+          "Educación": 17.83965200226318,
+          "Economía": 19.49794419824346,
+          "Vivienda": 14.777500260247761,
+          "Entorno social": 15.197911896265799,
+          "Tiempo libre": 14.016198292946537
+        },
+        "cobertura_dim": {
+          "Economía": 71.05911330049261,
+          "Salud": 65.88669950738915,
+          "Educación": 66.87192118226602,
+          "Vivienda": 68.10344827586206,
+          "Entorno social": 65.88669950738915,
+          "Tiempo libre": 66.00985221674877
+        },
+        "opportunity_score": {
+          "Salud": 6.369223839851249,
+          "Educación": 5.909933976119203,
+          "Economía": 5.642877939146813,
+          "Vivienda": 4.713513014044545,
+          "Entorno social": 5.184509353775403,
+          "Tiempo libre": 4.764126513366064
+        },
+        "importancia_item": {
+          "E1": 8.031804255904715,
+          "E2": 3.982795842122017,
+          "E3": 2.953009078251824,
+          "E4": 4.530335021964902,
+          "S1": 4.370272791160346,
+          "S2": 4.4858085759811965,
+          "S3": 5.899033568948239,
+          "S7": 3.9156784139434797,
+          "Ed1": 5.54140817659254,
+          "Ed2": 4.133502286283814,
+          "Ed3": 4.2483651495890005,
+          "Ed4": 3.916376389797825,
+          "V1": 6.55450784916657,
+          "V2": 3.600680673894125,
+          "V3": 1.8349386507813874,
+          "V4": 2.7873730864056796,
+          "F1": 4.316763455517986,
+          "F2": 4.584320389503088,
+          "F5": 3.164101773443795,
+          "F6": 3.1327262778009306,
+          "T1": 3.9577641511677997,
+          "T2": 4.642065799827138,
+          "T3": 2.5552886977761062,
+          "T4": 2.8610796441754935
+        }
+      }
+    }
+  },
+  "Total_B": {
+    "label": "Total · Nido vacío",
+    "baseline": {
+      "n": 677,
+      "importancia_dim": {
+        "Salud": 24.64918963646364,
+        "Educación": 13.385681634224508,
+        "Economía": 19.773479090222004,
+        "Vivienda": 10.921469202776109,
+        "Entorno social": 17.21324204723385,
+        "Tiempo libre": 14.056938389079875
+      },
+      "cobertura_dim": {
+        "Economía": 74.70457902511079,
+        "Salud": 70.97488921713442,
+        "Educación": 61.92762186115214,
+        "Vivienda": 77.14180206794683,
+        "Entorno social": 68.79615952732644,
+        "Tiempo libre": 68.38995568685377
+      },
+      "opportunity_score": {
+        "Salud": 7.154454599062193,
+        "Educación": 5.096247328244265,
+        "Economía": 5.00178477725335,
+        "Vivienda": 2.4964510474587924,
+        "Entorno social": 5.3711925885940195,
+        "Tiempo libre": 4.443404453859813
+      },
+      "importancia_item": {
+        "E1": 11.193902970467919,
+        "E2": 3.877834127341261,
+        "E3": 1.914116532452809,
+        "E4": 2.7876254599600143,
+        "S1": 6.131441447903847,
+        "S2": 5.108614241436483,
+        "S3": 9.181096668348369,
+        "S7": 4.228037278774943,
+        "Ed1": 4.108886578302799,
+        "Ed2": 3.821528155700555,
+        "Ed3": 2.680290564523194,
+        "Ed4": 2.7749763356979598,
+        "V1": 4.259557610938543,
+        "V2": 3.4354993189321315,
+        "V3": 1.3904311966017637,
+        "V4": 1.835981076303671,
+        "F1": 4.6690903680082725,
+        "F2": 5.390129479741977,
+        "F5": 3.3595025997974113,
+        "F6": 3.7945195996861916,
+        "T1": 4.2199017831877494,
+        "T2": 4.374941784756347,
+        "T3": 2.375015796813747,
+        "T4": 3.0870790243220307
+      }
+    },
+    "subgroups": {
+      "genero|F": {
+        "n": 361,
+        "importancia_dim": {
+          "Salud": 25.79098984221189,
+          "Educación": 12.266828432004857,
+          "Economía": 18.45842181195678,
+          "Vivienda": 11.059261181198375,
+          "Entorno social": 18.484833787093805,
+          "Tiempo libre": 13.939664945534288
+        },
+        "cobertura_dim": {
+          "Economía": 72.71468144044321,
+          "Salud": 70.42936288088643,
+          "Educación": 60.87257617728532,
+          "Vivienda": 77.14681440443213,
+          "Entorno social": 67.72853185595568,
+          "Tiempo libre": 67.86703601108033
+        },
+        "opportunity_score": {
+          "Salud": 7.626560015667921,
+          "Educación": 4.799693950195806,
+          "Economía": 5.03643919245912,
+          "Vivienda": 2.527393483237855,
+          "Entorno social": 5.965327247081519,
+          "Tiempo libre": 4.479227517124592
+        },
+        "importancia_item": {
+          "E1": 10.09510990523446,
+          "E2": 3.966348152938303,
+          "E3": 1.654570243361677,
+          "E4": 2.7423935104223376,
+          "S1": 6.273633988304848,
+          "S2": 5.010062794282282,
+          "S3": 10.153250647993278,
+          "S7": 4.354042411631478,
+          "Ed1": 3.894233002206708,
+          "Ed2": 3.4721277676287334,
+          "Ed3": 2.495589920451509,
+          "Ed4": 2.4048777417179057,
+          "V1": 4.285001182329643,
+          "V2": 3.4812250512543232,
+          "V3": 1.373964971095605,
+          "V4": 1.9190699765188037,
+          "F1": 5.0659696485344305,
+          "F2": 5.877692466164921,
+          "F5": 3.5257014359713046,
+          "F6": 4.015470236423152,
+          "T1": 4.345874269041861,
+          "T2": 4.098038368817038,
+          "T3": 2.4466925950862177,
+          "T4": 3.049059712589171
+        }
+      },
+      "genero|M": {
+        "n": 316,
+        "importancia_dim": {
+          "Salud": 23.443992359372906,
+          "Educación": 14.650767905025601,
+          "Economía": 21.374568642881837,
+          "Vivienda": 10.67673351307196,
+          "Entorno social": 15.771935849253625,
+          "Tiempo libre": 14.082001730394081
+        },
+        "cobertura_dim": {
+          "Economía": 76.97784810126582,
+          "Salud": 71.59810126582279,
+          "Educación": 63.13291139240506,
+          "Vivienda": 77.13607594936708,
+          "Entorno social": 70.01582278481013,
+          "Tiempo libre": 68.9873417721519
+        },
+        "opportunity_score": {
+          "Salud": 6.658538969157336,
+          "Educación": 5.401311585238869,
+          "Economía": 4.920885660663461,
+          "Vivienda": 2.4411202415172455,
+          "Entorno social": 4.729085195306269,
+          "Tiempo libre": 4.3672030682867735
+        },
+        "importancia_item": {
+          "E1": 12.572831753507968,
+          "E2": 3.757052945610432,
+          "E3": 2.2340910264194087,
+          "E4": 2.810592917344029,
+          "S1": 5.950912293119721,
+          "S2": 5.181937508892219,
+          "S3": 8.240010655593373,
+          "S7": 4.0711319017675915,
+          "Ed1": 4.338264860457931,
+          "Ed2": 4.221278865807899,
+          "Ed3": 2.890789884613486,
+          "Ed4": 3.2004342941462856,
+          "V1": 4.188897885540491,
+          "V2": 3.3625845250628403,
+          "V3": 1.3881418188731192,
+          "V4": 1.7371092835955104,
+          "F1": 4.218257311636328,
+          "F2": 4.867925837028917,
+          "F5": 3.1675383183119883,
+          "F6": 3.5182143822763905,
+          "T1": 4.040758434790115,
+          "T2": 4.675995633581605,
+          "T3": 2.2736301484348127,
+          "T4": 3.0916175135875483
+        }
+      },
+      "edad|18-25": {
+        "n": 0,
+        "muestra_insuficiente": true
+      },
+      "edad|26-35": {
+        "n": 0,
+        "muestra_insuficiente": true
+      },
+      "edad|36-45": {
+        "n": 140,
+        "importancia_dim": {
+          "Salud": 23.438927268340457,
+          "Educación": 15.52328358934202,
+          "Economía": 20.66285278201354,
+          "Vivienda": 12.105968372802565,
+          "Entorno social": 15.585554759581354,
+          "Tiempo libre": 12.683413227920067
+        },
+        "cobertura_dim": {
+          "Economía": 74.46428571428572,
+          "Salud": 68.92857142857143,
+          "Educación": 64.28571428571429,
+          "Vivienda": 73.92857142857143,
+          "Entorno social": 66.78571428571428,
+          "Tiempo libre": 67.67857142857143
+        },
+        "opportunity_score": {
+          "Salud": 7.282809544091499,
+          "Educación": 5.5440298533364345,
+          "Economía": 5.27640704969274,
+          "Vivienda": 3.1561988971949537,
+          "Entorno social": 5.176630688003808,
+          "Tiempo libre": 4.0994603468813064
+        },
+        "importancia_item": {
+          "E1": 8.999071473169247,
+          "E2": 5.053767882514663,
+          "E3": 2.8930621139564527,
+          "E4": 3.716951312373181,
+          "S1": 6.574488612790579,
+          "S2": 5.111540470922211,
+          "S3": 7.070223381395219,
+          "S7": 4.682674803232449,
+          "Ed1": 4.8576305423244905,
+          "Ed2": 3.998579586000967,
+          "Ed3": 3.2402489429614567,
+          "Ed4": 3.426824518055104,
+          "V1": 5.0493240305918645,
+          "V2": 3.0089688180089937,
+          "V3": 1.5045480919711316,
+          "V4": 2.543127432230574,
+          "F1": 3.865893249539496,
+          "F2": 4.382778722950749,
+          "F5": 3.523845250136089,
+          "F6": 3.8130375369550205,
+          "T1": 3.688492845392716,
+          "T2": 3.865947385861242,
+          "T3": 2.1107549489622155,
+          "T4": 3.0182180477038933
+        }
+      },
+      "edad|46-55": {
+        "n": 338,
+        "importancia_dim": {
+          "Salud": 23.46688285596519,
+          "Educación": 14.161412723421027,
+          "Economía": 19.046152575291664,
+          "Vivienda": 11.77345653757628,
+          "Entorno social": 16.700313485561708,
+          "Tiempo libre": 14.85178182218413
+        },
+        "cobertura_dim": {
+          "Economía": 75.8136094674556,
+          "Salud": 72.11538461538461,
+          "Educación": 61.68639053254438,
+          "Vivienda": 77.88461538461537,
+          "Entorno social": 69.30473372781066,
+          "Tiempo libre": 69.15680473372781
+        },
+        "opportunity_score": {
+          "Salud": 6.543650027144139,
+          "Educación": 5.425748365926103,
+          "Economía": 4.606576843284302,
+          "Vivienda": 2.60374519581014,
+          "Entorno social": 5.126205692683512,
+          "Tiempo libre": 4.58076406793697
+        },
+        "importancia_item": {
+          "E1": 11.118827114739696,
+          "E2": 3.5590145960944586,
+          "E3": 1.87773632185145,
+          "E4": 2.49057454260606,
+          "S1": 5.656476557881365,
+          "S2": 4.5090540152663685,
+          "S3": 9.032076584209861,
+          "S7": 4.2692756986075935,
+          "Ed1": 4.308554593773301,
+          "Ed2": 4.155791622667204,
+          "Ed3": 2.6805012207581873,
+          "Ed4": 3.016565286222334,
+          "V1": 4.938029301024552,
+          "V2": 3.7604578530110726,
+          "V3": 1.3789207884046448,
+          "V4": 1.69604859513601,
+          "F1": 4.806202554833669,
+          "F2": 5.324693157206717,
+          "F5": 2.961866402642346,
+          "F6": 3.607551370878978,
+          "T1": 4.538407445374556,
+          "T2": 4.495640673026249,
+          "T3": 2.557913410999738,
+          "T4": 3.259820292783587
+        }
+      },
+      "edad|56+": {
+        "n": 199,
+        "importancia_dim": {
+          "Salud": 27.681411791793458,
+          "Educación": 10.572492074204762,
+          "Economía": 20.610580832778407,
+          "Vivienda": 8.848771624496322,
+          "Entorno social": 19.04905778203184,
+          "Tiempo libre": 13.237685894695213
+        },
+        "cobertura_dim": {
+          "Economía": 72.98994974874373,
+          "Salud": 70.47738693467338,
+          "Educación": 60.678391959798994,
+          "Vivienda": 78.14070351758795,
+          "Entorno social": 69.34673366834171,
+          "Tiempo libre": 67.58793969849246
+        },
+        "opportunity_score": {
+          "Salud": 8.17227609431088,
+          "Educación": 4.157273893500114,
+          "Economía": 5.566928240009243,
+          "Vivienda": 1.9342792244502,
+          "Entorno social": 5.8391584155977,
+          "Tiempo libre": 4.29060673471277
+        },
+        "importancia_item": {
+          "E1": 12.986215108876085,
+          "E2": 3.5861640550634517,
+          "E3": 1.3963507166056086,
+          "E4": 2.6418509522332605,
+          "S1": 6.43178673528576,
+          "S2": 6.234041552428652,
+          "S3": 11.299187817050257,
+          "S7": 3.716395687028791,
+          "Ed1": 3.25438995835788,
+          "Ed2": 3.0685615526924797,
+          "Ed3": 2.2684949699051447,
+          "Ed4": 1.981045593249258,
+          "V1": 2.8734026577250353,
+          "V2": 3.119695955763761,
+          "V3": 1.263601368969122,
+          "V4": 1.5920716420384036,
+          "F1": 4.930514322187404,
+          "F2": 6.2274821101131215,
+          "F5": 3.9822958887408952,
+          "F6": 3.9087654609904208,
+          "T1": 3.8956388034355673,
+          "T2": 4.45634762448957,
+          "T3": 2.163237846978442,
+          "T4": 2.7224616197916336
+        }
+      },
+      "ahorro|si": {
+        "n": 579,
+        "importancia_dim": {
+          "Salud": 24.630744453479515,
+          "Educación": 13.579963632872547,
+          "Economía": 20.379748751286634,
+          "Vivienda": 10.543791511577062,
+          "Entorno social": 16.850920220729964,
+          "Tiempo libre": 14.01483143005428
+        },
+        "cobertura_dim": {
+          "Economía": 76.59758203799653,
+          "Salud": 72.45250431778929,
+          "Educación": 63.773747841105354,
+          "Vivienda": 78.28151986183074,
+          "Entorno social": 69.77547495682211,
+          "Tiempo libre": 69.68911917098445
+        },
+        "opportunity_score": {
+          "Salud": 6.785153264818623,
+          "Educación": 4.9195118687305985,
+          "Economía": 4.76935398238228,
+          "Vivienda": 2.289951265251841,
+          "Entorno social": 5.093110602120456,
+          "Tiempo libre": 4.248018853151167
+        },
+        "importancia_item": {
+          "E1": 12.047126183788912,
+          "E2": 3.7401399212384954,
+          "E3": 1.8553183361683705,
+          "E4": 2.7371643100908583,
+          "S1": 6.021331995227152,
+          "S2": 5.0564566357536425,
+          "S3": 9.048852248992306,
+          "S7": 4.504103573506413,
+          "Ed1": 4.211673353007496,
+          "Ed2": 3.7555167615673324,
+          "Ed3": 2.7452820610791773,
+          "Ed4": 2.867491457218542,
+          "V1": 4.171790661861413,
+          "V2": 3.193754362382576,
+          "V3": 1.386084612335382,
+          "V4": 1.792161874997691,
+          "F1": 4.595322435423299,
+          "F2": 5.2835705076973785,
+          "F5": 3.276334118575449,
+          "F6": 3.6956931590338375,
+          "T1": 3.958269866268884,
+          "T2": 4.506257775397072,
+          "T3": 2.4860327241932905,
+          "T4": 3.064271064195033
+        }
+      },
+      "ahorro|no": {
+        "n": 98,
+        "importancia_dim": {
+          "Salud": 24.836219177359197,
+          "Educación": 11.91075356977781,
+          "Economía": 16.846409755633445,
+          "Vivienda": 13.131222918338025,
+          "Entorno social": 18.94298388301557,
+          "Tiempo libre": 14.332410695875954
+        },
+        "cobertura_dim": {
+          "Economía": 63.52040816326531,
+          "Salud": 62.244897959183675,
+          "Educación": 51.02040816326531,
+          "Vivienda": 70.40816326530613,
+          "Entorno social": 63.01020408163265,
+          "Tiempo libre": 60.71428571428571
+        },
+        "opportunity_score": {
+          "Salud": 9.376939893492757,
+          "Educación": 5.8338384831564785,
+          "Economía": 6.145501517998935,
+          "Vivienda": 3.885770047263292,
+          "Entorno social": 7.0069710791766795,
+          "Tiempo libre": 5.630589916236983
+        },
+        "importancia_item": {
+          "E1": 7.012761821535651,
+          "E2": 4.636505647773557,
+          "E3": 2.1865605711528433,
+          "E4": 3.010581715171395,
+          "S1": 6.763451871858786,
+          "S2": 5.2250814279669155,
+          "S3": 9.989617849626752,
+          "S7": 2.8580680279067447,
+          "Ed1": 3.381356424668385,
+          "Ed2": 4.082653915519275,
+          "Ed3": 2.309327412827811,
+          "Ed4": 2.1374158167623376,
+          "V1": 4.6204613881945145,
+          "V2": 5.13221955526353,
+          "V3": 1.3858943847531897,
+          "V4": 1.99264759012679,
+          "F1": 5.024803941252873,
+          "F2": 5.963131223139038,
+          "F5": 3.7084468581184615,
+          "F6": 4.246601860505201,
+          "T1": 5.961683673465054,
+          "T2": 3.5084575821689112,
+          "T3": 1.7277516328236906,
+          "T4": 3.1345178074182973
+        }
+      },
+      "deuda|sin": {
+        "n": 458,
+        "importancia_dim": {
+          "Salud": 25.097049027725987,
+          "Educación": 13.762789104549189,
+          "Economía": 19.43176937536022,
+          "Vivienda": 10.07213208489622,
+          "Entorno social": 17.67781535247841,
+          "Tiempo libre": 13.95844505498996
+        },
+        "cobertura_dim": {
+          "Economía": 76.2008733624454,
+          "Salud": 72.0524017467249,
+          "Educación": 63.75545851528385,
+          "Vivienda": 78.43886462882097,
+          "Entorno social": 69.05021834061135,
+          "Tiempo libre": 68.83187772925764
+        },
+        "opportunity_score": {
+          "Salud": 7.014022435696345,
+          "Educación": 4.988259806452326,
+          "Economía": 4.624591401559529,
+          "Vivienda": 2.171666033588431,
+          "Entorno social": 5.471245253741955,
+          "Tiempo libre": 4.350585221833661
+        },
+        "importancia_item": {
+          "E1": 11.906187190696855,
+          "E2": 3.569609864141301,
+          "E3": 1.5287506461857197,
+          "E4": 2.4272216743363444,
+          "S1": 6.388373067064484,
+          "S2": 5.007420505217248,
+          "S3": 9.808431820124476,
+          "S7": 3.8928236353197794,
+          "Ed1": 4.1120369765102245,
+          "Ed2": 3.9206435443082057,
+          "Ed3": 2.884958964905371,
+          "Ed4": 2.845149618825387,
+          "V1": 3.736189745437691,
+          "V2": 3.3692674736954404,
+          "V3": 1.2499207048555336,
+          "V4": 1.7167541609075534,
+          "F1": 4.794476883383079,
+          "F2": 5.7031140600235535,
+          "F5": 3.3462666351567902,
+          "F6": 3.833957773914988,
+          "T1": 4.050985550033241,
+          "T2": 4.42352504424524,
+          "T3": 2.22679485894418,
+          "T4": 3.257139601767299
+        }
+      },
+      "deuda|con": {
+        "n": 219,
+        "importancia_dim": {
+          "Salud": 23.684622196099568,
+          "Educación": 12.521958996115998,
+          "Economía": 20.95368010894186,
+          "Vivienda": 12.666139831240129,
+          "Entorno social": 16.110781380905834,
+          "Tiempo libre": 14.062817486696618
+        },
+        "cobertura_dim": {
+          "Economía": 71.57534246575342,
+          "Salud": 68.72146118721462,
+          "Educación": 58.10502283105022,
+          "Vivienda": 74.42922374429224,
+          "Entorno social": 68.2648401826484,
+          "Tiempo libre": 67.46575342465754
+        },
+        "opportunity_score": {
+          "Salud": 7.408203746268585,
+          "Educación": 5.2460718625280505,
+          "Economía": 5.956011811788269,
+          "Vivienda": 3.238830276481494,
+          "Entorno social": 5.1127822190545915,
+          "Tiempo libre": 4.575231716562255
+        },
+        "importancia_item": {
+          "E1": 9.814500208277305,
+          "E2": 4.557237168348339,
+          "E3": 2.9793736819856433,
+          "E4": 3.6025690503305707,
+          "S1": 5.597044624186541,
+          "S2": 5.224889895433864,
+          "S3": 8.018283379983538,
+          "S7": 4.844404296495627,
+          "Ed1": 4.0188850948070725,
+          "Ed2": 3.577683838297288,
+          "Ed3": 2.308648641044318,
+          "Ed4": 2.6167414219673186,
+          "V1": 5.450289335539072,
+          "V2": 3.4935848044421673,
+          "V3": 1.6775719439453212,
+          "V4": 2.0446937473135685,
+          "F1": 4.361304439157825,
+          "F2": 4.826616612442986,
+          "F5": 3.354396608559874,
+          "F6": 3.5684637207451506,
+          "T1": 4.491553869958879,
+          "T2": 4.186780961417852,
+          "T3": 2.6617108128344733,
+          "T4": 2.7227718424854146
+        }
+      }
+    }
+  },
+  "_meta": {
+    "metodo_importancia": "MNL condicional + share-of-preference (Σ=100 por subgrupo)",
+    "metodo_cobertura": "P27 Likert 1–5 → (prom−1)/4·100",
+    "metodo_opp": "imp × (1 − cob/100)",
+    "n_min_para_mnl": 50,
+    "dimensiones": [
+      "Salud",
+      "Educación",
+      "Economía",
+      "Vivienda",
+      "Entorno social",
+      "Tiempo libre"
+    ]
+  },
+  "_covariables": [
+    {
+      "key": "genero",
+      "label": "Género",
+      "levels": [
+        {
+          "key": "F",
+          "label": "Femenino"
+        },
+        {
+          "key": "M",
+          "label": "Masculino"
+        }
+      ]
+    },
+    {
+      "key": "edad",
+      "label": "Edad",
+      "levels": [
+        {
+          "key": "18-25",
+          "label": "18–25 años"
+        },
+        {
+          "key": "26-35",
+          "label": "26–35 años"
+        },
+        {
+          "key": "36-45",
+          "label": "36–45 años"
+        },
+        {
+          "key": "46-55",
+          "label": "46–55 años"
+        },
+        {
+          "key": "56+",
+          "label": "56 años +"
+        }
+      ]
+    },
+    {
+      "key": "ahorro",
+      "label": "Ahorro",
+      "levels": [
+        {
+          "key": "si",
+          "label": "Tiene ahorro"
+        },
+        {
+          "key": "no",
+          "label": "No ahorra"
+        }
+      ]
+    },
+    {
+      "key": "deuda",
+      "label": "Deuda",
+      "levels": [
+        {
+          "key": "sin",
+          "label": "Sin deuda"
+        },
+        {
+          "key": "con",
+          "label": "Con deuda"
+        }
+      ]
+    }
+  ],
+  "_item_textos": {
+    "E1": "Tener un ahorro de emergencia que me permita cubrir un imprevisto sin endeudarme",
+    "E2": "Poder llegar a fin de mes sin angustia, con algo sobrando",
+    "E3": "Poder conseguir un préstamo o crédito cuando lo necesito, sin que me cierren todas las puertas",
+    "E4": "Entender cómo manejar mis deudas y no sentir que me asfixian",
+    "Ed1": "Poder seguir aprendiendo y capacitándome para mejorar en mi trabajo o negocio",
+    "Ed2": "Sentir que mis conocimientos y formación es relevante y no me estoy quedando atrás",
+    "Ed3": "Poder aprender a mi propio ritmo, sin tener que dejar todo lo demás para poder estudiar",
+    "Ed4": "Entender qué estudiar o en qué capacitarme para que realmente valga la pena",
+    "F1": "Tener momentos reales con mi familia, conectando de verdad",
+    "F2": "Poder ayudar a mi familia cuando me necesita, sin comprometer mi propia estabilidad",
+    "F5": "Saber que si algo sale mal, mi familia o amigos van a estar ahí y no tengo que enfrentarlo solo/a",
+    "F6": "Poder ser yo mismo/a dentro de mi familia, que mi rol en el hogar no sea todo lo que soy",
+    "S1": "Poder pagar una emergencia médica sin que arruine el presupuesto del mes",
+    "S2": "Tener acceso a médicos y especialistas cuando los necesito, sin esperar semanas",
+    "S3": "Poder cuidar mi salud antes de que aparezca un problema, no solo cuando ya es tarde",
+    "S7": "Poder manejar el estrés y la ansiedad del día a día sin que me consuman",
+    "T1": "Tener tiempo para mí, para hacer cosas que disfruto más allá del trabajo y la familia",
+    "T2": "Sentir que lo que hago cada día tiene sentido, que no solo estoy sobreviviendo",
+    "T3": "Poder vivir nuevas experiencias, no solo pasar el día a día sin disfrutar",
+    "T4": "Mantener los vínculos familiares y con amistades",
+    "V1": "Tener una casa o departamento propio, no depender de un alquiler para siempre",
+    "V2": "Tener los servicios básicos funcionando bien: agua, luz, internet confiable",
+    "V3": "Vivir en una zona donde tengo todo cerca y no pierdo horas del día en traslados",
+    "V4": "Poder pagar el alquiler o la hipoteca sin que consuma todo lo que gano"
+  }
+};
+
+const DIM_COLORS = {
+  'Salud':          '#E76F51',
+  'Educación':      '#2A9D8F',
+  'Economía':       '#E9C46A',
+  'Vivienda':       '#8D6E63',
+  'Entorno social': '#264653',
+  'Tiempo libre':   '#F4A261',
+};
+const DIMS = INVENTARIO._meta.dimensiones;
+const COVS = INVENTARIO._covariables;
+
+const SEG_FULL = { 'A': 'Jóvenes independientes', 'B': 'Nido vacío' };
+function segOf(key) {
+  if (key.endsWith('_A')) return 'A';
+  if (key.endsWith('_B')) return 'B';
+  return null;
+}
+function itemTexto(c) { return INVENTARIO._item_textos?.[c] || c; }
+function itemBelongsTo(item, dim) {
+  const map = { 'E':'Economía','S':'Salud','Ed':'Educación','V':'Vivienda','F':'Entorno social','T':'Tiempo libre' };
+  return map[item.match(/^[A-Za-z]+/)[0]] === dim;
+}
+
+// Orden de las celdas
+const CELDA_KEYS = ['Arequipa_A','Arequipa_B','Lima_A','Lima_B','Trujillo_A','Trujillo_B','Total_A','Total_B'];
+
+let state = { cov: 'ninguna', level: null };
+
+// ── Init selects ─────────────────────────────────────────────
+function initSelects() {
+  const covSel = document.getElementById('cov-select');
+  COVS.forEach(c => {
+    const o = document.createElement('option');
+    o.value = c.key; o.textContent = c.label;
+    covSel.appendChild(o);
+  });
+  covSel.onchange = (e) => {
+    state.cov = e.target.value;
+    if (state.cov === 'ninguna') {
+      state.level = null;
+      document.getElementById('level-label').style.display = 'none';
+    } else {
+      const cov = COVS.find(c => c.key === state.cov);
+      const levelSel = document.getElementById('level-select');
+      levelSel.innerHTML = '';
+      cov.levels.forEach(l => {
+        const o = document.createElement('option');
+        o.value = l.key; o.textContent = l.label;
+        levelSel.appendChild(o);
+      });
+      state.level = cov.levels[0].key;
+      document.getElementById('level-label').style.display = 'flex';
+    }
+    renderAll();
+  };
+  document.getElementById('level-select').onchange = (e) => {
+    state.level = e.target.value;
+    renderAll();
+  };
+}
+
+// ── Obtener métricas para una celda según filtro actual ───────
+function getMetrics(celdaKey) {
+  const c = INVENTARIO[celdaKey];
+  if (state.cov === 'ninguna') return c.baseline;
+  const subKey = `${state.cov}|${state.level}`;
+  return c.subgroups[subKey] || { n: 0, muestra_insuficiente: true };
+}
+
+// ── Update filter summary ────────────────────────────────────
+function renderSummary() {
+  const root = document.getElementById('filter-summary');
+  if (state.cov === 'ninguna') {
+    root.innerHTML = '🔍 Mostrando <b>línea base</b> — todas las personas de cada segmento, sin filtros.';
+  } else {
+    const cov = COVS.find(c => c.key === state.cov);
+    const lvl = cov.levels.find(l => l.key === state.level);
+    root.innerHTML = `🔍 Mostrando subgrupo <b>${cov.label}: ${lvl.label}</b> dentro de cada uno de los 8 segmentos.`;
+  }
+}
+
+// ── Render 8 paneles ─────────────────────────────────────────
+function renderCells() {
+  const root = document.getElementById('cells-grid');
+  root.innerHTML = '';
+
+  // Compute max opp score across all visible panels for shared scale
+  const allOpps = [];
+  CELDA_KEYS.forEach(k => {
+    const m = getMetrics(k);
+    if (m.opportunity_score) allOpps.push(...Object.values(m.opportunity_score));
+  });
+  const MAX_OPP = allOpps.length > 0 ? Math.max(...allOpps) * 1.15 : 10;
+
+  CELDA_KEYS.forEach(key => {
+    const inv = INVENTARIO[key];
+    const m = getMetrics(key);
+    const isTotal = key.startsWith('Total');
+    const ciudad  = inv.label.split(' · ')[0];
+    const segLabel = isTotal ? `Todos · ${SEG_FULL[segOf(key)]}` : SEG_FULL[segOf(key)];
+
+    const card = document.createElement('div');
+    card.className = 'cell-card' + (isTotal ? ' total' : '');
+
+    if (m.muestra_insuficiente || !m.opportunity_score) {
+      card.innerHTML = `
+        <div class="cell-header">
+          <div>
+            <div class="ciudad">${ciudad}</div>
+            <div class="seg">${segLabel}</div>
+          </div>
+          <div class="n-muestra warn">n=${m.n}</div>
+        </div>
+        <div class="no-data">
+          <span class="icon">⚠️</span>
+          Muestra insuficiente para este subgrupo<br>
+          <span style="font-size: 11px;">(n=${m.n} · mínimo requerido para MNL: ${INVENTARIO._meta.n_min_para_mnl})</span>
+        </div>
+      `;
+      root.appendChild(card);
+      return;
+    }
+
+    const opp = m.opportunity_score;
+    const sorted = DIMS.slice().sort((a,b) => opp[b] - opp[a]);
+    const top = sorted[0];
+    const topImp = m.importancia_dim[top];
+    const topCob = m.cobertura_dim[top];
+
+    const impRank = DIMS.slice().sort((a,b) => m.importancia_dim[b] - m.importancia_dim[a]).indexOf(top) + 1;
+    const cobRank = DIMS.slice().sort((a,b) => m.cobertura_dim[a] - m.cobertura_dim[b]).indexOf(top) + 1;
+    let razon;
+    if (impRank <= 2 && cobRank <= 2) razon = `Es muy importante (#${impRank}) Y la peor cubierta (#${cobRank}).`;
+    else if (impRank <= 2) razon = `Es muy importante (#${impRank}) con cobertura media.`;
+    else if (cobRank <= 2) razon = `Importancia media pero la peor cubierta (#${cobRank}).`;
+    else razon = `Balance favorable entre importancia y cobertura.`;
+
+    card.innerHTML = `
+      <div class="cell-header">
+        <div>
+          <div class="ciudad">${ciudad}</div>
+          <div class="seg">${segLabel}</div>
+        </div>
+        <div class="n-muestra">n=${m.n}</div>
+      </div>
+      <div class="top-msg" style="border-left-color: ${DIM_COLORS[top]}; background: ${DIM_COLORS[top]}15;">
+        <div class="lead" style="color: ${DIM_COLORS[top]};">→ Mayor oportunidad: ${top}</div>
+        <div class="reason">${razon}</div>
+      </div>
+      <div class="chart-mini" id="chart-${key}"></div>
+      <div class="cell-footer">💡 Click en una barra para ver los 4 mensajes específicos</div>
+    `;
+    root.appendChild(card);
+
+    const vals = sorted.map(d => opp[d]);
+    Plotly.newPlot('chart-' + key, [{
+      x: vals, y: sorted, type: 'bar', orientation: 'h',
+      marker: {
+        color: sorted.map(d => DIM_COLORS[d]),
+        opacity: sorted.map(d => d === top ? 1 : 0.45),
+      },
+      text: vals.map(v => v.toFixed(1)),
+      textposition: 'outside', textfont: { size: 11 },
+      hovertemplate: '<b>%{y}</b><br>Score: %{x:.1f}<br><i>Click → ver mensajes</i><extra></extra>',
+    }], {
+      margin: { l: 90, r: 40, t: 6, b: 36 },
+      xaxis: {
+        title: { text: 'Score de oportunidad', font: { size: 10, color: '#888' } },
+        range: [0, MAX_OPP],
+        showgrid: true, gridcolor: '#eee',
+        tickfont: { size: 9, color: '#999' },
+      },
+      yaxis: { automargin: true, autorange: 'reversed', tickfont: { size: 11 } },
+      plot_bgcolor: 'white', paper_bgcolor: 'white',
+    }, { displayModeBar: false, responsive: true });
+
+    const chartDiv = document.getElementById('chart-' + key);
+    Promise.resolve().then(() => {
+      chartDiv.on('plotly_click', function(ev) {
+        openDrillModal(key, ev.points[0].y);
+      });
+    });
+    chartDiv.style.cursor = 'pointer';
+    card.addEventListener('click', function(ev) {
+      if (!ev.target.closest('[id^="chart-"]')) {
+        openDrillModal(key, top);
+      }
+    });
+  });
+}
+
+// ── Modal drill ──────────────────────────────────────────────
+function openDrillModal(celdaKey, dim) {
+  const inv = INVENTARIO[celdaKey];
+  const m = getMetrics(celdaKey);
+  const items = Object.keys(m.importancia_item || {}).filter(it => itemBelongsTo(it, dim))
+    .sort((a,b) => m.importancia_item[b] - m.importancia_item[a]);
+  if (items.length === 0) return;
+  const textos = items.map(it => itemTexto(it));
+  const vals = items.map(it => m.importancia_item[it]);
+
+  const filterLabel = state.cov === 'ninguna' ? 'línea base' :
+    `${COVS.find(c => c.key === state.cov).label}: ${COVS.find(c => c.key === state.cov).levels.find(l => l.key === state.level).label}`;
+
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-eyebrow">${inv.label} · n=${m.n} · ${filterLabel}</div>
+    <h2 class="modal-title" style="color: ${DIM_COLORS[dim]};">${dim}</h2>
+    <div class="modal-lead">
+      <div class="lead-label">Top mensaje dentro de la dimensión</div>
+      <div class="lead-text">${textos[0]}</div>
+    </div>
+    <div id="modal-chart" style="height: 320px;"></div>
+  `;
+  Plotly.newPlot('modal-chart', [{
+    x: vals, y: textos, type: 'bar', orientation: 'h',
+    marker: { color: DIM_COLORS[dim], opacity: 0.75 },
+    text: vals.map(v => v.toFixed(1)),
+    textposition: 'outside',
+    hovertemplate: '<b>%{y}</b><br>Share: %{x:.1f}<extra></extra>',
+  }], {
+    margin: { l: 320, r: 60, t: 8, b: 36 },
+    xaxis: { title: 'Importancia (% share of preference)', range: [0, Math.max(...vals) * 1.25] },
+    yaxis: { automargin: true, autorange: 'reversed', tickfont: { size: 11 } },
+    plot_bgcolor: 'white', paper_bgcolor: 'white',
+  }, { displayModeBar: false, responsive: true });
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+function renderAll() { renderSummary(); renderCells(); }
+
+initSelects();
+renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>FP2026 — Cómo se generaron las historias</title>
+<style>
+:root {
+  --verde: #2D6A4F; --azul: #1B4965; --morado: #6A1B9A;
+  --crema: #FAF6F1; --gris-fondo: #F4F1EC; --gris-suave: #ECE7DF;
+}
+* { box-sizing: border-box; }
+body {
+  font-family: -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  margin: 0; background: var(--gris-fondo); color: #222; line-height: 1.6;
+}
+header {
+  background: linear-gradient(135deg, var(--morado) 0%, var(--azul) 100%);
+  color: white; padding: 32px 32px 28px 32px;
+}
+header h1 { margin: 0 0 6px 0; font-weight: 600; font-size: 26px; }
+header p  { margin: 0; opacity: 0.92; font-size: 14px; max-width: 800px; }
+
+.tabs-bar {
+  background: white; border-bottom: 1px solid #e0d8cc;
+  padding: 0 32px; display: flex; gap: 4px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+}
+.tab {
+  padding: 14px 20px; font-size: 14px; font-weight: 600;
+  color: #888; text-decoration: none;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px; transition: color .15s, border-color .15s;
+}
+.tab:hover { color: #444; }
+.tab.active { color: var(--morado); border-bottom-color: var(--morado); }
+
+main { max-width: 1000px; margin: 0 auto; padding: 28px 32px; }
+
+.intro {
+  background: white; border-radius: 14px; padding: 22px 26px;
+  margin-bottom: 22px; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.intro h2 { margin: 0 0 8px 0; font-size: 18px; }
+.intro p  { margin: 0; color: #555; font-size: 14px; }
+
+.flow {
+  display: flex; flex-direction: column; gap: 12px;
+  margin-bottom: 24px;
+}
+.flow-step {
+  background: white; border-radius: 12px;
+  padding: 18px 22px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  border-left: 4px solid;
+  display: grid; grid-template-columns: 60px 1fr; gap: 16px;
+  align-items: start;
+}
+.flow-step .num {
+  font-size: 32px; font-weight: 800; color: #e8e2d6;
+  line-height: 1;
+}
+.flow-step h3 { margin: 0 0 4px 0; font-size: 16px; }
+.flow-step p  { margin: 0 0 8px 0; font-size: 13.5px; color: #444; }
+.flow-step .skills {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px;
+}
+.skill-chip {
+  background: var(--crema);
+  border: 1px solid #e0d8cc;
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 11px; font-weight: 600; color: #5a4a1c;
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+}
+.tag {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.4px;
+}
+.tag.auto { background: #C8E6C9; color: #1B5E20; }
+.tag.agente { background: #BBDEFB; color: #0D47A1; }
+.tag.humano { background: #FFE0B2; color: #E65100; }
+
+.principios {
+  background: white; border-radius: 14px;
+  padding: 22px 26px; margin-top: 16px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+.principios h2 { margin: 0 0 12px 0; font-size: 18px; }
+.principios ul { padding-left: 22px; margin: 0; font-size: 14px; color: #444; }
+.principios li { margin-bottom: 8px; }
+.principios li b { color: #1a1a1a; }
+
+.files-list {
+  background: white; border-radius: 14px;
+  padding: 22px 26px; margin-top: 16px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+}
+.files-list h2 { margin: 0 0 12px 0; font-size: 18px; }
+.files-list code {
+  display: block; background: var(--crema); padding: 10px 14px;
+  border-radius: 6px; font-size: 12.5px;
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  white-space: pre; overflow-x: auto;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Cómo se generaron las historias</h1>
+  <p>Las narrativas que aparecen en la pestaña Discusión se generaron con un proceso de 6 fases que combina extracción automática + agentes especializados + auto-validación. Cada fase usa skills definidos en <code>skills/</code>.</p>
+</header>
+
+<nav class="tabs-bar">
+  <a href="pagina_testeo.html" class="tab">🎯 Vista base</a>
+  <a href="pagina_testeo_covariables.html" class="tab">🔬 Con covariables</a>
+  <a href="pagina_discusion.html" class="tab">💡 Discusión</a>
+  <a href="pagina_racionamiento.html" class="tab active">🧠 Racionamiento</a>
+</nav>
+
+<main>
+
+  <div class="intro">
+    <h2>El problema metodológico</h2>
+    <p>La tentación al leer un MaxDiff es saltar directo a "qué hacemos". Eso lleva a meter supuestos sin notarlo. Este proceso disciplinado garantiza que cada afirmación de la narrativa final esté <b>respaldada por la data del estudio</b>, sin scope creep cultural ni brand fit. La idea: cualquier reviewer puede auditar el camino.</p>
+  </div>
+
+  <div class="flow">
+
+    <div class="flow-step" style="border-left-color: var(--verde);">
+      <div class="num">1</div>
+      <div>
+        <h3>Extracción de hechos verificables <span class="tag auto">automática</span></h3>
+        <p>Un script Python lee los JSON del estudio y produce una hoja de hechos por celda: rankings con IC bootstrap, gaps con solapamientos, comparaciones cross-celda, top ítems globales y por dim, cruces con covariables, universal vs idiosincrático, LR test.</p>
+        <div class="skills">
+          <span class="skill-chip">fase1_extraer_hechos.py</span>
+          <span class="skill-chip">→ hechos_&lt;celda&gt;.md</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-step" style="border-left-color: var(--azul);">
+      <div class="num">2</div>
+      <div>
+        <h3>Exploración con 3 agentes en paralelo <span class="tag agente">3 skills</span></h3>
+        <p>Tres lentes complementarias revisan la hoja de hechos para encontrar patrones no obvios. Cada agente busca cosas distintas, y la convergencia entre ellos da señal robusta.</p>
+        <div class="skills">
+          <span class="skill-chip">explorador_comparador_estructural</span>
+          <span class="skill-chip">explorador_detector_inversiones</span>
+          <span class="skill-chip">explorador_inspector_items</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-step" style="border-left-color: var(--morado);">
+      <div class="num">3</div>
+      <div>
+        <h3>Síntesis del borrador <span class="tag agente">1 skill</span></h3>
+        <p>Un agente sintetizador combina la hoja de hechos y los 3 outputs de exploración en una narrativa descriptiva. Toda afirmación tiene que poder rastrearse a la hoja.</p>
+        <div class="skills">
+          <span class="skill-chip">sintetizador_borrador</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-step" style="border-left-color: #E67E22;">
+      <div class="num">4</div>
+      <div>
+        <h3>Validación con 3 agentes en paralelo <span class="tag agente">3 skills</span></h3>
+        <p>Tres auditores revisan el borrador y marcan cada afirmación como ✅ verificada / 🟡 frágil / 🔴 no sostenida. Una auto-validación dentro del proceso evita scope creep.</p>
+        <div class="skills">
+          <span class="skill-chip">validador_verificador_claims</span>
+          <span class="skill-chip">validador_auditor_estadistico</span>
+          <span class="skill-chip">validador_detector_scope_creep</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-step" style="border-left-color: #C0392B;">
+      <div class="num">5</div>
+      <div>
+        <h3>Reescritura disciplinada <span class="tag humano">humana</span></h3>
+        <p>Se aplican las observaciones de los validadores: las 🔴 se eliminan o pasan a "por validar", las 🟡 se atenúan, las ✅ se mantienen. El borrador se convierte en una narrativa descriptiva sin scope creep.</p>
+      </div>
+    </div>
+
+    <div class="flow-step" style="border-left-color: #555;">
+      <div class="num">6</div>
+      <div>
+        <h3>Tabla de evidencia <span class="tag agente">1 skill</span></h3>
+        <p>Un agente final genera una tabla que mapea cada afirmación a su fuente verificable. Es el documento que defiende la narrativa ante cualquier reviewer escéptico.</p>
+        <div class="skills">
+          <span class="skill-chip">generador_evidencia</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="principios">
+    <h2>Principios que se aplican en cada fase</h2>
+    <ul>
+      <li><b>Trazabilidad por línea</b>: cada frase de la narrativa final tiene que poder citarse a la hoja de hechos o a un output de exploración.</li>
+      <li><b>Respeto del IC bootstrap</b>: si dos posiciones del ranking solapan IC, se reportan como empate, no como #1 y #2.</li>
+      <li><b>Sin scope creep</b>: prohibidas las afirmaciones sobre tamaño de mercado, brand fit, mensajes específicos, "preventivo vs curativo", "verdad humana", o cualquier constructo que el FP2026 no mide.</li>
+      <li><b>Alcance específico</b>: en vez de "el más alto del estudio", se dice "el más alto de las 8 celdas calculadas". En vez de "estabilidad real", "no se detectan diferencias relevantes con n=X".</li>
+      <li><b>Magnitudes con su escala</b>: cada número viene con su unidad (opp score, importancia %, gap absoluto, %change) y su comparación es explícita.</li>
+      <li><b>Auto-validación obligatoria</b>: el agente sintetizador también auto-valida; los 3 validadores corroboran. Si cae a 🟡 o 🔴, se reescribe.</li>
+    </ul>
+  </div>
+
+  <div class="files-list">
+    <h2>Archivos generados por el proceso</h2>
+    <code>FP2026_encuesta/
+├── fase1_extraer_hechos.py          # Fase 1 (automática)
+├── proceso_so_what.py               # orquestador de las 6 fases
+├── skills/
+│   ├── 00_README.md
+│   ├── explorador_comparador_estructural.md
+│   ├── explorador_detector_inversiones.md
+│   ├── explorador_inspector_items.md
+│   ├── sintetizador_borrador.md
+│   ├── validador_verificador_claims.md
+│   ├── validador_auditor_estadistico.md
+│   ├── validador_detector_scope_creep.md
+│   └── generador_evidencia.md
+├── hechos_Arequipa_A.md             # 1 por celda
+├── hechos_Arequipa_B.md
+├── hechos_Lima_A.md
+├── ... (8 hojas en total)
+└── intermediarios/                  # prompts pre-armados</code>
+  </div>
+
+</main>
+
+</body>
+</html>
