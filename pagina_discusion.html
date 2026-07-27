@@ -181,6 +181,68 @@ main { max-width: 1400px; margin: 0 auto; padding: 24px 28px; }
 
 .oportunidades-placeholder { padding-left: 20px; color: #666; font-size: 13px; }
 .oportunidades-placeholder li { margin-bottom: 4px; }
+
+.ev-details {
+  background: #FBFAF7;
+  border: 1px solid #e0d8cc;
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+.ev-summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4A148C;
+  padding: 4px 0;
+  list-style: none;
+  user-select: none;
+}
+.ev-summary::-webkit-details-marker { display: none; }
+.ev-summary::before {
+  content: "▶";
+  display: inline-block;
+  margin-right: 8px;
+  font-size: 10px;
+  transition: transform .15s;
+  color: #999;
+}
+.ev-details[open] > .ev-summary::before { transform: rotate(90deg); }
+.ev-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 12px;
+}
+.ev-table thead th {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 2px solid #ddd;
+  color: #666;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  background: #f5f2ec;
+}
+.ev-table tbody td {
+  padding: 7px 10px;
+  border-bottom: 1px solid #eee;
+  vertical-align: top;
+  line-height: 1.45;
+}
+.ev-table tbody tr:hover { background: #fff8ef; }
+.ev-num { width: 32px; color: #aaa; font-weight: 700; }
+.ev-afirm { color: #1a1a1a; }
+.ev-fuente { color: #666; font-size: 11.5px; font-style: italic; }
+.ev-status { width: 44px; text-align: center; font-size: 15px; }
+.ev-legend {
+  margin-top: 10px;
+  font-size: 11px;
+  color: #888;
+  font-style: italic;
+  padding-top: 8px;
+  border-top: 1px dashed #ddd;
+}
 </style>
 </head>
 <body>
@@ -206,10 +268,12 @@ main { max-width: 1400px; margin: 0 auto; padding: 24px 28px; }
       <a href="#celda-Arequipa_B" class="toc-link" style="border-left-color: #E76F51"><b>Arequipa · Nido vacío</b><span style="color: #E76F51; font-weight: 600">Salud</span></a>
       <a href="#celda-Lima_A" class="toc-link" style="border-left-color: #2A9D8F"><b>Lima · Jóvenes independientes</b><span style="color: #2A9D8F; font-weight: 600">Educación</span></a>
       <a href="#celda-Lima_B" class="toc-link" style="border-left-color: #E76F51"><b>Lima · Nido vacío</b><span style="color: #E76F51; font-weight: 600">Salud</span></a>
+      <a href="#celda-Lima_C" class="toc-link" style="border-left-color: #264653"><b>Lima · Familias jóvenes</b><span style="color: #264653; font-weight: 600">Entorno social</span></a>
       <a href="#celda-Trujillo_A" class="toc-link" style="border-left-color: #2A9D8F"><b>Trujillo · Jóvenes independientes</b><span style="color: #2A9D8F; font-weight: 600">Educación</span></a>
       <a href="#celda-Trujillo_B" class="toc-link" style="border-left-color: #E76F51"><b>Trujillo · Nido vacío</b><span style="color: #E76F51; font-weight: 600">Salud</span></a>
       <a href="#celda-Total_A" class="toc-link" style="border-left-color: #2A9D8F"><b>Total · Jóvenes independientes</b><span style="color: #2A9D8F; font-weight: 600">Educación</span></a>
       <a href="#celda-Total_B" class="toc-link" style="border-left-color: #E76F51"><b>Total · Nido vacío</b><span style="color: #E76F51; font-weight: 600">Salud</span></a>
+      <a href="#celda-Total_C" class="toc-link" style="border-left-color: #264653"><b>Total · Familias jóvenes</b><span style="color: #264653; font-weight: 600">Entorno social</span></a>
 
     </div>
   </div>
@@ -263,6 +327,19 @@ main { max-width: 1400px; margin: 0 auto; padding: 24px 28px; }
         <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
       </ul>
     </div>
+
+    <div class="block block-full">
+      
+    <details class="ev-details">
+      <summary class="ev-summary">📋 Tabla de evidencia · 19 afirmaciones ancladas a su fuente</summary>
+      <table class="ev-table">
+        <thead><tr><th>#</th><th>Afirmación</th><th>Fuente</th><th>Status</th></tr></thead>
+        <tbody><tr><td class='ev-num'>1</td><td class='ev-afirm'>Educación es la dimensión con mayor opp score de la celda (8.07)</td><td class='ev-fuente'>Sección 1, #1 Educación opp=8.07</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>2</td><td class='ev-afirm'>El opp de Educación en Arequipa A es mayor que en las otras 7 celdas del estudio</td><td class='ev-fuente'>Sección 3, todas las comparaciones muestran valores menores</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>3</td><td class='ev-afirm'>Supera en +44% a Arequipa NV (Seg B)</td><td class='ev-fuente'>Sección 3, Arequipa Seg B: Educación 5.60 (+44%)</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>4</td><td class='ev-afirm'>Supera en +130% a Trujillo NV (Seg B)</td><td class='ev-fuente'>Sección 3, Trujillo Seg B: Educación 3.50 (+130%)</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>5</td><td class='ev-afirm'>La diferencia entre Educación (#1) y Salud (#2, opp 7.05) es estadísticamente clara</td><td class='ev-fuente'>Sección 2, gap +5.7 IC95 DISTINGUIBLES</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>6</td><td class='ev-afirm'>Del puesto 3 al 6 las posiciones no se distinguen entre sí por el IC95</td><td class='ev-fuente'>Sección 2, 3 gaps consecutivos SOLAPAN</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>7</td><td class='ev-afirm'>El ítem más elegido es económico: «ahorro de emergencia» (7.9%)</td><td class='ev-fuente'>Sección 4, #1 [Economía] 7.9% IC95 [6.5, 9.5]</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>8</td><td class='ev-afirm'>Segundo ítem: «seguir aprendiendo y capacitándome» (7.7%)</td><td class='ev-fuente'>Sección 4, #2 [Educación] 7.7% IC95 [6.3, 9.2]</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>9</td><td class='ev-afirm'>Los IC de los ítems #1 y #2 se solapan, son un empate</td><td class='ev-fuente'>Sección 4, IC [6.5, 9.5] vs [6.3, 9.2]</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>10</td><td class='ev-afirm'>Con deuda (n=59): la prioridad pasa a Salud (score 8.46)</td><td class='ev-fuente'>Sección 6, Con deuda cambia top a Salud</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>11</td><td class='ev-afirm'>Sin deuda (n=189): Educación se intensifica +12%</td><td class='ev-fuente'>Sección 6, Sin deuda +12% RELEVANTE</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>12</td><td class='ev-afirm'>Género no muestra cambios relevantes en el ranking</td><td class='ev-fuente'>Sección 6, Femenino -3%, Masculino +3% (menor)</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>13</td><td class='ev-afirm'>Edad dentro de 18-35 no muestra cambios relevantes</td><td class='ev-fuente'>Sección 6, 18-25 +6%, 26-35 -3% (menor); 36+ sin muestra</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>14</td><td class='ev-afirm'>Los 3 top ítems comparten verbos de anticipación</td><td class='ev-fuente'>Sección 4, patrón textual (interpretación)</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>15</td><td class='ev-afirm'>Segmento con postura proactiva ante la incertidumbre</td><td class='ev-fuente'>Interpretación sobre patrón textual</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>16</td><td class='ev-afirm'>Con deuda, la aspiración se desplaza a Salud como riesgo más inmediato</td><td class='ev-fuente'>Interpretación sobre Sección 6</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>17</td><td class='ev-afirm'>Las 3 dimensiones que más pesan acaparan ~58% de la importancia total</td><td class='ev-fuente'>Sección 1, imp 24.7+19.0+15.3 = 59.0</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>18</td><td class='ev-afirm'>Inversión por deuda podría no sostenerse controlando por edad o ingreso (n=59)</td><td class='ev-fuente'>por_validar, requiere análisis adicional</td><td class='ev-status'>🔴</td></tr><tr><td class='ev-num'>19</td><td class='ev-afirm'>Falta validar si el ítem #1 lidera en otras celdas o es específico de Arequipa A</td><td class='ev-fuente'>por_validar, requiere cross-celda</td><td class='ev-status'>🔴</td></tr></tbody>
+      </table>
+      <div class="ev-legend">✅ Dato directo del FP2026 · 🟡 Interpretación etiquetada · 🔴 Requiere validación externa</div>
+    </details>
+    
+    </div>
   </div>
 </section>
 
@@ -314,6 +391,19 @@ main { max-width: 1400px; margin: 0 auto; padding: 24px 28px; }
         <li><i>Producto cross-vertical:</i> qué combinación de 2 marcas Intercorp tiene sentido.</li>
         <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
       </ul>
+    </div>
+
+    <div class="block block-full">
+      
+    <details class="ev-details">
+      <summary class="ev-summary">📋 Tabla de evidencia · 18 afirmaciones ancladas a su fuente</summary>
+      <table class="ev-table">
+        <thead><tr><th>#</th><th>Afirmación</th><th>Fuente</th><th>Status</th></tr></thead>
+        <tbody><tr><td class='ev-num'>1</td><td class='ev-afirm'>Nido vacío arequipeño prioriza claramente Salud</td><td class='ev-fuente'>Sección 1 (#1 Salud opp=8.59)</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>2</td><td class='ev-afirm'>Salud tiene el opp más alto de las 8 celdas del estudio (8.59)</td><td class='ev-fuente'>Sección 1 + Sección 3 comparativos</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>3</td><td class='ev-afirm'>Salud separada del resto con gap +8.6 e IC95 distinguibles</td><td class='ev-fuente'>Sección 2 (Salud 27.0 vs Entorno 18.4, DISTINGUIBLES)</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>4</td><td class='ev-afirm'>Entorno social, Educación, Tiempo libre y Economía quedan empatadas estadísticamente</td><td class='ev-fuente'>Sección 2, tres gaps intermedios SOLAPAN</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>5</td><td class='ev-afirm'>Vivienda al fondo con opp claramente menor (2.17)</td><td class='ev-fuente'>Sección 1 + Sección 2 gap +4.5 DISTINGUIBLES</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>6</td><td class='ev-afirm'>Dos enunciados concentran el 20.8% del share</td><td class='ev-fuente'>Sección 4 (10.7% + 10.1% = 20.8%)</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>7</td><td class='ev-afirm'>«Ahorro de emergencia» (10.7%)</td><td class='ev-fuente'>Sección 4, #1 Economía IC95 [8.6, 12.8]</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>8</td><td class='ev-afirm'>«Cuidar mi salud antes de que aparezca un problema» (10.1%)</td><td class='ev-fuente'>Sección 4, #2 Salud IC95 [8.5, 12.3]</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>9</td><td class='ev-afirm'>Salud se intensifica en mayores de 56 años (n=63, +19%)</td><td class='ev-fuente'>Sección 6, Edad 56+ RELEVANTE</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>10</td><td class='ev-afirm'>Se intensifica en quienes tienen deuda (n=63, +12%)</td><td class='ev-fuente'>Sección 6, Con deuda RELEVANTE</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>11</td><td class='ev-afirm'>Resto de cortes (género, ahorro, 46-55) mueven menos del 10%</td><td class='ev-fuente'>Sección 6, todos marcados menor</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>12</td><td class='ev-afirm'>Educación es la dimensión más idiosincrática del estudio (CV=0.31)</td><td class='ev-fuente'>Sección 7, Educación CV=0.31</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>13</td><td class='ev-afirm'>En esta celda combina imp media (13.2) con cobertura más baja (57.7)</td><td class='ev-fuente'>Sección 1, Educación imp/cob</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>14</td><td class='ev-afirm'>Eso la lleva al #3 en opp aunque no aparezca entre los ítems top-5</td><td class='ev-fuente'>Sección 1 + Sección 4</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>15</td><td class='ev-afirm'>El ítem #1 absoluto no es de Salud sino de Economía (ahorro)</td><td class='ev-fuente'>Sección 4, #1 Economía 10.7%</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>16</td><td class='ev-afirm'>Cuando aparecen vulnerabilidades (edad, deuda) Salud se intensifica</td><td class='ev-fuente'>Interpretación sobre Sección 6</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>17</td><td class='ev-afirm'>Knockout: gap +8.6 con IC95 distinguibles (caso poco común en el estudio)</td><td class='ev-fuente'>Sección 2 + comparación implícita</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>18</td><td class='ev-afirm'>Falta validar si los subgrupos 56+ y Con deuda (ambos n=63) son los mismos individuos</td><td class='ev-fuente'>por_validar, requiere cruce individual</td><td class='ev-status'>🔴</td></tr></tbody>
+      </table>
+      <div class="ev-legend">✅ Dato directo del FP2026 · 🟡 Interpretación etiquetada · 🔴 Requiere validación externa</div>
+    </details>
+    
     </div>
   </div>
 </section>
@@ -367,6 +457,19 @@ main { max-width: 1400px; margin: 0 auto; padding: 24px 28px; }
         <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
       </ul>
     </div>
+
+    <div class="block block-full">
+      
+    <details class="ev-details">
+      <summary class="ev-summary">📋 Tabla de evidencia · 18 afirmaciones ancladas a su fuente</summary>
+      <table class="ev-table">
+        <thead><tr><th>#</th><th>Afirmación</th><th>Fuente</th><th>Status</th></tr></thead>
+        <tbody><tr><td class='ev-num'>1</td><td class='ev-afirm'>Jóvenes independientes limeños priorizan Educación en opp (7.49)</td><td class='ev-fuente'>Sección 1, #1 Educación</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>2</td><td class='ev-afirm'>Salud queda #2 con opp 6.77</td><td class='ev-fuente'>Sección 1, #2 Salud</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>3</td><td class='ev-afirm'>La diferencia entre las dos primeras posiciones es +3.0</td><td class='ev-fuente'>Sección 2, Educación 21.7 → Salud 18.7</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>4</td><td class='ev-afirm'>El gap Educación-Salud tiene IC95 que se solapan</td><td class='ev-fuente'>Sección 2, SOLAPAN</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>5</td><td class='ev-afirm'>Liderazgo de Educación no es tan rotundo como en Arequipa</td><td class='ev-fuente'>Sección 3, Arequipa A 8.07 vs Lima A 7.49</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>6</td><td class='ev-afirm'>Corte estadísticamente nítido aparece entre Economía y Entorno social</td><td class='ev-fuente'>Sección 2, gap DISTINGUIBLES</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>7</td><td class='ev-afirm'>El top ítem es un empate triple a ~6.6-6.8% entre tres dimensiones</td><td class='ev-fuente'>Sección 4, #1-#3</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>8</td><td class='ev-afirm'>«Ahorro de emergencia» (Economía) 6.8%</td><td class='ev-fuente'>Sección 4, #1 Economía</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>9</td><td class='ev-afirm'>«Cuidar mi salud antes de que aparezca un problema» (Salud) 6.8%</td><td class='ev-fuente'>Sección 4, #2 Salud</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>10</td><td class='ev-afirm'>«Seguir aprendiendo y capacitándome» (Educación) 6.6%</td><td class='ev-fuente'>Sección 4, #3 Educación</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>11</td><td class='ev-afirm'>Los IC95 de los tres ítems top se superponen</td><td class='ev-fuente'>Sección 4, IC solapados</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>12</td><td class='ev-afirm'>Con deuda (n=71) invierte el top: Salud desplaza a Educación</td><td class='ev-fuente'>Sección 6, cambio de top</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>13</td><td class='ev-afirm'>Salud alcanza score 6.48 en Con deuda</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>14</td><td class='ev-afirm'>Género no mueve el top</td><td class='ev-fuente'>Sección 6, Fem -2%, Masc +2%</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>15</td><td class='ev-afirm'>Edad 18-35 no mueve el top</td><td class='ev-fuente'>Sección 6, 18-25 +1%, 26-35 -8%</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>16</td><td class='ev-afirm'>Ahorro no mueve el top</td><td class='ev-fuente'>Sección 6, Tiene ahorro -1%</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>17</td><td class='ev-afirm'>Educación es la más idiosincrática del estudio (CV=0.31)</td><td class='ev-fuente'>Sección 7</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>18</td><td class='ev-afirm'>En Lima JI la Educación casi toca su techo</td><td class='ev-fuente'>Sección 7 rango [11.0, 24.7]; Lima A imp=21.7</td><td class='ev-status'>🟡</td></tr></tbody>
+      </table>
+      <div class="ev-legend">✅ Dato directo del FP2026 · 🟡 Interpretación etiquetada · 🔴 Requiere validación externa</div>
+    </details>
+    
+    </div>
   </div>
 </section>
 
@@ -418,6 +521,84 @@ main { max-width: 1400px; margin: 0 auto; padding: 24px 28px; }
         <li><i>Producto cross-vertical:</i> qué combinación de 2 marcas Intercorp tiene sentido.</li>
         <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
       </ul>
+    </div>
+
+    <div class="block block-full">
+      
+    <details class="ev-details">
+      <summary class="ev-summary">📋 Tabla de evidencia · 19 afirmaciones ancladas a su fuente</summary>
+      <table class="ev-table">
+        <thead><tr><th>#</th><th>Afirmación</th><th>Fuente</th><th>Status</th></tr></thead>
+        <tbody><tr><td class='ev-num'>1</td><td class='ev-afirm'>Salud lidera opp score en Lima NV con 6.75</td><td class='ev-fuente'>Sección 1, #1 Salud</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>2</td><td class='ev-afirm'>Educación #2 con opp 5.91</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>3</td><td class='ev-afirm'>Entorno social #3 con opp 5.16</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>4</td><td class='ev-afirm'>Economía #4 con opp 5.00</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>5</td><td class='ev-afirm'>Tiempo libre #5 con opp 4.52</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>6</td><td class='ev-afirm'>Vivienda #6 con opp 3.07</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>7</td><td class='ev-afirm'>Salud combina imp 22.3 con cobertura 69.7</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>8</td><td class='ev-afirm'>Educación tiene cobertura baja de 60.7</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>9</td><td class='ev-afirm'>Importancia de Educación (15.1) indistinguible de Tiempo libre y Entorno por IC</td><td class='ev-fuente'>Sección 2, SOLAPAN</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>10</td><td class='ev-afirm'>Ítem #1: «ahorro de emergencia» (Economía) 10.0%</td><td class='ev-fuente'>Sección 4</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>11</td><td class='ev-afirm'>Ítem #2: «cuidar mi salud» (Salud) 7.8%</td><td class='ev-fuente'>Sección 4</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>12</td><td class='ev-afirm'>Ítem #3: «pagar una emergencia médica» (Salud) 5.6%</td><td class='ev-fuente'>Sección 4</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>13</td><td class='ev-afirm'>Edad 56+ (n=75): Salud +14%, único cruce relevante</td><td class='ev-fuente'>Sección 6, RELEVANTE</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>14</td><td class='ev-afirm'>Resto de cortes mueven 7% o menos</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>15</td><td class='ev-afirm'>Salud Lima NV (6.75) está 21% bajo Arequipa NV (8.59)</td><td class='ev-fuente'>Sección 3</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>16</td><td class='ev-afirm'>Salud Lima NV está 6% bajo Nido vacío total (7.15)</td><td class='ev-fuente'>Sección 3</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>17</td><td class='ev-afirm'>Ítems top de Salud son de subtipo financiero-asistencial</td><td class='ev-fuente'>Sección 4 (interpretación de contenido)</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>18</td><td class='ev-afirm'>Cobertura alta (69.7) + opp menor que otras NV = espacio chico para mensajes nuevos</td><td class='ev-fuente'>Interpretación sobre Sección 1</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>19</td><td class='ev-afirm'>Falta validar si +14% en 56+ se mantiene comparando cobertura</td><td class='ev-fuente'>por_validar</td><td class='ev-status'>🔴</td></tr></tbody>
+      </table>
+      <div class="ev-legend">✅ Dato directo del FP2026 · 🟡 Interpretación etiquetada · 🔴 Requiere validación externa</div>
+    </details>
+    
+    </div>
+  </div>
+</section>
+
+
+<section class="celda-section" id="celda-Lima_C">
+  <div class="celda-header" style="border-left-color: #264653;">
+    <div>
+      <h2>Lima · Familias jóvenes</h2>
+      <p class="n-info">n = 172 · top oportunidad: <b style="color: #264653;">Entorno social</b></p>
+    </div>
+  </div>
+  
+  <div class="so-what" style="border-left-color: #264653;">
+    <div class="sw-eyebrow">🎯 La historia de este segmento</div>
+    <div class="sw-narrativa">Las familias jóvenes limeñas — único segmento levantado solo en Lima (n=172), por lo que Total_C ≡ Lima_C y quedan fuera del LR test que compara las 6 celdas JI+NV — priorizan <b>Entorno social</b> en el opp score (7.27), el valor más alto de las 7 celdas ciudad×segmento calculadas: supera a las otras 6 celdas A/B por +19% (vs Arequipa NV 6.14) a +51% (vs Lima JI 4.82), y a los agregados JI (5.06, +44%) y NV (5.37, +35%). El liderazgo viene por importancia alta (21.9, el máximo de las 6 dims), no por cobertura baja (66.7, intermedia). Los 5 gaps consecutivos de importancia solapan IC95, así que <b>Entorno + Salud</b> (imp 21.9 vs 18.7, gap +3.1) deben leerse como bloque conjunto. A nivel ítem, el #1 global no es de Entorno social sino de Economía: <i>«Tener un ahorro de emergencia que me permita cubrir un imprevisto sin endeudarme»</i> (9.1%, IC [7.1, 11.6]); los dos ítems top de Entorno vienen después (<i>«momentos reales con mi familia, conectando de verdad»</i> 7.8%, <i>«ayudar a mi familia sin comprometer mi propia estabilidad»</i> 7.0%), y <i>«casa o departamento propio»</i> (Vivienda, 6.9%) empata en IC con el top de Salud (6.1%) aunque Vivienda cierre el ranking dimensional. Dos subgrupos con patrón distinto y tamaño comparable (~30-33% de la celda): <b>Edad 36-45</b> (n=56) reordena el bloque poniendo Salud arriba (score 6.50); <b>Con deuda</b> (n=52) mantiene Entorno pero lo intensifica +11%. Con n=52-56 los MDE por share son ~±13-14pp, por lo que ambos movimientos son puntos estimados sin robustez asegurada.</div>
+    
+    <div class="sw-interpretacion">
+      <div class="int-eyebrow">🧠 Lectura interpretativa</div>
+      <div class="int-text">Única celda del estudio donde Entorno social lidera. El foco a nivel dimensión es familiar (los dos ítems top del bloque Entorno hablan de <i>«momentos reales»</i> y <i>«ayudar sin comprometer»</i>), pero el mensaje individual más elegido sigue siendo el ahorro de emergencia. La lectura por dimensión y por ítem no cierran en la misma dirección: elegir el criterio de priorización cambia lo que queda arriba.</div>
+      <div class="int-method">
+        <div class="int-method-label">📍 Cómo inferimos esto (patrones de la data que la sostienen)</div>
+        <ul class="int-method-list"><li>Entorno social +19% a +51% sobre las otras 6 celdas ciudad×segmento (opp 7.27 vs rango 4.82-6.14); viene de importancia alta (21.9, máximo de las 6 dims), no de cobertura baja (66.7 intermedia).</li><li>Divergencia dim vs ítem: opp jerarquiza Entorno #1 pero el ítem con mayor share es de Economía (9.1%, dim #4 en opp).</li><li>Celda no monolítica: en 36-45 el bloque se reordena con Salud arriba; en Con deuda Entorno se intensifica +11%.</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="celda-grid">
+    <div class="block">
+      <h3>📊 Top 3 oportunidades</h3>
+      <div class="ranks-row"><div class='rank-chip' style='border-left-color:#264653'><span class='rank-dim'>Entorno social</span><span class='rank-score'>score 7.3</span><span class='rank-detail'>imp 22 · cob 67</span></div><div class='rank-chip' style='border-left-color:#E76F51'><span class='rank-dim'>Salud</span><span class='rank-score'>score 6.3</span><span class='rank-detail'>imp 19 · cob 67</span></div><div class='rank-chip' style='border-left-color:#2A9D8F'><span class='rank-dim'>Educación</span><span class='rank-score'>score 5.7</span><span class='rank-detail'>imp 15 · cob 61</span></div></div>
+      <div class='top-msg-label'>Top 3 mensajes más importantes (entre los 24)</div><div class='item-card' style='border-left-color: #E9C46A'><div class='item-rank'>#1</div><div class='item-body'><div class='item-texto'>«Tener un ahorro de emergencia que me permita cubrir un imprevisto sin endeudarme»</div><div class='item-meta'><span style='color:#E9C46A; font-weight:600'>Economía</span> · share 9.1%</div></div></div><div class='item-card' style='border-left-color: #264653'><div class='item-rank'>#2</div><div class='item-body'><div class='item-texto'>«Tener momentos reales con mi familia, conectando de verdad»</div><div class='item-meta'><span style='color:#264653; font-weight:600'>Entorno social</span> · share 7.8%</div></div></div><div class='item-card' style='border-left-color: #264653'><div class='item-rank'>#3</div><div class='item-body'><div class='item-texto'>«Poder ayudar a mi familia cuando me necesita, sin comprometer mi propia estabilidad»</div><div class='item-meta'><span style='color:#264653; font-weight:600'>Entorno social</span> · share 7.0%</div></div></div>
+    </div>
+
+    <div class="block">
+      <h3>🏢 Marcas Intercorp candidatas para "Entorno social"</h3>
+      <div class="brand-list"><div class='brand-row'><span class='brand-cat'>Entretenimiento cine</span><span class='brand-chip'>Cineplanet</span></div><div class='brand-row'><span class='brand-cat'>Espacios de encuentro</span><span class='brand-chip'>Real Plaza</span></div><div class='brand-row'><span class='brand-cat'>Hotelería / escapadas</span><span class='brand-chip'>Casa Andina</span></div></div>
+    </div>
+
+    <div class="block block-full">
+      <h3>🔬 Hallazgos al cruzar con covariables</h3>
+      <ul class='findings-list'><li><b>Edad = 36–45 años</b> (n=56): el top cambia de <b style='color:#264653'>Entorno social</b> a <b style='color:#E76F51'>Salud</b> (score 6.5)</li></ul>
+    </div>
+
+    <div class="block block-full">
+      <h3>💡 Oportunidades sugeridas (borrador para discutir)</h3>
+      <p class="muted">Acá vamos a iterar contigo en la conversación. Por ahora dejamos el placeholder.</p>
+      <ul class="oportunidades-placeholder">
+        <li><i>Acción de marca dominante:</i> qué marca lidera y con qué mensaje.</li>
+        <li><i>Producto cross-vertical:</i> qué combinación de 2 marcas Intercorp tiene sentido.</li>
+        <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
+      </ul>
+    </div>
+
+    <div class="block block-full">
+      
+    <details class="ev-details">
+      <summary class="ev-summary">📋 Tabla de evidencia · 23 afirmaciones ancladas a su fuente</summary>
+      <table class="ev-table">
+        <thead><tr><th>#</th><th>Afirmación</th><th>Fuente</th><th>Status</th></tr></thead>
+        <tbody><tr><td class='ev-num'>1</td><td class='ev-afirm'>Familias jóvenes limeñas — único segmento levantado solo en Lima (n=172)</td><td class='ev-fuente'>hoja preámbulo + nota FJ</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>2</td><td class='ev-afirm'>Total_C ≡ Lima_C y FJ queda fuera del LR test que compara las 6 celdas JI+NV</td><td class='ev-fuente'>Sección 8, LR excluye FJ</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>3</td><td class='ev-afirm'>Entorno social lidera opp score (7.27)</td><td class='ev-fuente'>Sección 1, #1 Entorno social</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>4</td><td class='ev-afirm'>Entorno social es el valor más alto de las 7 celdas ciudad×segmento calculadas</td><td class='ev-fuente'>Sección 3, todas las 6 comparaciones muestran valores menores (rango 4.82-6.14)</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>5</td><td class='ev-afirm'>Supera a las otras 6 celdas A/B por +19% (vs Arequipa NV 6.14) a +51% (vs Lima JI 4.82)</td><td class='ev-fuente'>Sección 3, cross-celda</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>6</td><td class='ev-afirm'>Supera al agregado JI (5.06, +44%) y NV (5.37, +35%)</td><td class='ev-fuente'>Sección 3, totales</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>7</td><td class='ev-afirm'>Liderazgo viene por importancia alta (21.9, máximo de las 6 dims)</td><td class='ev-fuente'>Sección 1 + comparación intra-celda</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>8</td><td class='ev-afirm'>Cobertura de Entorno social es intermedia (66.7)</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>9</td><td class='ev-afirm'>Los 5 gaps consecutivos de importancia solapan IC95</td><td class='ev-fuente'>Sección 2, 5/5 SOLAPAN</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>10</td><td class='ev-afirm'>Entorno + Salud (imp 21.9 vs 18.7, gap +3.1) leídos como bloque conjunto</td><td class='ev-fuente'>Sección 2 + interpretación conservadora</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>11</td><td class='ev-afirm'>Ítem #1 global: «ahorro de emergencia sin endeudarme» (Economía, 9.1%, IC [7.1, 11.6])</td><td class='ev-fuente'>Sección 4, #1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>12</td><td class='ev-afirm'>Ítem #2 global: «momentos reales con mi familia» (Entorno, 7.8%)</td><td class='ev-fuente'>Sección 4, #2</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>13</td><td class='ev-afirm'>Ítem #3 global: «ayudar a mi familia sin comprometer mi propia estabilidad» (Entorno, 7.0%)</td><td class='ev-fuente'>Sección 4, #3</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>14</td><td class='ev-afirm'>Ítem #4 global: «casa o departamento propio» (Vivienda, 6.9%)</td><td class='ev-fuente'>Sección 4, #4</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>15</td><td class='ev-afirm'>«casa o departamento propio» (6.9%) empata en IC con top de Salud (6.1%)</td><td class='ev-fuente'>Sección 4, IC [5.2, 8.9] vs [5.1, 7.3]</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>16</td><td class='ev-afirm'>Vivienda cierra el ranking dimensional (#5 en opp)</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>17</td><td class='ev-afirm'>Edad 36-45 (n=56) reordena el bloque poniendo Salud arriba (score 6.50)</td><td class='ev-fuente'>Sección 6, único switch de top</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>18</td><td class='ev-afirm'>Con deuda (n=52) mantiene Entorno pero lo intensifica +11%</td><td class='ev-fuente'>Sección 6, único RELEVANTE</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>19</td><td class='ev-afirm'>Subgrupos ~30-33% de la celda: 36-45 = 32.6%, Con deuda = 30.2%</td><td class='ev-fuente'>cálculo derivado 56/172, 52/172</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>20</td><td class='ev-afirm'>Con n=52-56 los MDE por share son ~±13-14pp; puntos estimados sin robustez asegurada</td><td class='ev-fuente'>cálculo derivado MDE / interpretación analista</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>21</td><td class='ev-afirm'>Divergencia dim vs ítem: opp jerarquiza Entorno pero el ítem con mayor share es de Economía</td><td class='ev-fuente'>Sección 1 + Sección 4</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>22</td><td class='ev-afirm'>Falta validar si la reordenación en 36-45 se sostiene con n mayor</td><td class='ev-fuente'>por_validar, n=56 con MDE ±13pp</td><td class='ev-status'>🔴</td></tr><tr><td class='ev-num'>23</td><td class='ev-afirm'>Falta validar si el ítem #1 de Economía actúa independiente de su dimensión</td><td class='ev-fuente'>por_validar, correlación intra-dim no disponible</td><td class='ev-status'>🔴</td></tr></tbody>
+      </table>
+      <div class="ev-legend">✅ Dato directo del FP2026 · 🟡 Interpretación etiquetada · 🔴 Requiere validación externa</div>
+    </details>
+    
     </div>
   </div>
 </section>
@@ -471,6 +652,19 @@ main { max-width: 1400px; margin: 0 auto; padding: 24px 28px; }
         <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
       </ul>
     </div>
+
+    <div class="block block-full">
+      
+    <details class="ev-details">
+      <summary class="ev-summary">📋 Tabla de evidencia · 20 afirmaciones ancladas a su fuente</summary>
+      <table class="ev-table">
+        <thead><tr><th>#</th><th>Afirmación</th><th>Fuente</th><th>Status</th></tr></thead>
+        <tbody><tr><td class='ev-num'>1</td><td class='ev-afirm'>Educación lidera opp en Trujillo A con 6.85</td><td class='ev-fuente'>Sección 1, #1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>2</td><td class='ev-afirm'>Entorno social #2 con opp 5.31</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>3</td><td class='ev-afirm'>Salud #3 con opp 5.11</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>4</td><td class='ev-afirm'>Economía #4 con opp 4.95</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>5</td><td class='ev-afirm'>Tiempo libre #5 con opp 4.84</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>6</td><td class='ev-afirm'>Vivienda #6 con opp 3.89</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>7</td><td class='ev-afirm'>Cobertura percibida en banda 67.4 a 73.2</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>8</td><td class='ev-afirm'>Banda estrecha implica que ranking lo gobierna la importancia</td><td class='ev-fuente'>Interpretación derivada de Sección 1</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>9</td><td class='ev-afirm'>Ítem #1 es de Economía: ahorro de emergencia (8.9%)</td><td class='ev-fuente'>Sección 4, #1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>10</td><td class='ev-afirm'>Ítems #2, #3, #4 son de Educación con 6.5%, 5.2%, 5.1%</td><td class='ev-fuente'>Sección 4</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>11</td><td class='ev-afirm'>IC95 de importancia solapan en 4 de 5 escalones</td><td class='ev-fuente'>Sección 2, 4 SOLAPAN, 1 DISTINGUIBLE</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>12</td><td class='ev-afirm'>Educación sube +15% en 18-25 (n=158)</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>13</td><td class='ev-afirm'>Educación cae -18% en Con deuda (n=73)</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>14</td><td class='ev-afirm'>Tramos 36+ y Sin ahorro quedan sin muestra suficiente</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>15</td><td class='ev-afirm'>Educación se sostiene como top en todos los subgrupos con n suficiente</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>16</td><td class='ev-afirm'>Opp Educación Trujillo JI queda 15% bajo Arequipa JI</td><td class='ev-fuente'>Sección 3</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>17</td><td class='ev-afirm'>Opp Educación Trujillo JI queda 9% bajo Lima JI</td><td class='ev-fuente'>Sección 3</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>18</td><td class='ev-afirm'>Opp Educación Trujillo JI queda 96% sobre Trujillo NV</td><td class='ev-fuente'>Sección 3</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>19</td><td class='ev-afirm'>#2 es Entorno social (no Salud como en Arequipa/Lima)</td><td class='ev-fuente'>Sección 1, diferencia estructural</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>20</td><td class='ev-afirm'>Caída con deuda parece más renuncia que redirección hacia Salud</td><td class='ev-fuente'>Interpretación (Salud no sube)</td><td class='ev-status'>🟡</td></tr></tbody>
+      </table>
+      <div class="ev-legend">✅ Dato directo del FP2026 · 🟡 Interpretación etiquetada · 🔴 Requiere validación externa</div>
+    </details>
+    
+    </div>
   </div>
 </section>
 
@@ -522,6 +716,19 @@ main { max-width: 1400px; margin: 0 auto; padding: 24px 28px; }
         <li><i>Producto cross-vertical:</i> qué combinación de 2 marcas Intercorp tiene sentido.</li>
         <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
       </ul>
+    </div>
+
+    <div class="block block-full">
+      
+    <details class="ev-details">
+      <summary class="ev-summary">📋 Tabla de evidencia · 18 afirmaciones ancladas a su fuente</summary>
+      <table class="ev-table">
+        <thead><tr><th>#</th><th>Afirmación</th><th>Fuente</th><th>Status</th></tr></thead>
+        <tbody><tr><td class='ev-num'>1</td><td class='ev-afirm'>Trujillo Seg. B tiene n=197</td><td class='ev-fuente'>Encabezado hoja de hechos</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>2</td><td class='ev-afirm'>Salud lidera opp con 6.14</td><td class='ev-fuente'>Sección 1, #1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>3</td><td class='ev-afirm'>Entorno social #2 con opp 4.87</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>4</td><td class='ev-afirm'>Economía #3 con opp 4.86</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>5</td><td class='ev-afirm'>Empate al centésimo entre #2 y #3 (4.87 vs 4.86)</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>6</td><td class='ev-afirm'>Tiempo libre 3.51 vs Educación 3.50, casi empate</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>7</td><td class='ev-afirm'>Salud tiene importancia alta 25.3</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>8</td><td class='ev-afirm'>Cobertura Salud 75.8, la más alta de Trujillo</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>9</td><td class='ev-afirm'>Ítem #1: «ahorro de emergencia» con 13.7%</td><td class='ev-fuente'>Sección 4</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>10</td><td class='ev-afirm'>13.7% es el mayor share absoluto del estudio para ese ítem</td><td class='ev-fuente'>Sin dato comparativo en hoja</td><td class='ev-status'>🔴</td></tr><tr><td class='ev-num'>11</td><td class='ev-afirm'>Ítem #2: «cuidar mi salud antes de que aparezca un problema» 10.4%</td><td class='ev-fuente'>Sección 4</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>12</td><td class='ev-afirm'>Salud se sostiene en Femenino (n=103, +20%)</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>13</td><td class='ev-afirm'>Salud se sostiene en 36-45 (n=53, +28%)</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>14</td><td class='ev-afirm'>Salud se sostiene en 56+ (n=61, +13%)</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>15</td><td class='ev-afirm'>Masculino (n=94): top se invierte a Economía (score 5.24)</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>16</td><td class='ev-afirm'>Edad 46-55 (n=83): top se invierte a Entorno social (score 4.90)</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>17</td><td class='ev-afirm'>Ahorro y deuda mantienen Salud con cambios ±5-9%</td><td class='ev-fuente'>Sección 6 (rango real -5% a +9%)</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>18</td><td class='ev-afirm'>Falta validar inversión Salud → Entorno en 46-55 controlando por género</td><td class='ev-fuente'>por_validar</td><td class='ev-status'>🔴</td></tr></tbody>
+      </table>
+      <div class="ev-legend">✅ Dato directo del FP2026 · 🟡 Interpretación etiquetada · 🔴 Requiere validación externa</div>
+    </details>
+    
     </div>
   </div>
 </section>
@@ -575,6 +782,19 @@ main { max-width: 1400px; margin: 0 auto; padding: 24px 28px; }
         <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
       </ul>
     </div>
+
+    <div class="block block-full">
+      
+    <details class="ev-details">
+      <summary class="ev-summary">📋 Tabla de evidencia · 19 afirmaciones ancladas a su fuente</summary>
+      <table class="ev-table">
+        <thead><tr><th>#</th><th>Afirmación</th><th>Fuente</th><th>Status</th></tr></thead>
+        <tbody><tr><td class='ev-num'>1</td><td class='ev-afirm'>Agregado de jóvenes independientes n=843</td><td class='ev-fuente'>Encabezado hoja de hechos</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>2</td><td class='ev-afirm'>Educación #1 en opp score con 7.45</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>3</td><td class='ev-afirm'>Salud #2 con opp 6.18</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>4</td><td class='ev-afirm'>Economía #3 con opp 5.14</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>5</td><td class='ev-afirm'>Gap Educación (22.5) → Salud (18.0) = +4.6 con IC95 distinguibles</td><td class='ev-fuente'>Sección 2</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>6</td><td class='ev-afirm'>Posiciones 3 a 6 quedan empatadas estadísticamente</td><td class='ev-fuente'>Sección 2, tres SOLAPAN</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>7</td><td class='ev-afirm'>Cobertura percibida entre 64 y 70% en las 6 dimensiones</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>8</td><td class='ev-afirm'>Top ítem global es de Economía: ahorro de emergencia (7.9%)</td><td class='ev-fuente'>Sección 4, #1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>9</td><td class='ev-afirm'>El top ítem global no pertenece a Educación</td><td class='ev-fuente'>Sección 4, #1 vs #2</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>10</td><td class='ev-afirm'>LR test rechaza homogeneidad (LR=739.5, df=115, p<0.001)</td><td class='ev-fuente'>Sección 8</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>11</td><td class='ev-afirm'>Educación varía entre celdas de 11.0 (Trujillo NV) a 24.7 (Arequipa JI)</td><td class='ev-fuente'>Sección 7</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>12</td><td class='ev-afirm'>El agregado oculta variación importante entre celdas</td><td class='ev-fuente'>Interpretación derivada Sec 7 y 8</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>13</td><td class='ev-afirm'>Género (F n=435, M n=408): top sigue Educación, cambios ±1%</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>14</td><td class='ev-afirm'>Edad (18-25, 26-35, 36-45): top sigue Educación con cambios menores</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>15</td><td class='ev-afirm'>No ahorra (n=77): top cambia a Salud con score 8.30</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>16</td><td class='ev-afirm'>Con deuda (n=203): top cambia a Salud con score 6.37</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>17</td><td class='ev-afirm'>Educación CV=0.31 (más idiosincrática del estudio)</td><td class='ev-fuente'>Sección 7</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>18</td><td class='ev-afirm'>Economía CV=0.15, Entorno social CV=0.14, Tiempo libre CV=0.08 (universales)</td><td class='ev-fuente'>Sección 7</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>19</td><td class='ev-afirm'>Falta validar si inversión con deuda se sostiene controlando por edad o ciudad</td><td class='ev-fuente'>por_validar</td><td class='ev-status'>🔴</td></tr></tbody>
+      </table>
+      <div class="ev-legend">✅ Dato directo del FP2026 · 🟡 Interpretación etiquetada · 🔴 Requiere validación externa</div>
+    </details>
+    
+    </div>
   </div>
 </section>
 
@@ -626,6 +846,84 @@ main { max-width: 1400px; margin: 0 auto; padding: 24px 28px; }
         <li><i>Producto cross-vertical:</i> qué combinación de 2 marcas Intercorp tiene sentido.</li>
         <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
       </ul>
+    </div>
+
+    <div class="block block-full">
+      
+    <details class="ev-details">
+      <summary class="ev-summary">📋 Tabla de evidencia · 20 afirmaciones ancladas a su fuente</summary>
+      <table class="ev-table">
+        <thead><tr><th>#</th><th>Afirmación</th><th>Fuente</th><th>Status</th></tr></thead>
+        <tbody><tr><td class='ev-num'>1</td><td class='ev-afirm'>Muestra n=677 en Total nido vacío</td><td class='ev-fuente'>Encabezado</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>2</td><td class='ev-afirm'>Salud #1 en opp con 7.15</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>3</td><td class='ev-afirm'>Salud imp=24.6 (IC95 [23.5, 26.3]) y cob=71.0</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>4</td><td class='ev-afirm'>Entorno social #2 con opp 5.37</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>5</td><td class='ev-afirm'>Educación #3 con opp 5.10</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>6</td><td class='ev-afirm'>Economía #4 en opp (5.00) siendo #2 en importancia (19.8)</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>7</td><td class='ev-afirm'>Economía tiene la cobertura más alta del top (74.7)</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>8</td><td class='ev-afirm'>Vivienda cierra ranking (opp 2.50, imp 10.9, cob 77.1)</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>9</td><td class='ev-afirm'>IC95 distinguen 4 niveles en el ranking dimensional</td><td class='ev-fuente'>Sección 2</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>10</td><td class='ev-afirm'>Único solapamiento IC95: Tiempo libre vs Educación</td><td class='ev-fuente'>Sección 2</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>11</td><td class='ev-afirm'>Ítem #1 global: «ahorro de emergencia» (Economía) 11.2%</td><td class='ev-fuente'>Sección 4</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>12</td><td class='ev-afirm'>Tres ítems de Salud entre el #2 y el #4 del top</td><td class='ev-fuente'>Sección 4</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>13</td><td class='ev-afirm'>LR test rechaza homogeneidad (LR=739.5, df=115, p=0.0000)</td><td class='ev-fuente'>Sección 8</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>14</td><td class='ev-afirm'>Trujillo Seg. A: Salud -40% vs esta celda (5.11 vs 7.15)</td><td class='ev-fuente'>Sección 3</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>15</td><td class='ev-afirm'>Trujillo Seg. B: Salud -17% vs esta celda (6.14 vs 7.15)</td><td class='ev-fuente'>Sección 3</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>16</td><td class='ev-afirm'>Arequipa Seg. B: Salud +17% vs esta celda (8.59 vs 7.15)</td><td class='ev-fuente'>Sección 3</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>17</td><td class='ev-afirm'>Salud se mantiene #1 en todos los cortes reportados</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>18</td><td class='ev-afirm'>Edad 56+ (n=199): Salud +14% (RELEVANTE)</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>19</td><td class='ev-afirm'>No ahorra (n=98): Salud +31% (RELEVANTE)</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>20</td><td class='ev-afirm'>Afirmación +31% como movimiento más grande del estudio</td><td class='ev-fuente'>Narrativa, sin comparativo cross-celda en hoja</td><td class='ev-status'>🔴</td></tr></tbody>
+      </table>
+      <div class="ev-legend">✅ Dato directo del FP2026 · 🟡 Interpretación etiquetada · 🔴 Requiere validación externa</div>
+    </details>
+    
+    </div>
+  </div>
+</section>
+
+
+<section class="celda-section" id="celda-Total_C">
+  <div class="celda-header" style="border-left-color: #264653;">
+    <div>
+      <h2>Total · Familias jóvenes</h2>
+      <p class="n-info">n = 172 · top oportunidad: <b style="color: #264653;">Entorno social</b></p>
+    </div>
+  </div>
+  
+  <div class="so-what" style="border-left-color: #264653;">
+    <div class="sw-eyebrow">🎯 La historia de este segmento</div>
+    <div class="sw-narrativa">El agregado de familias jóvenes (n=172) coincide con Lima_C: el segmento FJ solo se levantó en Lima, por lo que Total_C ≡ Lima_C y no se puede comparar con FJ de otras ciudades ni entra al LR test formal del estudio (que compara las 6 celdas JI+NV × 3 ciudades). Bajo esa advertencia, el agregado prioriza <b>Entorno social</b> en el opp score (7.27), por encima de los agregados JI (5.06, +44%) y NV (5.37, +35%). El liderazgo viene por importancia alta (21.9), con cobertura intermedia (66.7). Los 5 gaps de importancia solapan IC95, así que <b>Entorno + Salud</b> (imp 21.9 vs 18.7) funcionan como bloque conjunto en el nivel dimensión. A nivel ítem, el top global es <i>«Tener un ahorro de emergencia que me permita cubrir un imprevisto sin endeudarme»</i> (Economía, 9.1%), no de Entorno; los dos ítems top de Entorno (<i>«momentos reales con mi familia»</i> 7.8%, <i>«ayudar a mi familia sin comprometer mi propia estabilidad»</i> 7.0%) siguen debajo, con <i>«casa o departamento propio»</i> (Vivienda, 6.9%) empatando en IC con el top de Salud (6.1%). En covariables, <b>Edad 36-45</b> (n=56) reordena el bloque con Salud arriba (score 6.50) y <b>Con deuda</b> (n=52) intensifica Entorno +11%; los MDE (±13-14pp) piden n mayor para robustez.</div>
+    
+    <div class="sw-interpretacion">
+      <div class="int-eyebrow">🧠 Lectura interpretativa</div>
+      <div class="int-text">El agregado FJ es 1 celda, no 3, así que la lectura nacional depende enteramente de Lima. Entorno social lidera como bloque con Salud, pero el ítem más elegido individualmente pertenece a Economía. El agregado de FJ es más un observatorio inicial que un promedio representativo del segmento a nivel país.</div>
+      <div class="int-method">
+        <div class="int-method-label">📍 Cómo inferimos esto (patrones de la data que la sostienen)</div>
+        <ul class="int-method-list"><li>Total_C ≡ Lima_C por diseño: FJ solo levantado en Lima (n=172).</li><li>Bloque top-2 (Entorno + Salud, IC solapados) como lectura conjunta; opp Entorno 7.27 supera ambos totales JI y NV en +35% a +44%.</li><li>Divergencia entre priorización por dim (Entorno) y por ítem (Economía «ahorro de emergencia» 9.1%).</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="celda-grid">
+    <div class="block">
+      <h3>📊 Top 3 oportunidades</h3>
+      <div class="ranks-row"><div class='rank-chip' style='border-left-color:#264653'><span class='rank-dim'>Entorno social</span><span class='rank-score'>score 7.3</span><span class='rank-detail'>imp 22 · cob 67</span></div><div class='rank-chip' style='border-left-color:#E76F51'><span class='rank-dim'>Salud</span><span class='rank-score'>score 6.3</span><span class='rank-detail'>imp 19 · cob 67</span></div><div class='rank-chip' style='border-left-color:#2A9D8F'><span class='rank-dim'>Educación</span><span class='rank-score'>score 5.7</span><span class='rank-detail'>imp 15 · cob 61</span></div></div>
+      <div class='top-msg-label'>Top 3 mensajes más importantes (entre los 24)</div><div class='item-card' style='border-left-color: #E9C46A'><div class='item-rank'>#1</div><div class='item-body'><div class='item-texto'>«Tener un ahorro de emergencia que me permita cubrir un imprevisto sin endeudarme»</div><div class='item-meta'><span style='color:#E9C46A; font-weight:600'>Economía</span> · share 9.1%</div></div></div><div class='item-card' style='border-left-color: #264653'><div class='item-rank'>#2</div><div class='item-body'><div class='item-texto'>«Tener momentos reales con mi familia, conectando de verdad»</div><div class='item-meta'><span style='color:#264653; font-weight:600'>Entorno social</span> · share 7.8%</div></div></div><div class='item-card' style='border-left-color: #264653'><div class='item-rank'>#3</div><div class='item-body'><div class='item-texto'>«Poder ayudar a mi familia cuando me necesita, sin comprometer mi propia estabilidad»</div><div class='item-meta'><span style='color:#264653; font-weight:600'>Entorno social</span> · share 7.0%</div></div></div>
+    </div>
+
+    <div class="block">
+      <h3>🏢 Marcas Intercorp candidatas para "Entorno social"</h3>
+      <div class="brand-list"><div class='brand-row'><span class='brand-cat'>Entretenimiento cine</span><span class='brand-chip'>Cineplanet</span></div><div class='brand-row'><span class='brand-cat'>Espacios de encuentro</span><span class='brand-chip'>Real Plaza</span></div><div class='brand-row'><span class='brand-cat'>Hotelería / escapadas</span><span class='brand-chip'>Casa Andina</span></div></div>
+    </div>
+
+    <div class="block block-full">
+      <h3>🔬 Hallazgos al cruzar con covariables</h3>
+      <ul class='findings-list'><li><b>Edad = 36–45 años</b> (n=56): el top cambia de <b style='color:#264653'>Entorno social</b> a <b style='color:#E76F51'>Salud</b> (score 6.5)</li></ul>
+    </div>
+
+    <div class="block block-full">
+      <h3>💡 Oportunidades sugeridas (borrador para discutir)</h3>
+      <p class="muted">Acá vamos a iterar contigo en la conversación. Por ahora dejamos el placeholder.</p>
+      <ul class="oportunidades-placeholder">
+        <li><i>Acción de marca dominante:</i> qué marca lidera y con qué mensaje.</li>
+        <li><i>Producto cross-vertical:</i> qué combinación de 2 marcas Intercorp tiene sentido.</li>
+        <li><i>Mensaje creativo:</i> en base al ítem más fuerte de la dimensión líder.</li>
+      </ul>
+    </div>
+
+    <div class="block block-full">
+      
+    <details class="ev-details">
+      <summary class="ev-summary">📋 Tabla de evidencia · 15 afirmaciones ancladas a su fuente</summary>
+      <table class="ev-table">
+        <thead><tr><th>#</th><th>Afirmación</th><th>Fuente</th><th>Status</th></tr></thead>
+        <tbody><tr><td class='ev-num'>1</td><td class='ev-afirm'>Total_C ≡ Lima_C: FJ solo levantado en Lima (n=172)</td><td class='ev-fuente'>hoja preámbulo</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>2</td><td class='ev-afirm'>Total_C no entra al LR test formal del estudio</td><td class='ev-fuente'>Sección 8, LR excluye FJ</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>3</td><td class='ev-afirm'>Entorno social lidera opp score (7.27)</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>4</td><td class='ev-afirm'>Supera al agregado JI (5.06, +44%) y NV (5.37, +35%)</td><td class='ev-fuente'>Sección 3</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>5</td><td class='ev-afirm'>Liderazgo por importancia alta (21.9), cobertura intermedia (66.7)</td><td class='ev-fuente'>Sección 1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>6</td><td class='ev-afirm'>5 gaps de importancia solapan IC95 → Entorno + Salud como bloque</td><td class='ev-fuente'>Sección 2 + interpretación conservadora</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>7</td><td class='ev-afirm'>Ítem top global: «ahorro de emergencia» (Economía, 9.1%)</td><td class='ev-fuente'>Sección 4, #1</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>8</td><td class='ev-afirm'>Ítems top de Entorno: «momentos reales» 7.8% y «ayudar sin comprometer» 7.0%</td><td class='ev-fuente'>Sección 4, #2 y #3</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>9</td><td class='ev-afirm'>«Casa o departamento propio» (Vivienda, 6.9%) empata en IC con top Salud (6.1%)</td><td class='ev-fuente'>Sección 4, IC solapados</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>10</td><td class='ev-afirm'>Edad 36-45 (n=56) reordena bloque con Salud arriba (score 6.50)</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>11</td><td class='ev-afirm'>Con deuda (n=52) intensifica Entorno +11%</td><td class='ev-fuente'>Sección 6</td><td class='ev-status'>✅</td></tr><tr><td class='ev-num'>12</td><td class='ev-afirm'>MDE ±13-14pp para n=52-56 → piden n mayor</td><td class='ev-fuente'>cálculo derivado MDE</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>13</td><td class='ev-afirm'>El agregado FJ depende enteramente de Lima; no representa el segmento a nivel país</td><td class='ev-fuente'>hoja preámbulo + interpretación</td><td class='ev-status'>🟡</td></tr><tr><td class='ev-num'>14</td><td class='ev-afirm'>Falta validar si el patrón se sostiene en FJ fuera de Lima</td><td class='ev-fuente'>por_validar, segmento no levantado en Arequipa/Trujillo</td><td class='ev-status'>🔴</td></tr><tr><td class='ev-num'>15</td><td class='ev-afirm'>Falta validar si la reordenación en 36-45 se replica con n mayor</td><td class='ev-fuente'>por_validar, MDE ±13pp</td><td class='ev-status'>🔴</td></tr></tbody>
+      </table>
+      <div class="ev-legend">✅ Dato directo del FP2026 · 🟡 Interpretación etiquetada · 🔴 Requiere validación externa</div>
+    </details>
+    
     </div>
   </div>
 </section>
